@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07090c">
-<title>KM Report</title>
+<title>KM Report — Registro de Evento</title>
 <style>
 :root{
   --bg:#07090c;
@@ -42,7 +42,12 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hud b{display:block;font-size:24px;line-height:1.12;overflow-wrap:anywhere}
 .hud .acc{font-size:11px;color:#bbf7d0;margin-top:3px;line-height:1.25}
 .hud .coords{font-size:11px;color:#dcfce7;margin-top:2px;line-height:1.25}
-.hud .addr{font-size:11px;color:#fef08a;margin-top:3px;line-height:1.25;overflow-wrap:anywhere}
+.hud .evt-badge{
+  display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;
+  background:rgba(255,214,0,.2);border:1px solid rgba(255,214,0,.55);
+  color:#fef08a;font-size:10.5px;font-weight:800;
+}
+.hud .addr{font-size:11px;color:#fef08a;margin-top:4px;line-height:1.25;overflow-wrap:anywhere}
 .hud .addr.off{display:none}
 
 .top-right{
@@ -77,11 +82,24 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 .bar{
   position:absolute;z-index:6;left:0;right:0;bottom:0;
-  padding:18px 16px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.92));
-  display:flex;flex-direction:column;gap:10px;align-items:center;
+  padding:14px 14px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.94));
+  display:flex;flex-direction:column;gap:8px;align-items:center;
 }
+
+.quick-tags{
+  width:100%;max-width:440px;display:flex;gap:6px;overflow-x:auto;
+  scrollbar-width:none;padding-bottom:2px;
+}
+.quick-tags::-webkit-scrollbar{display:none}
+.qtag{
+  flex:none;height:30px;padding:0 11px;border-radius:999px;
+  background:rgba(16,20,26,.85);border:1px solid rgba(255,255,255,.16);
+  font-size:11.5px;font-weight:800;color:#e5e7eb;white-space:nowrap;
+}
+.qtag.on{background:var(--acc);color:#000;border-color:var(--acc)}
+
 .done-btn{
-  width:100%;max-width:360px;min-height:48px;border-radius:13px;
+  width:100%;max-width:440px;min-height:48px;border-radius:13px;
   background:var(--wa);color:#052e16;font-weight:900;font-size:13.5px;
   display:flex;align-items:center;justify-content:center;gap:8px;
   box-shadow:0 6px 20px rgba(0,0,0,.45);
@@ -96,13 +114,29 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 .modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:14px}
 .modal.on{display:flex}
-.card{width:100%;max-width:480px;max-height:90vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:20px 16px}
+.card{width:100%;max-width:500px;max-height:92vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:20px 16px}
 .card h1{font-size:19px;letter-spacing:-.02em}
 .card p.sub{color:var(--mu);font-size:12.5px;line-height:1.4;margin-top:5px}
 
 .fld{margin-top:12px}
 .fld label{display:block;font-size:12px;color:var(--mu);margin-bottom:5px}
 .inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px}
+
+.tag-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.tag-opt{
+  min-height:34px;padding:0 11px;border-radius:10px;
+  background:var(--bg);border:1px solid var(--line);
+  font-size:12px;font-weight:800;color:var(--tx);
+}
+.tag-opt.on{background:var(--acc);color:#000;border-color:var(--acc)}
+
+.preview-msg{
+  margin-top:12px;padding:11px 12px;border-radius:12px;
+  background:var(--bg);border:1px solid var(--line);
+  font-size:12px;line-height:1.45;color:#e5e7eb;white-space:pre-line;
+  user-select:text;
+}
+.preview-msg b{color:#fef08a}
 
 .chk-row{
   margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;
@@ -128,7 +162,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .chip-btn{min-height:34px;padding:0 10px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-size:11.5px;font-weight:800;color:var(--tx)}
 .chip-btn.on{background:rgba(255,214,0,.18);border-color:rgba(255,214,0,.6);color:#fef08a}
 
-.review-list{margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:38vh;overflow-y:auto;padding-right:2px}
+.review-list{margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow-y:auto;padding-right:2px}
 .rev-item{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:7px}
 .rev-item.selected{border-color:rgba(255,214,0,.65);background:rgba(255,214,0,.05)}
 .rev-item.excluded{opacity:.48;border-style:dashed}
@@ -172,6 +206,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     <b id="km">KM ---</b>
     <div class="acc" id="gps">GPS: aguardando…</div>
     <div class="coords" id="coords">Coord: ---</div>
+    <div class="evt-badge" id="evtBadge">Evento: Geral</div>
     <div class="addr off" id="addrHud"></div>
   </div>
 
@@ -186,12 +221,13 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   </div>
 
   <div class="bar">
-    <button type="button" class="done-btn" id="finishBtn" disabled>Concluir e revisar lote (0/100)</button>
+    <div class="quick-tags" id="quickTags" aria-label="Tipo de evento rápido"></div>
+    <button type="button" class="done-btn" id="finishBtn" disabled>Concluir e informar evento (0/100)</button>
     <div class="row">
-      <button type="button" class="rb" id="gear" aria-label="Ajustes e endereço">
+      <button type="button" class="rb" id="gear" aria-label="Ajustes e contato">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
       </button>
-      <button type="button" id="shut" aria-label="Tirar foto"><i></i></button>
+      <button type="button" id="shut" aria-label="Registrar foto do evento"><i></i></button>
       <div style="width:46px;height:46px" aria-hidden="true"></div>
     </div>
   </div>
@@ -225,8 +261,23 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <div class="modal" id="finishModal">
   <div class="card">
-    <h1>Revisar Lote Antes de Enviar</h1>
-    <p class="sub" id="finishSub">Marque/desmarque fotos, altere a ordem, escolha legenda ou exclua antes de enviar para o contato.</p>
+    <h1>Informar Evento na Rodovia</h1>
+    <p class="sub" id="finishSub">Confirme o tipo de evento, sentido/pista, observação rápida e fotos antes de enviar.</p>
+
+    <div class="fld">
+      <label>Tipo de evento</label>
+      <div class="tag-grid" id="modalEventGrid"></div>
+    </div>
+
+    <div class="fld">
+      <label>Sentido / pista</label>
+      <div class="tag-grid" id="dirGrid"></div>
+    </div>
+
+    <div class="fld">
+      <label for="eventNoteInp">Observação rápida (opcional)</label>
+      <input id="eventNoteInp" class="inp" maxlength="160" placeholder="Ex.: Faixa da direita interditada, poste apagado, risco na pista…">
+    </div>
 
     <div class="toolbar-mini">
       <button type="button" class="chip-btn" id="selAllBtn">Marcar todas</button>
@@ -240,11 +291,17 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     <div id="emptyMem" class="empty-box" style="display:none">Nenhuma foto memorizada no lote.</div>
 
     <div class="fld">
-      <label for="waContactPhone">Contato / número WhatsApp (opcional para abrir conversa direta)</label>
+      <label>Prévia estruturada para quem recebe</label>
+      <div class="preview-msg" id="reportPreview"></div>
+    </div>
+
+    <div class="fld">
+      <label for="waContactPhone">Número WhatsApp de destino (opcional)</label>
       <input id="waContactPhone" class="inp" type="tel" inputmode="tel" maxlength="30" placeholder="Ex.: 5512999998888 ou deixe vazio p/ escolher">
     </div>
 
-    <button type="button" class="btn wa" id="sendSelectedWaBtn">Enviar selecionadas no WhatsApp</button>
+    <button type="button" class="btn" id="copyReportBtn">Copiar informe estruturado</button>
+    <button type="button" class="btn wa" id="sendSelectedWaBtn">Enviar informe e fotos no WhatsApp</button>
     <button type="button" class="btn" id="toggleAutoClearBtn">Limpar enviadas após envio: ON</button>
     <button type="button" class="btn bad" id="discardBatchBtn">Apagar todas as fotos</button>
     <button type="button" class="btn pri" id="closeFinishModal">Voltar para câmera</button>
@@ -254,7 +311,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <div class="modal" id="set">
   <div class="card">
     <h1>Ajustes</h1>
-    <p class="sub">Guarda até 100 fotos na memória, permite escolher/ordenar/excluir/legendar antes e envia ao contato selecionado.</p>
+    <p class="sub">Configuração rápida para registro e envio estruturado de eventos na rodovia.</p>
     <div class="status-box">
       <div class="st"><span class="dot warn" id="dKm"></span><span id="tKm">Carregando base de KM…</span></div>
       <div class="st"><span class="dot warn" id="dMem"></span><span id="tMem">0 / 100 fotos na memória</span></div>
@@ -275,7 +332,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
       <label for="camSel">Câmera</label>
       <select id="camSel" class="inp"></select>
     </div>
-    <button type="button" class="btn" id="openFinishFromSet">Revisar lote, ordem e contato</button>
+    <button type="button" class="btn" id="openFinishFromSet">Abrir resumo do evento e lote</button>
     <button type="button" class="btn pri" id="closeSet">Salvar e fechar</button>
   </div>
 </div>
@@ -286,10 +343,12 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <script>
 const $ = id => document.getElementById(id);
 const MAX_PHOTOS = 100;
-const CFG_KEY = 'kmr_offroad_batch_v2';
+const CFG_KEY = 'kmr_event_report_v1';
 const DB_NAME = 'kmr_batch_100_v2';
 const STORE_NAME = 'batch_photos';
 const GRID_DEG = 0.01;
+const EVENT_TYPES = ['Geral', 'Acidente', 'Pane / Parado', 'Iluminação', 'Via / Pista', 'Obra / Risco'];
+const DIRECTIONS = ['Não informado', 'Sentido SP', 'Sentido RJ', 'Marginal / Acesso'];
 const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>';
 
 const S = {
@@ -304,6 +363,9 @@ const S = {
   tt: 0,
   photos: [],
   selectedIds: new Set(),
+  eventType: 'Geral',
+  direction: 'Não informado',
+  eventNote: '',
   offRoadEnabled: false,
   offRoadAddress: '',
   waContactPhone: '',
@@ -318,7 +380,6 @@ const S = {
 const cv = $('c');
 const cx = cv.getContext('2d', { alpha: false });
 
-/* Utilitários gerais */
 function toast(m, err = false) {
   const t = $('toast');
   t.textContent = m;
@@ -355,10 +416,12 @@ function revokeThumbUrls() {
   S.thumbUrls = [];
 }
 
-/* Persistência de configuração e endereço fora da rodovia */
 function loadConfig() {
   try {
     const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    if (EVENT_TYPES.includes(raw.eventType)) S.eventType = raw.eventType;
+    if (DIRECTIONS.includes(raw.direction)) S.direction = raw.direction;
+    S.eventNote = typeof raw.eventNote === 'string' ? raw.eventNote.trim() : '';
     S.offRoadEnabled = Boolean(raw.offRoadEnabled);
     S.offRoadAddress = typeof raw.offRoadAddress === 'string' ? raw.offRoadAddress.trim() : '';
     S.waContactPhone = typeof raw.waContactPhone === 'string' ? raw.waContactPhone.trim() : '';
@@ -369,6 +432,9 @@ function loadConfig() {
 function saveConfig() {
   try {
     localStorage.setItem(CFG_KEY, JSON.stringify({
+      eventType: S.eventType,
+      direction: S.direction,
+      eventNote: S.eventNote,
       offRoadEnabled: S.offRoadEnabled,
       offRoadAddress: S.offRoadAddress,
       waContactPhone: S.waContactPhone,
@@ -379,6 +445,50 @@ function saveConfig() {
 
 function getActiveAddressText() {
   return S.offRoadEnabled ? (S.offRoadAddress || '').trim() : '';
+}
+
+function setEventType(type) {
+  if (!EVENT_TYPES.includes(type)) return;
+  S.eventType = type;
+  saveConfig();
+  renderEventControls();
+  updateReportPreview();
+}
+
+function setDirection(dir) {
+  if (!DIRECTIONS.includes(dir)) return;
+  S.direction = dir;
+  saveConfig();
+  renderEventControls();
+  updateReportPreview();
+}
+
+function renderEventControls() {
+  $('evtBadge').textContent = `Evento: ${S.eventType}`;
+
+  $('quickTags').innerHTML = EVENT_TYPES.map(t =>
+    `<button type="button" class="qtag ${t === S.eventType ? 'on' : ''}" data-evt="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+  ).join('');
+  $('quickTags').querySelectorAll('.qtag').forEach(btn => {
+    btn.onclick = () => {
+      setEventType(btn.dataset.evt);
+      toast(`Evento: ${btn.dataset.evt}`);
+    };
+  });
+
+  $('modalEventGrid').innerHTML = EVENT_TYPES.map(t =>
+    `<button type="button" class="tag-opt ${t === S.eventType ? 'on' : ''}" data-evt="${escapeHtml(t)}">${escapeHtml(t)}</button>`
+  ).join('');
+  $('modalEventGrid').querySelectorAll('.tag-opt').forEach(btn => {
+    btn.onclick = () => setEventType(btn.dataset.evt);
+  });
+
+  $('dirGrid').innerHTML = DIRECTIONS.map(d =>
+    `<button type="button" class="tag-opt ${d === S.direction ? 'on' : ''}" data-dir="${escapeHtml(d)}">${escapeHtml(d)}</button>`
+  ).join('');
+  $('dirGrid').querySelectorAll('.tag-opt').forEach(btn => {
+    btn.onclick = () => setDirection(btn.dataset.dir);
+  });
 }
 
 function updateAddressUi() {
@@ -444,7 +554,6 @@ async function fetchRealAddressFromGps(showFeedback = true) {
   }
 }
 
-/* Cálculo de KM a partir do CSV + GPS */
 function cellKey(lat, lon) {
   return `${Math.floor(lat / GRID_DEG)}_${Math.floor(lon / GRID_DEG)}`;
 }
@@ -547,7 +656,6 @@ function refreshNearest() {
   updateHud();
 }
 
-/* Memória local serializada em IndexedDB (até 100 fotos) */
 function openBatchDb() {
   return new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
@@ -703,14 +811,14 @@ function updateBatchUi() {
 
   $('finishBtn').disabled = total === 0;
   $('finishBtn').textContent = total === 0
-    ? `Concluir e revisar lote (0/${MAX_PHOTOS})`
-    : `Concluir e revisar (${selCount} de ${total})`;
+    ? `Concluir e informar evento (0/${MAX_PHOTOS})`
+    : `Concluir e informar (${selCount} de ${total})`;
 
   if ($('dMem')) $('dMem').className = isFull ? 'dot err' : (total > 0 ? 'dot ok' : 'dot warn');
   if ($('tMem')) $('tMem').textContent = `${total} / ${MAX_PHOTOS} fotos (${selCount} selecionadas)`;
+  updateReportPreview();
 }
 
-/* Câmera traseira padrão */
 function scoreNormalRearCamera(label = '', idx = 0) {
   const s = String(label || '').toLowerCase();
   let score = 0;
@@ -836,7 +944,6 @@ async function autoStartCamera() {
   }
 }
 
-/* Captura limpa + legenda opcional apenas no envio */
 function captureRawFrame(maxWidth = 1920) {
   const v = $('v');
   if (!v || !v.videoWidth || !v.videoHeight) return null;
@@ -867,6 +974,7 @@ async function renderPhotoForExport(photo) {
   cx.drawImage(img, 0, 0, w, h);
 
   const kmText = photo.kmText || 'KM ---';
+  const evtLine = `Evento: ${photo.eventType || S.eventType}`;
   const dateText = photo.nowStr || new Date().toLocaleString('pt-BR');
   const coordsText = photo.coordsText || 'Coord: ---';
   const accText = photo.gpsText || 'Precisão GPS: ---';
@@ -874,32 +982,33 @@ async function renderPhotoForExport(photo) {
 
   const lines = [
     { text: kmText, large: true },
+    { text: evtLine },
     { text: dateText },
     { text: coordsText },
     { text: accText, small: true }
   ];
   if (addrText) lines.push({ text: addrText, small: true });
 
-  const bh = Math.round(h * (addrText ? 0.25 : 0.22));
+  const bh = Math.round(h * (addrText ? 0.28 : 0.25));
   const g = cx.createLinearGradient(0, h - bh, 0, h);
   g.addColorStop(0, 'rgba(0,0,0,0)');
-  g.addColorStop(0.25, 'rgba(0,0,0,.58)');
+  g.addColorStop(0.25, 'rgba(0,0,0,.62)');
   g.addColorStop(1, 'rgba(0,0,0,.92)');
   cx.fillStyle = g;
   cx.fillRect(0, h - bh, w, bh);
   cx.textAlign = 'left';
   cx.textBaseline = 'alphabetic';
 
-  let y = h - Math.round(h * 0.022);
+  let y = h - Math.round(h * 0.02);
   for (let i = lines.length - 1; i >= 0; i--) {
     const line = lines[i];
-    cx.fillStyle = line.large ? '#fff' : (line.small ? 'rgba(255,255,255,.82)' : 'rgba(255,255,255,.94)');
-    let fontSize = Math.round(bh * 0.14);
-    if (line.large) fontSize = Math.round(bh * 0.21);
-    if (line.small) fontSize = Math.round(bh * 0.12);
+    cx.fillStyle = line.large ? '#fff' : (line.small ? 'rgba(255,255,255,.82)' : 'rgba(255,255,255,.95)');
+    let fontSize = Math.round(bh * 0.125);
+    if (line.large) fontSize = Math.round(bh * 0.19);
+    if (line.small) fontSize = Math.round(bh * 0.11);
     cx.font = line.large ? `bold ${fontSize}px Arial,sans-serif` : `${fontSize}px Arial,sans-serif`;
     cx.fillText(line.text, 20, y, w - 40);
-    y -= line.large ? Math.round(bh * 0.25) : (line.small ? Math.round(bh * 0.145) : Math.round(bh * 0.17));
+    y -= line.large ? Math.round(bh * 0.225) : (line.small ? Math.round(bh * 0.13) : Math.round(bh * 0.15));
   }
 
   return await toBlob(0.9) || blob;
@@ -920,13 +1029,15 @@ async function takePhoto() {
   const addressText = getActiveAddressText();
   const nowStr = new Date().toLocaleString('pt-BR');
   const fileKm = kmText.replace(/\s+/g, '_');
+  const fileEvt = safeName(S.eventType);
   const numOrd = S.photos.length + 1;
-  const fileName = safeName(`FOTO_${String(numOrd).padStart(3, '0')}_${fileKm}_${stamp()}.jpg`);
+  const fileName = safeName(`FOTO_${String(numOrd).padStart(3, '0')}_${fileEvt}_${fileKm}_${stamp()}.jpg`);
 
   const res = await addPhotoToBatch({
     blob: b,
     fileName,
     kmText,
+    eventType: S.eventType,
     addressText,
     nowStr,
     coordsText,
@@ -936,12 +1047,49 @@ async function takePhoto() {
   });
 
   if (res?.full) toast(`Limite de ${MAX_PHOTOS} fotos atingido`, 1);
-  else toast(`Memorizada ${numOrd}/${MAX_PHOTOS} (${kmText})`);
+  else toast(`Registrada ${numOrd}/${MAX_PHOTOS} · ${S.eventType} (${kmText})`);
 }
 
-/* Revisão e envio WhatsApp */
+function buildStructuredReport(chosen) {
+  const currentHud = getHudTexts();
+  const first = chosen[0] || {};
+  const last = chosen[chosen.length - 1] || {};
+  const refKm = first.kmText || currentHud.kmText;
+  const endKm = chosen.length > 1 && last.kmText && last.kmText !== refKm ? ` até ${last.kmText}` : '';
+  const refCoord = first.coordsText && first.coordsText !== 'Coord: aguardando…' ? first.coordsText : currentHud.coordsText;
+  const activeAddr = first.addressText || getActiveAddressText();
+  const note = ($('eventNoteInp')?.value ?? S.eventNote).trim();
+
+  const lines = [
+    `*INFORME DE EVENTO — KM REPORT*`,
+    `• *Evento:* ${S.eventType}`,
+    `• *Local:* ${refKm}${endKm}${S.direction !== 'Não informado' ? ` (${S.direction})` : ''}`,
+    `• *Coordenadas:* ${refCoord}`
+  ];
+  if (activeAddr) lines.push(`• *Endereço:* ${activeAddr}`);
+  lines.push(`• *Registro:* ${first.nowStr || new Date().toLocaleString('pt-BR')}`);
+  lines.push(`• *Fotos anexadas:* ${chosen.length}`);
+  if (note) lines.push(`• *Observação:* ${note}`);
+
+  chosen.forEach((p, i) => {
+    const pAddr = p.addressText ? ` | ${p.addressText}` : '';
+    const pEvt = p.eventType && p.eventType !== S.eventType ? ` [${p.eventType}]` : '';
+    lines.push(`${i + 1}. ${p.kmText || 'KM ---'}${pEvt}${pAddr} (${p.nowStr || ''})`);
+  });
+
+  return lines.join('\n');
+}
+
+function updateReportPreview() {
+  const el = $('reportPreview');
+  if (!el) return;
+  const chosen = getSelectedPhotosInOrder();
+  el.textContent = buildStructuredReport(chosen);
+}
+
 function renderFinishModal() {
   revokeThumbUrls();
+  renderEventControls();
 
   const total = S.photos.length;
   const selected = getSelectedPhotosInOrder();
@@ -951,6 +1099,9 @@ function renderFinishModal() {
     ? `${selCount} de ${total} foto(s) selecionada(s) para envio na ordem exibida.`
     : `Nenhuma foto memorizada no lote (limite: ${MAX_PHOTOS} fotos).`;
 
+  if ($('eventNoteInp').value !== S.eventNote && document.activeElement !== $('eventNoteInp')) {
+    $('eventNoteInp').value = S.eventNote;
+  }
   if (!$('waContactPhone').value && S.waContactPhone) {
     $('waContactPhone').value = S.waContactPhone;
   }
@@ -960,7 +1111,9 @@ function renderFinishModal() {
   $('toggleAllStampBtn').classList.toggle('on', S.photos.some(p => Boolean(p.includeCaption)));
   $('toggleAutoClearBtn').textContent = `Limpar enviadas após envio: ${S.autoClearAfterSend ? 'ON' : 'OFF'}`;
   $('sendSelectedWaBtn').disabled = selCount === 0;
-  $('sendSelectedWaBtn').textContent = `Enviar ${selCount} selecionada(s) para o contato`;
+  $('sendSelectedWaBtn').textContent = `Enviar informe e ${selCount} foto(s) no WhatsApp`;
+
+  updateReportPreview();
 
   const listEl = $('reviewList');
   const emptyEl = $('emptyMem');
@@ -976,12 +1129,13 @@ function renderFinishModal() {
     const url = p.blob ? URL.createObjectURL(p.blob) : '';
     if (url) S.thumbUrls.push(url);
     const addrInfo = p.addressText ? ` · ${p.addressText}` : '';
+    const evtLabel = p.eventType ? `${p.eventType} · ` : '';
     return `
       <div class="rev-item ${isSel ? 'selected' : 'excluded'}" data-id="${p.id}">
         <input type="checkbox" class="rev-chk" data-act="chk" data-id="${p.id}" ${isSel ? 'checked' : ''} aria-label="Selecionar foto ${idx + 1}">
         ${url ? `<img class="rev-thumb" src="${url}" alt="Foto ${idx + 1}">` : '<div class="rev-thumb"></div>'}
         <div class="rev-meta">
-          <b>#${idx + 1} · ${escapeHtml(p.kmText || 'KM ---')}</b>
+          <b>#${idx + 1} · ${escapeHtml(evtLabel)}${escapeHtml(p.kmText || 'KM ---')}</b>
           <small>${escapeHtml(p.nowStr || '')}${escapeHtml(addrInfo)}</small>
           <label class="rev-opt"><input type="checkbox" data-act="cap" data-id="${p.id}" ${p.includeCaption ? 'checked' : ''}> Incluir legenda na foto</label>
         </div>
@@ -1070,15 +1224,27 @@ function openWhatsAppForContact(summary, phoneDigits) {
   a.remove();
 }
 
+async function copyReportText() {
+  const chosen = getSelectedPhotosInOrder();
+  const report = buildStructuredReport(chosen);
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(report);
+      toast('Informe copiado');
+      return;
+    }
+  } catch (_) {}
+  toast('Selecione o texto da prévia para copiar', 1);
+}
+
 async function sendSelectedToWhatsApp() {
   const chosen = getSelectedPhotosInOrder();
   if (!chosen.length) return toast('Marque ao menos 1 foto para enviar', 1);
 
+  S.eventNote = $('eventNoteInp').value.trim();
   const typedPhone = sanitizePhone($('waContactPhone').value);
-  if (typedPhone !== sanitizePhone(S.waContactPhone)) {
-    S.waContactPhone = typedPhone;
-    saveConfig();
-  }
+  S.waContactPhone = typedPhone;
+  saveConfig();
 
   const files = [];
   for (let i = 0; i < chosen.length; i++) {
@@ -1090,18 +1256,13 @@ async function sendSelectedToWhatsApp() {
     files.push(new File([blob], safeName(`${prefix}_${baseName}`), { type: blob.type || 'image/jpeg' }));
   }
 
-  const summary = chosen
-    .map((p, i) => {
-      const endPart = p.addressText ? ` | ${p.addressText}` : '';
-      return `${i + 1}. ${p.kmText || 'KM ---'}${endPart} (${p.nowStr || ''})`;
-    })
-    .join('\n');
+  const summary = buildStructuredReport(chosen);
 
   let sharedFiles = false;
   if (!typedPhone && navigator.share) {
     try {
       if (navigator.canShare && navigator.canShare({ files })) {
-        await navigator.share({ files, title: 'KM Report', text: summary });
+        await navigator.share({ files, title: `Evento ${S.eventType} — KM Report`, text: summary });
         sharedFiles = true;
       }
     } catch (err) {
@@ -1116,10 +1277,10 @@ async function sendSelectedToWhatsApp() {
     } catch (_) {}
     openWhatsAppForContact(summary, typedPhone);
     toast(typedPhone
-      ? `Abrindo conversa ${typedPhone} com resumo e fotos baixadas`
-      : 'Abrindo WhatsApp com resumo e fotos baixadas');
+      ? `Abrindo conversa ${typedPhone} com informe e fotos`
+      : 'Abrindo WhatsApp com informe e fotos');
   } else {
-    toast(`${files.length} foto(s) enviadas na ordem escolhida`);
+    toast(`${files.length} foto(s) enviadas com o informe`);
   }
 
   if (S.autoClearAfterSend) {
@@ -1128,7 +1289,6 @@ async function sendSelectedToWhatsApp() {
   }
 }
 
-/* Inicialização e eventos */
 function bindEvents() {
   $('shut').onclick = takePhoto;
   $('retryCam').onclick = autoStartCamera;
@@ -1160,6 +1320,13 @@ function bindEvents() {
     toast(S.offRoadEnabled ? 'Endereço fora da rodovia ativo' : 'Endereço fora da rodovia desligado');
     if (S.offRoadEnabled && !S.offRoadAddress) fetchRealAddressFromGps(false);
   };
+
+  $('eventNoteInp').oninput = () => {
+    S.eventNote = $('eventNoteInp').value;
+    saveConfig();
+    updateReportPreview();
+  };
+  $('copyReportBtn').onclick = copyReportText;
 
   const openReview = () => {
     renderFinishModal();
@@ -1268,6 +1435,7 @@ function bindEvents() {
 }
 
 loadConfig();
+renderEventControls();
 updateHud();
 bindEvents();
 reloadBatchPhotos();
