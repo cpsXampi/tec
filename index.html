@@ -3,21 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KM Report - Inspeção de Campo</title>
+<title>KM Report - Inspeção & Mural Online</title>
 <style>
   :root {
     --bg: #0f172a;
-    --panel: rgba(15, 23, 42, 0.88);
+    --panel: rgba(15, 23, 42, 0.9);
     --accent: #f59e0b;
     --text: #f8fafc;
-    --border: rgba(255, 255, 255, 0.18);
+    --border: rgba(255, 255, 255, 0.16);
   }
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
-    user-select: none;
   }
   html, body {
     width: 100%;
@@ -26,29 +25,39 @@
     color: var(--text);
     overflow: hidden;
   }
-  #camera-container {
+  /* Abas principais: Câmera vs Mural Compartilhado */
+  .view {
+    display: none;
+    width: 100%;
+    height: 100%;
     position: relative;
-    width: 100vw;
-    height: 100vh;
+  }
+  .view.active {
+    display: flex;
+    flex-direction: column;
+  }
+  /* --- CÂMERA --- */
+  #camera-wrap {
+    position: relative;
+    flex: 1;
     background: #000;
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
   }
   video {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  /* HUD superior com dados ao vivo */
   #hud-top {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    padding: 12px 16px;
-    background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+    padding: 12px 14px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.86), transparent);
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
@@ -58,99 +67,199 @@
   #hud-info {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     text-shadow: 1px 1px 3px #000;
   }
   .km-badge {
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     font-weight: 800;
     color: var(--accent);
-    letter-spacing: 0.5px;
   }
   .sub-info {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: #e2e8f0;
   }
   #hud-fixed-preview {
     margin-top: 6px;
-    padding: 4px 8px;
-    background: rgba(0, 0, 0, 0.65);
+    padding: 5px 8px;
+    background: rgba(0, 0, 0, 0.7);
     border-left: 3px solid var(--accent);
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: #fff;
     display: none;
-    max-width: 80vw;
+    max-width: 78vw;
     word-break: break-word;
   }
-  #btn-gear {
+  #hud-top-btns {
     pointer-events: auto;
-    background: rgba(15, 23, 42, 0.75);
+    display: flex;
+    gap: 8px;
+  }
+  .icon-btn {
+    background: rgba(15, 23, 42, 0.8);
     border: 1px solid var(--border);
     color: #fff;
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
-    font-size: 1.4rem;
+    font-size: 1.25rem;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    backdrop-filter: blur(4px);
   }
-  #btn-gear:active {
-    transform: scale(0.94);
-  }
-  /* Controles inferiores */
   #hud-bottom {
     position: absolute;
     bottom: 0;
     left: 0;
     right: 0;
-    padding: 18px 20px 28px;
-    background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+    padding: 16px 20px 24px;
+    background: linear-gradient(to top, rgba(0,0,0,0.92), transparent);
     display: flex;
     justify-content: space-between;
     align-items: center;
     z-index: 10;
   }
   .btn-action {
-    background: rgba(30, 41, 59, 0.85);
+    background: rgba(30, 41, 59, 0.9);
     border: 1px solid var(--border);
     color: #fff;
-    padding: 12px 16px;
+    padding: 11px 14px;
     border-radius: 12px;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     font-weight: 700;
     cursor: pointer;
-    min-width: 84px;
+    min-width: 82px;
     text-align: center;
   }
   #btn-shutter {
-    width: 74px;
-    height: 74px;
+    width: 72px;
+    height: 72px;
     border-radius: 50%;
     background: #fff;
     border: 5px solid var(--accent);
     cursor: pointer;
-    box-shadow: 0 0 15px rgba(0,0,0,0.6);
   }
   #btn-shutter:active {
     transform: scale(0.92);
     background: var(--accent);
   }
-  /* Modal de Configurações (Engrenagem) */
-  #settings-modal {
+
+  /* --- MURAL ONLINE (OUTRO ACESSANDO A MESMA PÁGINA) --- */
+  #feed-view {
+    background: var(--bg);
+    overflow-y: auto;
+    padding-bottom: 80px;
+  }
+  .feed-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(15, 23, 42, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .feed-header h1 {
+    font-size: 1.05rem;
+    color: var(--accent);
+  }
+  .feed-status {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: #1e293b;
+    border: 1px solid var(--border);
+  }
+  .feed-status.online {
+    color: #4ade80;
+    border-color: rgba(74, 222, 128, 0.4);
+  }
+  .feed-status.local {
+    color: #fbbf24;
+  }
+  .feed-list {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .photo-card {
+    background: #1e293b;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .photo-card img {
+    width: 100%;
+    display: block;
+    background: #000;
+  }
+  .photo-meta {
+    padding: 10px 12px;
+    font-size: 0.82rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .photo-meta strong {
+    color: var(--accent);
+  }
+  .empty-state {
+    text-align: center;
+    color: #94a3b8;
+    padding: 40px 20px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  /* Barra inferior de navegação entre Câmera e Mural */
+  #bottom-tabs {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 54px;
+    background: #090d16;
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 40;
+  }
+  .tab-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .tab-btn.active {
+    color: var(--accent);
+    background: rgba(245, 158, 11, 0.08);
+    border-top: 2px solid var(--accent);
+  }
+
+  /* Modais */
+  .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.82);
+    background: rgba(0, 0, 0, 0.85);
     backdrop-filter: blur(6px);
-    z-index: 50;
+    z-index: 70;
     display: none;
     align-items: center;
     justify-content: center;
     padding: 16px;
   }
-  #settings-modal.open {
+  .modal-backdrop.open {
     display: flex;
   }
   .modal-card {
@@ -158,11 +267,11 @@
     border: 1px solid var(--border);
     border-radius: 16px;
     width: 100%;
-    max-width: 420px;
-    padding: 20px;
+    max-width: 440px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
     max-height: 90vh;
     overflow-y: auto;
   }
@@ -171,10 +280,10 @@
     justify-content: space-between;
     align-items: center;
     border-bottom: 1px solid var(--border);
-    padding-bottom: 10px;
+    padding-bottom: 8px;
   }
   .modal-header h2 {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
     color: var(--accent);
   }
   .btn-close {
@@ -187,10 +296,10 @@
   .field-group {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
   }
   .field-group label {
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 700;
     color: #cbd5e1;
   }
@@ -198,120 +307,130 @@
     background: #0f172a;
     border: 1px solid var(--border);
     color: #fff;
-    padding: 11px 12px;
+    padding: 10px 12px;
     border-radius: 10px;
-    font-size: 1rem;
-    user-select: text;
-  }
-  .field-group input:focus, .field-group select:focus {
-    outline: none;
-    border-color: var(--accent);
+    font-size: 0.95rem;
   }
   .toggle-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
     background: #0f172a;
-    padding: 12px;
+    padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid var(--border);
-  }
-  .toggle-row span {
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: 0.88rem;
   }
   .toggle-row input[type="checkbox"] {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     accent-color: var(--accent);
   }
-  .btn-save {
+  .btn-primary {
     background: var(--accent);
     color: #000;
     border: none;
-    padding: 14px;
+    padding: 12px;
     border-radius: 10px;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 800;
     cursor: pointer;
-    margin-top: 4px;
   }
-  /* Preview da Foto Capturada */
-  #preview-modal {
-    position: fixed;
-    inset: 0;
-    background: #000;
-    z-index: 60;
-    display: none;
-    flex-direction: column;
+  .btn-success {
+    background: #22c55e;
+    color: #000;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
   }
-  #preview-modal.open {
-    display: flex;
+  .btn-secondary {
+    background: #334155;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
   }
-  #preview-img-wrap {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    padding: 10px;
+  .helper-note {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    line-height: 1.4;
+    background: rgba(15, 23, 42, 0.6);
+    padding: 8px 10px;
+    border-radius: 8px;
   }
   #preview-img {
     max-width: 100%;
-    max-height: 100%;
+    max-height: 58vh;
     border-radius: 8px;
-    border: 1px solid var(--border);
+    object-fit: contain;
+    background: #000;
   }
-  #preview-actions {
-    padding: 16px;
+  .row-btns {
     display: flex;
-    gap: 12px;
-    background: #0f172a;
-    border-top: 1px solid var(--border);
+    gap: 10px;
   }
-  #preview-actions button {
+  .row-btns button {
     flex: 1;
-    padding: 14px;
-    border-radius: 10px;
-    font-weight: 800;
-    font-size: 0.95rem;
-    border: none;
-    cursor: pointer;
   }
-  .btn-discard { background: #334155; color: #fff; }
-  .btn-share { background: #22c55e; color: #000; }
   canvas { display: none; }
 </style>
 </head>
 <body>
 
-<div id="camera-container">
-  <video id="video" autoplay playsinline muted></video>
+<!-- VIEW 1: CÂMERA -->
+<div id="camera-view" class="view active">
+  <div id="camera-wrap">
+    <video id="video" autoplay playsinline muted></video>
 
-  <!-- HUD Superior -->
-  <div id="hud-top">
-    <div id="hud-info">
-      <div class="km-badge" id="hud-km">BR-116 | KM 000+000</div>
-      <div class="sub-info" id="hud-coords">GPS: Aguardando sinal...</div>
-      <div class="sub-info" id="hud-time">--/--/---- --:--:--</div>
-      <div id="hud-fixed-preview"></div>
+    <div id="hud-top">
+      <div id="hud-info">
+        <div class="km-badge" id="hud-km">BR-116 | KM 000+000</div>
+        <div class="sub-info" id="hud-coords">GPS: Aguardando sinal...</div>
+        <div class="sub-info" id="hud-time">--/--/---- --:--:--</div>
+        <div id="hud-fixed-preview"></div>
+      </div>
+      <div id="hud-top-btns">
+        <button class="icon-btn" id="btn-gear" title="Configurações">⚙️</button>
+      </div>
     </div>
-    <button id="btn-gear" title="Configurações" aria-label="Configurações">⚙️</button>
-  </div>
 
-  <!-- Controles Inferiores -->
-  <div id="hud-bottom">
-    <button class="btn-action" id="btn-km-manual">KM Manual</button>
-    <button id="btn-shutter" aria-label="Capturar Foto"></button>
-    <button class="btn-action" id="btn-switch-cam">Câmera</button>
+    <div id="hud-bottom">
+      <button class="btn-action" id="btn-km-manual">KM Manual</button>
+      <button id="btn-shutter" aria-label="Capturar Foto"></button>
+      <button class="btn-action" id="btn-switch-cam">Câmera</button>
+    </div>
   </div>
 </div>
 
-<!-- Modal da Engrenagem -->
-<div id="settings-modal">
+<!-- VIEW 2: MURAL COMPARTILHADO (OUTROS USUÁRIOS NA MESMA PÁGINA) -->
+<div id="feed-view" class="view">
+  <div class="feed-header">
+    <h1>🌐 Mural de Fotos Salvas</h1>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <span id="cloud-badge" class="feed-status local">Modo Local</span>
+      <button class="btn-action" id="btn-refresh-feed" style="padding:6px 10px;min-width:auto;font-size:0.78rem;">Atualizar</button>
+    </div>
+  </div>
+  <div id="feed-list" class="feed-list"></div>
+</div>
+
+<!-- BARRA DE NAVEGAÇÃO -->
+<nav id="bottom-tabs">
+  <button class="tab-btn active" data-tab="camera-view">📷 Câmera</button>
+  <button class="tab-btn" data-tab="feed-view">🌐 Mural Online (<span id="feed-count">0</span>)</button>
+</nav>
+
+<!-- MODAL CONFIGURAÇÕES (ENGRENAGEM) -->
+<div id="settings-modal" class="modal-backdrop">
   <div class="modal-card">
     <div class="modal-header">
-      <h2>⚙️ Configurações & Carimbo</h2>
+      <h2>⚙️ Carimbo & Sincronização Online</h2>
       <button class="btn-close" id="btn-close-settings">&times;</button>
     </div>
 
@@ -322,7 +441,7 @@
 
     <div class="field-group">
       <label for="cfg-nome">Nome:</label>
-      <input type="text" id="cfg-nome" placeholder="Ex: João Silva / Equipe 01">
+      <input type="text" id="cfg-nome" placeholder="Ex: João / Equipe Campo">
     </div>
 
     <div class="field-group">
@@ -353,18 +472,34 @@
       </select>
     </div>
 
-    <button class="btn-save" id="btn-save-settings">Salvar e Fixar na Tela</button>
+    <hr style="border:0;border-top:1px solid var(--border);margin:4px 0;">
+
+    <div class="field-group">
+      <label for="cfg-webhook">URL do Backend / Apps Script (Salvar Online):</label>
+      <input type="url" id="cfg-webhook" placeholder="https://script.google.com/macros/s/.../exec">
+    </div>
+    <div class="helper-note">
+      Para que <strong>outra pessoa</strong> que abrir este <code>index</code> veja a foto salva, conecte um endpoint HTTP (POST/GET) ou Google Apps Script. Sem URL configurada, o arquivo salva localmente neste aparelho para teste.
+    </div>
+
+    <button class="btn-primary" id="btn-save-settings">Salvar Configurações</button>
   </div>
 </div>
 
-<!-- Modal de Preview da Foto -->
-<div id="preview-modal">
-  <div id="preview-img-wrap">
-    <img id="preview-img" alt="Foto Carimbada">
-  </div>
-  <div id="preview-actions">
-    <button class="btn-discard" id="btn-discard">Descartar</button>
-    <button class="btn-share" id="btn-share">Compartilhar / Baixar</button>
+<!-- MODAL PREVIEW DA FOTO -->
+<div id="preview-modal" class="modal-backdrop">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>📸 Foto Capturada</h2>
+      <button class="btn-close" id="btn-close-preview">&times;</button>
+    </div>
+    <img id="preview-img" alt="Preview">
+    <div id="save-status-msg" class="sub-info" style="text-align:center;"></div>
+    <div class="row-btns">
+      <button class="btn-secondary" id="btn-discard">Descartar</button>
+      <button class="btn-success" id="btn-save-online">Salvar Online</button>
+    </div>
+    <button class="btn-action" id="btn-share-file" style="width:100%;">Compartilhar / Baixar JPG</button>
   </div>
 </div>
 
@@ -375,43 +510,58 @@
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
 
-  // Estado da aplicação
+  const LOCAL_PHOTOS_KEY = 'kmreport_shared_photos_v1';
+
   let state = {
     km: '000+000',
     lat: null,
     lon: null,
     facingMode: 'environment',
     stream: null,
+    lastDataUrl: null,
     lastBlob: null,
     pinEnabled: true,
     nome: '',
     legenda: '',
     outro: '',
-    sentido: 'Pista Norte (SP -> RJ)'
+    sentido: 'Pista Norte (SP -> RJ)',
+    webhookUrl: '',
+    photos: []
   };
 
-  // Carregar configurações salvas
   function loadSettings() {
-    const saved = localStorage.getItem('kmreport_cfg_v1');
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        state.pinEnabled = parsed.pinEnabled ?? true;
-        state.nome = parsed.nome || '';
-        state.legenda = parsed.legenda || '';
-        state.outro = parsed.outro || '';
-        state.sentido = parsed.sentido || 'Pista Norte (SP -> RJ)';
-      } catch (e) {}
-    }
+    try {
+      const saved = JSON.parse(localStorage.getItem('kmreport_cfg_v2') || '{}');
+      state.pinEnabled = saved.pinEnabled ?? true;
+      state.nome = saved.nome || '';
+      state.legenda = saved.legenda || '';
+      state.outro = saved.outro || '';
+      state.sentido = saved.sentido || 'Pista Norte (SP -> RJ)';
+      state.webhookUrl = saved.webhookUrl || '';
+    } catch (e) {}
+
     document.getElementById('cfg-pin-enabled').checked = state.pinEnabled;
     document.getElementById('cfg-nome').value = state.nome;
     document.getElementById('cfg-legenda').value = state.legenda;
     document.getElementById('cfg-outro').value = state.outro;
     document.getElementById('cfg-sentido').value = state.sentido;
+    document.getElementById('cfg-webhook').value = state.webhookUrl;
+
+    updateCloudBadge();
     updatePinnedHUD();
   }
 
-  // Monta as linhas do carimbo fixo
+  function updateCloudBadge() {
+    const badge = document.getElementById('cloud-badge');
+    if (state.webhookUrl && state.webhookUrl.trim().startsWith('http')) {
+      badge.textContent = 'Online Conectado';
+      badge.className = 'feed-status online';
+    } else {
+      badge.textContent = 'Modo Local';
+      badge.className = 'feed-status local';
+    }
+  }
+
   function getPinnedLines() {
     if (!state.pinEnabled) return [];
     const lines = [];
@@ -426,7 +576,6 @@
     return lines;
   }
 
-  // Atualiza visualização fixada na tela da câmera
   function updatePinnedHUD() {
     const box = document.getElementById('hud-fixed-preview');
     const lines = getPinnedLines();
@@ -439,34 +588,53 @@
   }
 
   function escapeHtml(str) {
-    return str.replace(/[&<>"']/g, m => ({
+    return String(str).replace(/[&<>"']/g, m => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[m]));
   }
 
-  // Iniciar câmera
+  // Alternar abas Câmera / Mural Online
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      btn.classList.add('active');
+      const targetId = btn.dataset.tab;
+      document.getElementById(targetId).classList.add('active');
+
+      if (targetId === 'camera-view') {
+        startCamera();
+      } else {
+        stopCamera();
+        loadPhotosFeed();
+      }
+    });
+  });
+
   async function startCamera() {
-    if (state.stream) {
-      state.stream.getTracks().forEach(t => t.stop());
-    }
+    if (state.stream) return;
     try {
       state.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: state.facingMode, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
         audio: false
       });
       video.srcObject = state.stream;
     } catch (err) {
-      alert('Erro ao acessar câmera: ' + err.message);
+      console.warn('Câmera indisponível ou sem permissão:', err.message);
     }
   }
 
-  // Relógio em tempo real
+  function stopCamera() {
+    if (state.stream) {
+      state.stream.getTracks().forEach(t => t.stop());
+      state.stream = null;
+    }
+  }
+
   setInterval(() => {
-    const now = new Date();
-    document.getElementById('hud-time').textContent = now.toLocaleString('pt-BR');
+    document.getElementById('hud-time').textContent = new Date().toLocaleString('pt-BR');
   }, 1000);
 
-  // GPS
   if ('geolocation' in navigator) {
     navigator.geolocation.watchPosition(pos => {
       state.lat = pos.coords.latitude.toFixed(6);
@@ -477,127 +645,204 @@
     }, { enableHighAccuracy: true });
   }
 
-  // KM Manual (teclado numérico)
   document.getElementById('btn-km-manual').addEventListener('click', () => {
     const val = prompt('Digite o KM (ex: 116500 para 116+500):', state.km.replace('+', ''));
     if (val !== null && val.trim() !== '') {
       const digits = val.replace(/\D/g, '');
-      if (digits.length > 3) {
-        const kmPart = digits.slice(0, -3);
-        const mPart = digits.slice(-3);
-        state.km = `${kmPart}+${mPart}`;
-      } else {
-        state.km = `${digits}+000`;
-      }
+      state.km = digits.length > 3 ? `${digits.slice(0, -3)}+${digits.slice(-3)}` : `${digits || '000'}+000`;
       document.getElementById('hud-km').textContent = `BR-116 | KM ${state.km}`;
     }
   });
 
-  // Trocar câmera
   document.getElementById('btn-switch-cam').addEventListener('click', () => {
     state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
+    stopCamera();
     startCamera();
   });
 
-  // Abrir / Fechar Engrenagem
+  // Modal Engrenagem
   const settingsModal = document.getElementById('settings-modal');
-  document.getElementById('btn-gear').addEventListener('click', () => {
-    settingsModal.classList.add('open');
-  });
-  document.getElementById('btn-close-settings').addEventListener('click', () => {
-    settingsModal.classList.remove('open');
-  });
+  document.getElementById('btn-gear').addEventListener('click', () => settingsModal.classList.add('open'));
+  document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.remove('open'));
 
-  // Salvar Configurações
   document.getElementById('btn-save-settings').addEventListener('click', () => {
     state.pinEnabled = document.getElementById('cfg-pin-enabled').checked;
     state.nome = document.getElementById('cfg-nome').value;
     state.legenda = document.getElementById('cfg-legenda').value;
     state.outro = document.getElementById('cfg-outro').value;
     state.sentido = document.getElementById('cfg-sentido').value;
+    state.webhookUrl = document.getElementById('cfg-webhook').value.trim();
 
-    localStorage.setItem('kmreport_cfg_v1', JSON.stringify({
+    localStorage.setItem('kmreport_cfg_v2', JSON.stringify({
       pinEnabled: state.pinEnabled,
       nome: state.nome,
       legenda: state.legenda,
       outro: state.outro,
-      sentido: state.sentido
+      sentido: state.sentido,
+      webhookUrl: state.webhookUrl
     }));
 
+    updateCloudBadge();
     updatePinnedHUD();
     settingsModal.classList.remove('open');
   });
 
-  // Capturar Foto e Gravar Carimbo no Canvas
+  // Capturar Foto com Carimbo
   document.getElementById('btn-shutter').addEventListener('click', () => {
     const w = video.videoWidth || 1280;
     const h = video.videoHeight || 720;
     canvas.width = w;
     canvas.height = h;
-
     ctx.drawImage(video, 0, 0, w, h);
 
-    // Montar linhas do carimbo na foto
     const nowStr = new Date().toLocaleString('pt-BR');
     const gpsStr = state.lat ? `GPS: ${state.lat}, ${state.lon}` : 'GPS: N/D';
     const stampLines = [
       `BR-116 | KM ${state.km} - ${state.sentido}`,
-      `${nowStr} | ${gpsStr}`
+      `${nowStr} | ${gpsStr}`,
+      ...getPinnedLines()
     ];
 
-    const pinned = getPinnedLines();
-    if (pinned.length > 0) {
-      stampLines.push(...pinned);
-    }
-
-    // Desenhar tarja semitransparente no rodapé da foto
     const fontSize = Math.max(18, Math.round(w * 0.022));
     const lineHeight = Math.round(fontSize * 1.38);
     const padding = Math.round(fontSize * 0.8);
     const boxHeight = (stampLines.length * lineHeight) + (padding * 2);
     const boxY = h - boxHeight;
 
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.74)';
     ctx.fillRect(0, boxY, w, boxHeight);
-
-    // Barra lateral de destaque
     ctx.fillStyle = '#f59e0b';
     ctx.fillRect(0, boxY, Math.max(8, Math.round(w * 0.008)), boxHeight);
 
     ctx.font = `bold ${fontSize}px monospace`;
     ctx.textBaseline = 'top';
-
     stampLines.forEach((line, idx) => {
       ctx.fillStyle = idx === 0 ? '#f59e0b' : '#ffffff';
       ctx.fillText(line, padding + 10, boxY + padding + (idx * lineHeight));
     });
 
-    canvas.toBlob(blob => {
-      state.lastBlob = blob;
-      const url = URL.createObjectURL(blob);
-      document.getElementById('preview-img').src = url;
-      document.getElementById('preview-modal').classList.add('open');
-    }, 'image/jpeg', 0.92);
+    state.lastDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+    canvas.toBlob(blob => { state.lastBlob = blob; }, 'image/jpeg', 0.88);
+
+    document.getElementById('save-status-msg').textContent = '';
+    document.getElementById('preview-img').src = state.lastDataUrl;
+    document.getElementById('preview-modal').classList.add('open');
   });
 
-  // Descartar preview
-  document.getElementById('btn-discard').addEventListener('click', () => {
+  function closePreview() {
     document.getElementById('preview-modal').classList.remove('open');
+  }
+  document.getElementById('btn-close-preview').addEventListener('click', closePreview);
+  document.getElementById('btn-discard').addEventListener('click', closePreview);
+
+  // Salvar Online (envia para servidor/webhook se configurado + salva localmente)
+  document.getElementById('btn-save-online').addEventListener('click', async () => {
+    if (!state.lastDataUrl) return;
+    const statusEl = document.getElementById('save-status-msg');
+    statusEl.textContent = 'Salvando...';
+
+    const record = {
+      id: 'img_' + Date.now(),
+      km: state.km,
+      sentido: state.sentido,
+      nome: state.nome.trim(),
+      legenda: state.legenda,
+      outro: state.outro.trim(),
+      gps: state.lat ? `${state.lat}, ${state.lon}` : 'N/D',
+      createdAt: new Date().toLocaleString('pt-BR'),
+      imageBase64: state.lastDataUrl
+    };
+
+    // Salva no cache local do navegador
+    try {
+      const localList = JSON.parse(localStorage.getItem(LOCAL_PHOTOS_KEY) || '[]');
+      localList.unshift(record);
+      localStorage.setItem(LOCAL_PHOTOS_KEY, JSON.stringify(localList.slice(0, 30)));
+    } catch (e) {}
+
+    // Se houver endpoint online configurado, envia via POST
+    if (state.webhookUrl && state.webhookUrl.startsWith('http')) {
+      try {
+        await fetch(state.webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        statusEl.textContent = 'Enviado para o servidor online!';
+      } catch (err) {
+        statusEl.textContent = 'Salvo localmente (falha ao enviar online: ' + err.message + ')';
+      }
+    } else {
+      statusEl.textContent = 'Salvo localmente. Configure a URL na engrenagem (⚙️) para outros acessarem.';
+    }
+
+    updateFeedCount();
   });
 
-  // Compartilhar ou Baixar
-  document.getElementById('btn-share').addEventListener('click', async () => {
+  // Carregar fotos salvas (da URL online via GET ou local)
+  async function loadPhotosFeed() {
+    const listEl = document.getElementById('feed-list');
+    listEl.innerHTML = '<div class="empty-state">Carregando fotos...</div>';
+
+    let items = [];
+    if (state.webhookUrl && state.webhookUrl.startsWith('http')) {
+      try {
+        const res = await fetch(state.webhookUrl);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) items = data;
+          else if (Array.isArray(data.items)) items = data.items;
+        }
+      } catch (e) {
+        // Fallback para local se GET não estiver habilitado no endpoint
+      }
+    }
+
+    if (items.length === 0) {
+      try {
+        items = JSON.parse(localStorage.getItem(LOCAL_PHOTOS_KEY) || '[]');
+      } catch (e) {}
+    }
+
+    state.photos = items;
+    document.getElementById('feed-count').textContent = items.length;
+
+    if (items.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">Nenhuma foto encontrada ainda.<br>Capture uma foto na aba Câmera e clique em <strong>Salvar Online</strong>.</div>';
+      return;
+    }
+
+    listEl.innerHTML = items.map(p => `
+      <article class="photo-card">
+        <img src="${p.imageBase64 || p.imageUrl || ''}" alt="KM ${escapeHtml(p.km || '')}">
+        <div class="photo-meta">
+          <strong>BR-116 | KM ${escapeHtml(p.km || '---')}</strong>
+          <span>${escapeHtml(p.createdAt || '')} • ${escapeHtml(p.gps || '')}</span>
+          ${p.nome ? `<span><strong>Nome:</strong> ${escapeHtml(p.nome)}</span>` : ''}
+          ${p.legenda ? `<span><strong>Legenda:</strong> ${escapeHtml(p.legenda)}</span>` : ''}
+          ${p.outro ? `<span><strong>Outro:</strong> ${escapeHtml(p.outro)}</span>` : ''}
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function updateFeedCount() {
+    try {
+      const localList = JSON.parse(localStorage.getItem(LOCAL_PHOTOS_KEY) || '[]');
+      document.getElementById('feed-count').textContent = localList.length;
+    } catch (e) {}
+  }
+
+  document.getElementById('btn-refresh-feed').addEventListener('click', loadPhotosFeed);
+
+  document.getElementById('btn-share-file').addEventListener('click', async () => {
     if (!state.lastBlob) return;
     const fileName = `KM_${state.km.replace('+', '_')}_${Date.now()}.jpg`;
     const file = new File([state.lastBlob], fileName, { type: 'image/jpeg' });
-
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({
-          files: [file],
-          title: `BR-116 KM ${state.km}`,
-          text: getPinnedLines().join(' | ')
-        });
+        await navigator.share({ files: [file], title: `BR-116 KM ${state.km}` });
       } catch (e) {}
     } else {
       const a = document.createElement('a');
@@ -608,6 +853,7 @@
   });
 
   loadSettings();
+  updateFeedCount();
   startCamera();
 </script>
 </body>
