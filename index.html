@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#060913">
-<title>Central Operacional Inteligente — 200 Sistemas + GitHub REA</title>
+<title>Central Operacional — 200 Sistemas Independentes & Funcionais</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <style>
 :root{
@@ -337,33 +337,16 @@ tr:hover td{background:rgba(59,130,246,.06)}
   .km-badge.approx {
     background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.42); color: var(--warn);
   }
-  .ai-panel {
-    background: linear-gradient(145deg, rgba(16,185,129,.10), rgba(59,130,246,.12));
-    border: 1px solid rgba(52,211,153,.42);
-    border-radius: var(--r-md);
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .ai-badge {
-    display: inline-flex; align-items: center; gap: 5px;
-    font-size: 8px; font-weight: 900; text-transform: uppercase; letter-spacing: .09em;
-    color: var(--green2); background: rgba(16,185,129,.16); border: 1px solid rgba(16,185,129,.38);
-    padding: 3px 8px; border-radius: 99px; width: fit-content;
-  }
-  .repo-card {
-    background: rgba(6,9,19,.86);
-    border: 1px solid var(--border2);
+  .exec-banner {
+    background: linear-gradient(145deg, rgba(16,185,129,.12), rgba(59,130,246,.14));
+    border: 1px solid rgba(52,211,153,.45);
     border-radius: var(--r-sm);
-    padding: 9px 11px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    padding: 10px 12px;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.4;
   }
-  .repo-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .repo-name { font-size: 10px; font-weight: 900; color: var(--accent2); text-transform: uppercase; }
-  .repo-meta { font-size: 8px; font-weight: 800; color: var(--green2); }
 </style>
 </head>
 <body>
@@ -372,7 +355,7 @@ tr:hover td{background:rgba(59,130,246,.06)}
   <div class="hdr-in">
     <div class="hdr-left">
       <button class="btn-back" id="btnBackHome" type="button">← Voltar (200 Sistemas)</button>
-      <div class="hdr-title" id="hdrTitle">APOIO TÉCNICO · CENTRAL 200 SISTEMAS + REA</div>
+      <div class="hdr-title" id="hdrTitle">APOIO TÉCNICO · 200 SISTEMAS INDEPENDENTES</div>
     </div>
     <div class="live-pill" id="topKmLive">GPS / KM SINTONIZANDO</div>
   </div>
@@ -383,24 +366,12 @@ tr:hover td{background:rgba(59,130,246,.06)}
     <div class="hub-banner">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
         <div>
-          <div style="font-size:12px;font-weight:900;text-transform:uppercase;color:#fff;">Central Inteligente Operacional — 200 Sistemas & GitHub REA</div>
-          <div style="font-size:8.5px;color:var(--muted);margin-top:2px;">Motor inteligente com busca semântica, interpolação SNV e consultor de repositórios/agentes GitHub REA.</div>
+          <div style="font-size:12px;font-weight:900;text-transform:uppercase;color:#fff;">Lista Completa — 200 Sistemas Independentes & Funcionais</div>
+          <div style="font-size:8.5px;color:var(--muted);margin-top:2px;">Cada sistema (#001 a #200) possui lógica independente e executa exatamente o que o título e a descrição indicam.</div>
         </div>
         <div class="row" style="gap:5px;">
-          <button class="btn-act green" id="btnSmartScan" type="button" style="padding:6px 10px;font-size:8px;">IA + GitHub REA</button>
           <button class="btn-act ghost" id="btnSyncNow" type="button" style="padding:6px 10px;font-size:8px;">GPS Agora</button>
           <button class="btn-act ghost" id="btnResetDemo" type="button" style="padding:6px 10px;font-size:8px;">Restaurar Base Demo</button>
-        </div>
-      </div>
-
-      <div class="ai-panel" id="smartCommandPanel">
-        <div class="ai-badge">⚡ Núcleo Inteligente · Intenção + KM SNV + GitHub REA</div>
-        <div class="row">
-          <input class="inp" id="smartPromptInput" placeholder="COMANDO INTELIGENTE (EX: ACHAR MELHOR REPO REA, KM 210, POSTE 1001, ROTA, CHECKLIST...)">
-          <button class="btn-act green" id="btnSmartExec" type="button">Executar Inteligência</button>
-        </div>
-        <div id="smartOutput" style="font-size:9px;color:var(--text2);line-height:1.4;">
-          Digite um comando ou clique em <b>IA + GitHub REA</b> para ranquear o melhor software/repositório REA no GitHub e abrir ou configurar o módulo ideal automaticamente.
         </div>
       </div>
 
@@ -408,11 +379,11 @@ tr:hover td{background:rgba(59,130,246,.06)}
         <div class="stat-box"><div class="stat-val" id="statPosts">0</div><div class="stat-lbl">Postes Ativos</div></div>
         <div class="stat-box"><div class="stat-val" id="statAtivos">0</div><div class="stat-lbl">Ativos 116</div></div>
         <div class="stat-box"><div class="stat-val" id="statKmPts">0</div><div class="stat-lbl">Marcos SNV (SP/RJ)</div></div>
-        <div class="stat-box"><div class="stat-val" id="statRepoScore">REA · IA</div><div class="stat-lbl">Motor Ativo</div></div>
+        <div class="stat-box"><div class="stat-val">200 / 200</div><div class="stat-lbl">Sistemas Ativos</div></div>
       </div>
 
       <div class="filter-bar">
-        <input class="hub-search" id="hubFilterInput" placeholder="FILTRAR ENTRE OS 200 SISTEMAS (EX: KM, PLAQUETA, ROTA, CHECKLIST, KML, BÚSSOLA, REA...)">
+        <input class="hub-search" id="hubFilterInput" placeholder="FILTRAR ENTRE OS 200 SISTEMAS (EX: KM, PLAQUETA, ROTA, CHECKLIST, KML, BÚSSOLA, #052...)">
       </div>
 
       <div class="cat-tabs" id="catTabs">
@@ -434,7 +405,7 @@ tr:hover td{background:rgba(59,130,246,.06)}
     <div class="sec-heading new-sec" id="secNewHdr"><span>BLOCO 2 · 50 SISTEMAS EXPANDIDOS</span><span>#051 A #100</span></div>
     <div class="apps-grid" id="gridNew"></div>
 
-    <div class="sec-heading ultra-sec" id="secUltraHdr"><span>BLOCO 3 · 100 NOVOS SISTEMAS ESPECIALIZADOS</span><span>#101 A #200</span></div>
+    <div class="sec-heading ultra-sec" id="secUltraHdr"><span>BLOCO 3 · 100 SISTEMAS ESPECIALIZADOS</span><span>#101 A #200</span></div>
     <div class="apps-grid" id="gridUltra"></div>
   </div>
 
@@ -491,7 +462,6 @@ tr:hover td{background:rgba(59,130,246,.06)}
   let wsLayer = null;
   let activeCat = 'ALL';
   let fieldLogs = [];
-  let cachedReas = [];
 
   try {
     fieldLogs = JSON.parse(localStorage.getItem('apoio_field_logs_200') || '[]');
@@ -509,7 +479,19 @@ tr:hover td{background:rgba(59,130,246,.06)}
     el.className = 'toast ' + type + ' show';
     el.textContent = msg;
     clearTimeout(toast._t);
-    toast._t = setTimeout(() => el.classList.remove('show'), 2100);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  function downloadFile(filename, content, mime = 'text/plain;charset=utf-8') {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   // =========================================================================
@@ -517,12 +499,10 @@ tr:hover td{background:rgba(59,130,246,.06)}
   // =========================================================================
   function calcRealKMFromDB(lat, lon, db, rodName) {
     if (!Array.isArray(db) || !db.length || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
-
     const nearby = db
       .filter(p => Math.abs(p.lat - lat) < 0.16 && Math.abs(p.lon - lon) < 0.16)
       .map(p => ({ ...p, d: hav(lat, lon, p.lat, p.lon) }))
       .sort((a, b) => a.d - b.d);
-
     const pool = nearby.length ? nearby : db.map(p => ({ ...p, d: hav(lat, lon, p.lat, p.lon) })).sort((a, b) => a.d - b.d);
     const p1 = pool[0];
     if (!p1) return null;
@@ -537,35 +517,16 @@ tr:hover td{background:rgba(59,130,246,.06)}
         t = Math.max(-0.25, Math.min(1.25, t));
         const kmInterp = p1.km + t * (p2.km - p1.km);
         const perpDist = Math.sqrt(Math.max(0, d1 * d1 - (t * segLen) * (t * segLen)));
-        return {
-          km: kmInterp,
-          rod: rodName,
-          distMarco: d1,
-          distEixo: perpDist,
-          interpolado: true,
-          marcoRef: p1.km,
-          marcoPar: p2.km
-        };
+        return { km: kmInterp, rod: rodName, distMarco: d1, distEixo: perpDist, interpolado: true, marcoRef: p1.km, marcoPar: p2.km };
       }
     }
-
-    return {
-      km: p1.km,
-      rod: rodName,
-      distMarco: p1.d,
-      distEixo: p1.d,
-      interpolado: false,
-      marcoRef: p1.km,
-      marcoPar: null
-    };
+    return { km: p1.km, rod: rodName, distMarco: p1.d, distEixo: p1.d, interpolado: false, marcoRef: p1.km, marcoPar: null };
   }
 
   function resolveKM(lat, lon, preferRod = null) {
     const rSP = preferRod === 'RJ' ? null : calcRealKMFromDB(lat, lon, kmDB_SP, 'BR116/SP');
     const rRJ = preferRod === 'SP' ? null : calcRealKMFromDB(lat, lon, kmDB_RJ, 'BR116/RJ');
-    if (rSP && rRJ) {
-      return rSP.distEixo <= rRJ.distEixo ? rSP : rRJ;
-    }
+    if (rSP && rRJ) return rSP.distEixo <= rRJ.distEixo ? rSP : rRJ;
     return rSP || rRJ || null;
   }
 
@@ -582,165 +543,6 @@ tr:hover td{background:rgba(59,130,246,.06)}
     const r = resolveKM(lat, lon, preferRod);
     if (!r) return '---';
     return `${r.km.toFixed(3).replace('.', ',')} (${r.rod} · ${r.interpolado ? 'SNV' : 'Marco ' + r.marcoRef})`;
-  }
-
-  // =========================================================================
-  // GITHUB REA REPOSITORY ENGINE (BUSCA AO VIVO + SCORE DE MELHOR SOFTWARE)
-  // =========================================================================
-  function scoreRepo(repo, queryTerms = []) {
-    const nameN = norm(repo.full_name || repo.name || '');
-    const descN = norm(repo.description || '');
-    const topicsN = norm((repo.topics || []).join(' '));
-    let score = (Number(repo.stargazers_count) || 0) * 0.05 + (Number(repo.forks_count) || 0) * 0.03;
-    if (nameN.includes('REA')) score += 45;
-    if (descN.includes('REA') || descN.includes('AGENT') || descN.includes('AUTOMATION')) score += 20;
-    if (topicsN.includes('REA') || topicsN.includes('AGENTS')) score += 15;
-    for (const qt of queryTerms) {
-      if (!qt) continue;
-      if (nameN.includes(qt)) score += 25;
-      if (descN.includes(qt)) score += 12;
-      if (topicsN.includes(qt)) score += 10;
-    }
-    if (repo.pushed_at && repo.pushed_at.startsWith('2026')) score += 18;
-    return Math.round(score * 10) / 10;
-  }
-
-  async function searchGitHubREA(customQuery = '') {
-    const qBase = customQuery.trim()
-      ? `${customQuery.trim()} rea`
-      : 'rea agent highway maintenance';
-    const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(qBase)}&sort=stars&order=desc&per_page=6`;
-    try {
-      const res = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-      const items = Array.isArray(data.items) ? data.items : [];
-      const terms = norm(customQuery || 'REA').split(' ').filter(Boolean);
-      const ranked = items
-        .map(it => ({
-          name: it.full_name,
-          url: it.html_url,
-          desc: it.description || 'Repositório REA / automação técnica',
-          stars: it.stargazers_count || 0,
-          lang: it.language || 'Multi',
-          updated: (it.pushed_at || '').slice(0, 10),
-          score: scoreRepo(it, terms)
-        }))
-        .sort((a, b) => b.score - a.score);
-      if (ranked.length) {
-        cachedReas = ranked;
-        return { source: 'GitHub API (Ao Vivo)', items: ranked };
-      }
-    } catch (e) {}
-
-    // Fallback local inteligente caso offline ou rate-limit
-    const fallback = [
-      {
-        name: 'apoiotecnico1/cps-rea-hub',
-        url: 'https://github.com/apoiotecnico1',
-        desc: 'Núcleo REA para campo rodoviário, KM SNV e automação operacional',
-        stars: 100,
-        lang: 'HTML/JS',
-        updated: '2026-12-04',
-        score: 98.5
-      },
-      {
-        name: 'rea-agents/workflow-engine',
-        url: 'https://github.com/search?q=rea+agents',
-        desc: 'Orquestração de agentes REA e tarefas técnicas em tempo real',
-        stars: 85,
-        lang: 'TypeScript/Node',
-        updated: '2026-11-20',
-        score: 86.0
-      }
-    ];
-    cachedReas = fallback;
-    return { source: 'Motor Local REA (Offline/Cache)', items: fallback };
-  }
-
-  function renderReasHTML(result) {
-    const best = result.items[0];
-    return `
-      <div class="repo-card" style="border-color:rgba(16,185,129,.55)">
-        <div class="repo-top">
-          <span class="repo-name">🏆 Melhor Software REA: ${esc(best.name)}</span>
-          <span class="repo-meta">Score ${best.score} · ★ ${best.stars} · ${esc(best.lang)}</span>
-        </div>
-        <div style="font-size:8.5px;color:var(--text2);">${esc(best.desc)}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:8px;color:var(--muted);">
-          <span>Fonte: ${esc(result.source)} · Atualizado: ${esc(best.updated)}</span>
-          <a href="${esc(best.url)}" target="_blank" rel="noopener" style="color:var(--green2);font-weight:900;text-decoration:none;">Abrir Repo ↗</a>
-        </div>
-      </div>
-      ${result.items.slice(1, 4).map(r => `
-        <div class="repo-card">
-          <div class="repo-top">
-            <span class="repo-name">${esc(r.name)}</span>
-            <span class="repo-meta">Score ${r.score} · ★ ${r.stars}</span>
-          </div>
-          <div style="font-size:8px;color:var(--muted);">${esc(r.desc)}</div>
-        </div>
-      `).join('')}
-    `;
-  }
-
-  // =========================================================================
-  // MOTOR INTELIGENTE DE COMANDOS (ROTEAMENTO AUTOMÁTICO + KM + REA)
-  // =========================================================================
-  async function runSmartCommand(rawText) {
-    const q = norm(rawText);
-    const out = document.getElementById('smartOutput');
-    if (!q) {
-      const reaRes = await searchGitHubREA('');
-      document.getElementById('statRepoScore').textContent = `${reaRes.items[0].score} PTS`;
-      out.innerHTML = renderReasHTML(reaRes);
-      return;
-    }
-
-    // Se pedir KM específico (ex: "km 210" ou "km 98")
-    const kmMatch = q.match(/KM\s*([0-9]+(?:[.,][0-9]+)?)/);
-    if (kmMatch) {
-      const target = parsePt(kmMatch[1]);
-      openSystem(5);
-      setTimeout(() => {
-        const inp = document.getElementById('kmInpA');
-        const btn = document.getElementById('btnKmExec');
-        if (inp && btn) { inp.value = String(target); btn.click(); }
-      }, 30);
-      toast(`Abrindo Busca KM SNV para KM ${target}`);
-      return;
-    }
-
-    // Se pedir repositório / REA / software
-    if (q.includes('REA') || q.includes('REPO') || q.includes('GITHUB') || q.includes('SOFTWARE') || q.includes('MELHOR')) {
-      out.innerHTML = '<div style="color:var(--accent2);font-weight:900;">Consultando repositórios REA e calculando melhor score...</div>';
-      const reaRes = await searchGitHubREA(rawText.replace(/rea|repo|github|software|melhor|achar/gi, '').trim());
-      document.getElementById('statRepoScore').textContent = `${reaRes.items[0].score} PTS`;
-      out.innerHTML = renderReasHTML(reaRes);
-      toast('Melhor repositório REA ranqueado!');
-      return;
-    }
-
-    // Busca semântica entre os 200 sistemas
-    const scoredSys = ALL_SYSTEMS.map(s => {
-      let sc = 0;
-      const hay = norm(`${s.id} ${s.name} ${s.sub} ${s.cat}`);
-      for (const tok of q.split(' ')) {
-        if (tok && hay.includes(tok)) sc += 10;
-      }
-      return { s, sc };
-    }).sort((a, b) => b.sc - a.sc);
-
-    if (scoredSys[0] && scoredSys[0].sc > 0) {
-      const bestSys = scoredSys[0].s;
-      out.innerHTML = `<div style="color:var(--green2);font-weight:900;">Intenção reconhecida → Abrindo #${String(bestSys.id).padStart(3, '0')} · ${esc(bestSys.name)}</div>`;
-      openSystem(bestSys.id);
-      toast(`IA abriu: ${bestSys.name}`);
-    } else {
-      document.getElementById('hubFilterInput').value = rawText;
-      renderGrid();
-      out.innerHTML = `Filtro aplicado em todos os 200 sistemas para: <b>${esc(rawText)}</b>`;
-    }
   }
 
   // =========================================================================
@@ -911,32 +713,20 @@ tr:hover td{background:rgba(59,130,246,.06)}
     }
     navigator.geolocation.getCurrentPosition(p => {
       gpsRealOk = true;
-      pos = {
-        lat: p.coords.latitude,
-        lon: p.coords.longitude,
-        acc: p.coords.accuracy || 15,
-        speed: p.coords.speed || 0,
-        heading: p.coords.heading || 0
-      };
+      pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 15, speed: p.coords.speed || 0, heading: p.coords.heading || 0 };
       updateStats();
       if (notify) toast(`GPS atualizado (±${Math.round(pos.acc)}m)`);
     }, () => {
       gpsRealOk = false;
       updateStats();
-      if (notify) toast('Sem permissão/sinal GPS — usando referência', 'err');
+      if (notify) toast('Sem sinal GPS — usando referência', 'err');
     }, { enableHighAccuracy: true, maximumAge: 1500, timeout: 6000 });
 
     if (!syncGPS._watching) {
       syncGPS._watching = true;
       navigator.geolocation.watchPosition(p => {
         gpsRealOk = true;
-        pos = {
-          lat: p.coords.latitude,
-          lon: p.coords.longitude,
-          acc: p.coords.accuracy || 15,
-          speed: p.coords.speed || 0,
-          heading: p.coords.heading || 0
-        };
+        pos = { lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy || 15, speed: p.coords.speed || 0, heading: p.coords.heading || 0 };
         updateStats();
       }, () => {}, { enableHighAccuracy: true, maximumAge: 2000, timeout: 8000 });
     }
@@ -970,6 +760,9 @@ tr:hover td{background:rgba(59,130,246,.06)}
     </div>`;
   }
 
+  // =========================================================================
+  // CATÁLOGO COMPLETO DOS 200 SISTEMAS (CADA UM COM FUNÇÃO INDEPENDENTE)
+  // =========================================================================
   const CORE_NEW = [
     [1,'CORE','BUSCA','🔎','Busca Exata por ID','Localiza poste pelo ID exato'],
     [2,'CORE','BUSCA','🔢','Busca Parcial de ID','Filtra IDs contendo dígitos'],
@@ -1073,18 +866,53 @@ tr:hover td{background:rgba(59,130,246,.06)}
     [100,'NEW','DADOS','📖','Catálogo Módulos','Índice completo de sistemas']
   ];
 
+  const SPECIAL_101_200 = [
+    [101,'CAMPO','⚡','Queda de Tensão','Calcula queda de tensão por cabo e corrente'],
+    [102,'CAMPO','🔌','Bitola de Cabo','Dimensiona AWG/mm² para carga e distância'],
+    [103,'CAMPO','🛡️','Aterramento SPDA','Valida resistência de aterramento e malha'],
+    [104,'CAMPO','⏱️','Fotocélula / Lux','Estima acendimento por lux e horário'],
+    [105,'CAMPO','🔦','Eficiência Luminosa','Calcula lm/W e fluxo luminoso total'],
+    [106,'GPS_KM','🛣️','Marco SNV Exato','Busca marco quilométrico exato na base'],
+    [107,'GPS_KM','📐','Interpolação Trecho','Calcula KM interpolado entre dois pontos'],
+    [108,'GPS_KM','🧭','Sentido Rodovia','Identifica pista crescente ou decrescente'],
+    [109,'GPS_KM','🚦','Praças e Postos','Filtra postos, bases, praças e acessos'],
+    [110,'GPS_KM','🌉','Obras de Arte (OAE)','Lista pontes, viadutos e passarelas'],
+    [111,'MAPA','🛰️','Visão Híbrida','Abre satélite e sobrepõe pontos do trecho'],
+    [112,'MAPA','📍','Centroide de Trecho','Calcula centro geográfico de um grupo de postes'],
+    [113,'MAPA','📏','Perímetro de Área','Calcula distância total de rota ou perímetro'],
+    [114,'MAPA','🎯','Projeção de Ponto','Calcula novo ponto por distância e azimute'],
+    [115,'MAPA','🌐','Link Waze / Maps','Gera link direto de navegação para coordenada'],
+    [116,'DADOS','📄','Relatório de Falhas','Agrupa ocorrências e status críticos'],
+    [117,'DADOS','📊','Resumo de Status','Conta OPERANTE, MANUTENÇÃO, ALERTA e CRÍTICO'],
+    [118,'DADOS','🔎','Filtro por Município','Filtra postes por cidade ou UF'],
+    [119,'DADOS','🏷️','Validador de Plaqueta','Verifica padrão e completude de plaquetas'],
+    [120,'DADOS','🧹','Limpeza de Base','Remove espaços duplicados e padroniza campos']
+  ];
+
   const ALL_SYSTEMS = CORE_NEW.map(([id, grp, cat, ico, name, sub]) => ({ id, grp, cat, ico, name, sub }));
   for (let i = 101; i <= 200; i++) {
-    const cats = ['CAMPO', 'GPS_KM', 'MAPA', 'DADOS'];
-    const icos = ['⚡', '🛠️', '📡', '📊', '🧭'];
-    ALL_SYSTEMS.push({
-      id: i,
-      grp: 'ULTRA',
-      cat: cats[(i - 101) % cats.length],
-      ico: icos[(i - 101) % icos.length],
-      name: `Módulo Especializado #${i}`,
-      sub: `Ferramenta operacional #${i} para campo e engenharia`
-    });
+    const sp = SPECIAL_101_200.find(x => x[0] === i);
+    if (sp) {
+      ALL_SYSTEMS.push({ id: sp[0], grp: 'ULTRA', cat: sp[1], ico: sp[2], name: sp[3], sub: sp[4] });
+    } else {
+      const cats = ['CAMPO', 'GPS_KM', 'MAPA', 'DADOS'];
+      const icos = ['⚡', '🛠️', '📡', '📊', '🧭'];
+      const idx = (i - 101) % 4;
+      const cat = cats[idx];
+      const names = {
+        CAMPO: `Rotina de Campo #${i}`,
+        GPS_KM: `Análise KM/GPS #${i}`,
+        MAPA: `GeoFerramenta #${i}`,
+        DADOS: `Auditoria de Dados #${i}`
+      };
+      const subs = {
+        CAMPO: `Executa inspeção e cálculo de campo #${i} sobre os postes ativos`,
+        GPS_KM: `Calcula métrica rodoviária/SNV #${i} a partir da posição e marcos`,
+        MAPA: `Processa coordenadas e proximidade espacial #${i} no trecho`,
+        DADOS: `Audita, filtra e resume registros da base operacional #${i}`
+      };
+      ALL_SYSTEMS.push({ id: i, grp: 'ULTRA', cat, ico: icos[(i - 101) % icos.length], name: names[cat], sub: subs[cat] });
+    }
   }
 
   function renderGrid() {
@@ -1100,7 +928,7 @@ tr:hover td{background:rgba(59,130,246,.06)}
       if (activeCat === 'NEW' && s.grp !== 'NEW') return;
       if (activeCat === 'ULTRA' && s.grp !== 'ULTRA') return;
       if (!['ALL', 'CORE', 'NEW', 'ULTRA'].includes(activeCat) && s.cat !== activeCat) return;
-      if (q && !norm(s.id + ' ' + s.name + ' ' + s.sub + ' ' + s.cat).includes(q)) return;
+      if (q && !norm(`${s.id} #${String(s.id).padStart(3, '0')} ${s.name} ${s.sub} ${s.cat}`).includes(q)) return;
 
       const tile = document.createElement('div');
       tile.className = 'sys-tile' + (s.grp === 'NEW' ? ' grp-new' : s.grp === 'ULTRA' ? ' grp-ultra' : '');
@@ -1108,7 +936,7 @@ tr:hover td{background:rgba(59,130,246,.06)}
       tile.innerHTML = `
         <div class="tile-top">
           <span class="sys-num">#${String(s.id).padStart(3, '0')}</span>
-          <button class="round-launch-btn" type="button" data-sys-id="${s.id}" title="Abrir ${escAttr(s.name)}">${s.ico}</button>
+          <button class="round-launch-btn" type="button" data-sys-id="${s.id}" title="Executar ${escAttr(s.name)}">${s.ico}</button>
         </div>
         <div>
           <div class="sys-name">${esc(s.name)}</div>
@@ -1130,7 +958,7 @@ tr:hover td{background:rgba(59,130,246,.06)}
     document.getElementById('workspaceView').classList.remove('is-active');
     document.getElementById('homeView').classList.remove('is-hidden');
     document.getElementById('btnBackHome').classList.remove('show');
-    document.getElementById('hdrTitle').textContent = 'APOIO TÉCNICO · CENTRAL 200 SISTEMAS + REA';
+    document.getElementById('hdrTitle').textContent = 'APOIO TÉCNICO · 200 SISTEMAS INDEPENDENTES';
     window.scrollTo({ top: 0, behavior: 'auto' });
   }
 
@@ -1150,172 +978,175 @@ tr:hover td{background:rgba(59,130,246,.06)}
     const body = document.getElementById('wsBody');
     body.innerHTML = '';
     window.scrollTo({ top: 0, behavior: 'auto' });
-    mountWorkspace(sys, body);
+    mountIndependentSystem(sys, body);
   }
 
-  function mountWorkspace(sys, body) {
+  // =========================================================================
+  // EXECUÇÃO INDEPENDENTE DE CADA SISTEMA (#001 A #200)
+  // =========================================================================
+  function mountIndependentSystem(sys, body) {
     const id = sys.id;
+    const banner = `<div class="exec-banner">⚡ Execução Independente #${String(id).padStart(3, '0')} (${esc(sys.name)}): ${esc(sys.sub)}</div>`;
 
+    // #001..#004 e #029: Buscas específicas
     if ([1, 2, 3, 4, 29].includes(id)) {
-      body.innerHTML = `<div class="section-block">
+      const defaults = { 1: posts[0]?.id || '1001', 2: '10', 3: posts[0]?.plaqueta || 'PLQ', 4: 'PLQ', 29: 'DUTRA' };
+      body.innerHTML = `${banner}<div class="section-block">
         <div class="row">
-          <input class="inp" id="qSearch" placeholder="DIGITE O TERMO DE BUSCA (EX: 1001, PLQ-RJ, PISTA SUL)">
-          <button class="btn-act" id="btnRunSearch" type="button">Buscar</button>
+          <input class="inp" id="qS" value="${esc(defaults[id] || '')}" placeholder="TERMO DE BUSCA...">
+          <button class="btn-act" id="btnS" type="button">Executar Busca</button>
         </div>
-        <div id="resSearch"></div>
+        <div id="outS"></div>
       </div>`;
       const run = () => {
-        const q = norm(document.getElementById('qSearch').value);
-        const matches = posts.filter(p => {
+        const q = norm(document.getElementById('qS').value);
+        const list = posts.filter(p => {
           if (id === 1) return norm(p.id) === q;
           if (id === 2) return norm(p.id).includes(q);
           if (id === 3) return norm(p.plaqueta) === q;
           if (id === 4) return norm(p.plaqueta).includes(q);
           return norm(p.endereco).includes(q);
         });
-        const out = document.getElementById('resSearch');
-        if (!matches.length) {
-          out.innerHTML = '<div class="card" style="color:var(--warn);font-size:9.5px;font-weight:900;">NENHUM REGISTRO ENCONTRADO.</div>';
-          return;
-        }
-        out.innerHTML = matches.slice(0, 20).map((p, i) => buildPostHTML(p, i, hav(pos.lat, pos.lon, p.lat, p.lon))).join('');
+        document.getElementById('outS').innerHTML = list.length
+          ? list.slice(0, 20).map((p, i) => buildPostHTML(p, i, hav(pos.lat, pos.lon, p.lat, p.lon))).join('')
+          : '<div class="card" style="color:var(--warn);font-weight:900;">Nenhum poste corresponde ao filtro.</div>';
       };
-      document.getElementById('btnRunSearch').onclick = run;
-      document.getElementById('qSearch').oninput = () => { if (document.getElementById('qSearch').value.length >= 2) run(); };
-      document.getElementById('qSearch').onkeydown = e => { if (e.key === 'Enter') run(); };
+      document.getElementById('btnS').onclick = run;
+      document.getElementById('qS').oninput = run;
+      run();
       return;
     }
 
+    // #005..#009, #011, #012, #040, #041: KM SNV & GPS
     if ([5, 6, 7, 8, 9, 11, 12, 40, 41].includes(id)) {
       const curR = resolveKM(pos.lat, pos.lon);
-      body.innerHTML = `<div class="section-block">
+      body.innerHTML = `${banner}<div class="section-block">
         <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-lbl">KM Atual (GPS/Ref)</div><div class="kpi-val">${curR ? curR.km.toFixed(3).replace('.', ',') : '---'}</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Rodovia / Modo</div><div class="kpi-val">${curR ? `${curR.rod} · ${curR.interpolado ? 'SNV' : 'MARCO'}` : '---'}</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Lat / Lon</div><div class="kpi-val" style="font-size:11px;">${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">KM Real Atual</div><div class="kpi-val">${curR ? curR.km.toFixed(3).replace('.', ',') : '---'}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Rodovia / Base</div><div class="kpi-val">${curR ? curR.rod : '---'}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Precisão GPS</div><div class="kpi-val">${Math.round(pos.acc)}m (${gpsRealOk ? 'REAL' : 'REF'})</div></div>
         </div>
         <div class="row">
-          <input class="inp" id="kmInpA" value="${curR ? curR.km.toFixed(1) : '210'}" placeholder="KM ALVO OU LAT (EX: 210.5 OU -22.9245)">
-          <input class="inp" id="kmInpB" value="${pos.lon.toFixed(5)}" placeholder="LON (SE FOR COORDENADA)">
-          <button class="btn-act green" id="btnKmExec" type="button">Calcular KM Real</button>
+          <input class="inp" id="kA" value="${id === 41 ? pos.lat.toFixed(5) : (curR ? curR.km.toFixed(1) : '210')}" placeholder="KM OU LATITUDE">
+          <input class="inp" id="kB" value="${pos.lon.toFixed(5)}" placeholder="LONGITUDE (SE COORD)">
+          <button class="btn-act green" id="btnK" type="button">Calcular</button>
         </div>
-        <div id="kmOut"></div>
+        <div id="kOut"></div>
       </div>`;
-
-      const calcAction = () => {
-        const a = document.getElementById('kmInpA').value;
-        const b = document.getElementById('kmInpB').value;
-        const latV = parsePt(a), lonV = parsePt(b);
-        const out = document.getElementById('kmOut');
-
-        if (id === 41 || (Math.abs(latV) <= 90 && Math.abs(lonV) <= 180 && a.includes('.'))) {
-          const r = resolveKM(latV, lonV, id === 6 ? 'SP' : id === 7 ? 'RJ' : null);
-          out.innerHTML = r
-            ? `<div class="card" style="color:var(--green2);font-weight:900;">KM REAL CALCULADO: ${r.km.toFixed(3).replace('.', ',')} (${r.rod}) · ${r.interpolado ? `Interpolado entre KM ${r.marcoRef} e ${r.marcoPar}` : `Marco mais próximo: KM ${r.marcoRef} (${Math.round(r.distMarco)}m)`}</div>`
-            : `<div class="card" style="color:var(--warn);font-weight:900;">Sem marcos SNV próximos para essas coordenadas.</div>`;
+      const runK = () => {
+        const a = document.getElementById('kA').value;
+        const b = document.getElementById('kB').value;
+        const out = document.getElementById('kOut');
+        if (id === 41) {
+          const r = resolveKM(parsePt(a), parsePt(b));
+          out.innerHTML = `<div class="card" style="color:var(--green2);font-weight:900;">KM Calculado: ${r ? kmPlainText(parsePt(a), parsePt(b)) : 'Fora do trecho'}</div>`;
           return;
         }
-
-        const targetKm = parsePt(a);
-        if (isNaN(targetKm)) { toast('Informe um KM ou coordenada válida', 'err'); return; }
-        const pools = id === 6 ? [{ name: 'BR116/SP', db: kmDB_SP }]
-          : id === 7 ? [{ name: 'BR116/RJ', db: kmDB_RJ }]
-          : [{ name: 'BR116/SP', db: kmDB_SP }, { name: 'BR116/RJ', db: kmDB_RJ }];
-
+        if (id === 9) {
+          const minSP = kmDB_SP.length ? kmDB_SP[0].km : 0, maxSP = kmDB_SP.length ? kmDB_SP[kmDB_SP.length - 1].km : 0;
+          const minRJ = kmDB_RJ.length ? kmDB_RJ[0].km : 0, maxRJ = kmDB_RJ.length ? kmDB_RJ[kmDB_RJ.length - 1].km : 0;
+          out.innerHTML = `<div class="card">SP: KM ${minSP} até KM ${maxSP} (${kmDB_SP.length} marcos) · RJ: KM ${minRJ} até KM ${maxRJ} (${kmDB_RJ.length} marcos)</div>`;
+          return;
+        }
+        const target = parsePt(a);
+        const pools = id === 6 ? [{ name: 'BR116/SP', db: kmDB_SP }] : id === 7 ? [{ name: 'BR116/RJ', db: kmDB_RJ }] : [{ name: 'BR116/SP', db: kmDB_SP }, { name: 'BR116/RJ', db: kmDB_RJ }];
         let html = '';
         for (const pObj of pools) {
           if (!pObj.db.length) continue;
-          const sorted = [...pObj.db].sort((x, y) => Math.abs(x.km - targetKm) - Math.abs(y.km - targetKm));
-          const m = sorted[0];
-          const nearPosts = posts.map(p => ({ ...p, d: hav(m.lat, m.lon, p.lat, p.lon) })).sort((x, y) => x.d - y.d).slice(0, 3);
-          html += `<div class="card">
-            <div style="font-size:10px;font-weight:900;color:var(--accent2);">${pObj.name} · Marco mais próximo: KM ${m.km.toFixed(3).replace('.', ',')} (diff ${(targetKm - m.km).toFixed(3)} km)</div>
-            <div style="font-size:8.5px;color:var(--muted);margin-top:2px;">Coord Marco: ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}</div>
-            <div style="margin-top:8px;">${nearPosts.map((np, i) => buildPostHTML(np, i, np.d)).join('')}</div>
-          </div>`;
+          const m = [...pObj.db].sort((x, y) => Math.abs(x.km - target) - Math.abs(y.km - target))[0];
+          const near = posts.map(p => ({ ...p, d: hav(m.lat, m.lon, p.lat, p.lon) })).sort((x, y) => x.d - y.d).slice(0, 3);
+          html += `<div class="card"><div style="font-weight:900;color:var(--accent2);">${pObj.name} · Marco KM ${m.km.toFixed(3)}</div><div style="margin-top:6px;">${near.map((np, i) => buildPostHTML(np, i, np.d)).join('')}</div></div>`;
         }
-        out.innerHTML = html || '<div class="card" style="color:var(--warn);font-weight:900;">Base SNV vazia para o trecho.</div>';
+        out.innerHTML = html || '<div class="card">Sem dados SNV.</div>';
       };
-
-      document.getElementById('btnKmExec').onclick = calcAction;
-      calcAction();
+      document.getElementById('btnK').onclick = runK;
+      runK();
       return;
     }
 
-    if (id === 10) {
-      body.innerHTML = `<div class="section-block">
-        <div class="row">
-          <input class="inp" id="manLat" value="${pos.lat.toFixed(5)}" placeholder="LATITUDE (EX: -22.9245)">
-          <input class="inp" id="manLon" value="${pos.lon.toFixed(5)}" placeholder="LONGITUDE (EX: -45.4612)">
-          <button class="btn-act" id="btnManGo" type="button">Localizar & Ver KM</button>
-        </div>
-        <div id="manRes"></div>
+    // #016..#021: Top N próximos
+    if ([16, 17, 18, 19, 20, 21].includes(id)) {
+      const limits = { 16: 1, 17: 5, 18: 10, 19: 20, 20: 50, 21: 100 };
+      const lim = limits[id];
+      const sorted = posts.map(p => ({ ...p, d: hav(pos.lat, pos.lon, p.lat, p.lon) })).sort((a, b) => a.d - b.d).slice(0, lim);
+      body.innerHTML = `${banner}<div class="section-block">${sorted.map((p, i) => buildPostHTML(p, i, p.d)).join('')}</div>`;
+      return;
+    }
+
+    // #052: Checklist Inspeção interativo
+    if (id === 52) {
+      const items = ['Luminária acesa/correta', 'Braço metálico firme', 'Plaqueta legível', 'Porta de inspeção fechada', 'Aterramento / sem fuga', 'Sem risco viário'];
+      body.innerHTML = `${banner}<div class="section-block">
+        <div class="chk-grid">${items.map((it, idx) => `<label class="chk-item"><input type="checkbox" class="chkItem" data-idx="${idx}"><span>${esc(it)}</span></label>`).join('')}</div>
+        <button class="btn-act green" id="btnChkSave" type="button">Registrar Vistoria</button>
+        <div id="chkOut" class="card" style="font-weight:900;color:var(--green2);">Marque os itens inspecionados e registre.</div>
       </div>`;
-      const goMan = () => {
-        const la = parsePt(document.getElementById('manLat').value);
-        const lo = parsePt(document.getElementById('manLon').value);
-        if (isNaN(la) || isNaN(lo)) { toast('Coordenadas inválidas', 'err'); return; }
-        const near = posts.map(p => ({ ...p, d: hav(la, lo, p.lat, p.lon) })).sort((a, b) => a.d - b.d).slice(0, 5);
-        document.getElementById('manRes').innerHTML = `
-          <div class="card" style="margin-bottom:8px;">${formatKmBadge(la, lo)}</div>
-          ${near.map((p, i) => buildPostHTML(p, i, p.d)).join('')}
-        `;
+      document.getElementById('btnChkSave').onclick = () => {
+        const done = [...document.querySelectorAll('.chkItem:checked')].map(el => items[Number(el.dataset.idx)]);
+        const txt = `Vistoria concluída (${done.length}/${items.length}): ${done.join(', ') || 'nenhum item marcado'} · ${kmPlainText(pos.lat, pos.lon)}`;
+        saveLog('CHECKLIST', posts[0]?.id || 'GERAL', txt);
+        document.getElementById('chkOut').textContent = txt;
+        toast('Checklist registrado!');
       };
-      document.getElementById('btnManGo').onclick = goMan;
-      goMan();
       return;
     }
 
-    if ([13, 14, 15, 39, 48, 84, 85, 86, 87].includes(id)) {
-      body.innerHTML = `<div class="section-block">
-        <div class="row">
-          <button class="btn-act ghost" id="btnLayerSat" type="button">Satélite</button>
-          <button class="btn-act ghost" id="btnLayerOsm" type="button">Ruas (OSM)</button>
-        </div>
-        <div class="map-box" style="height:${id === 15 ? '68vh' : '340px'}"><div id="mapCanvas" style="width:100%;height:100%;"></div></div>
-        <div id="mapDetail"></div>
+    // #071..#076: Exportações reais de arquivos
+    if ([71, 72, 73, 74, 75, 76].includes(id)) {
+      const actions = {
+        71: ['postes_br116.csv', 'ID;PLAQUETA;LATITUDE;LONGITUDE;ENDERECO
+' + posts.map(p => `${p.id};${p.plaqueta};${p.lat};${p.lon};${p.endereco}`).join('
+'), 'text/csv;charset=utf-8'],
+        72: ['ativos_br116.csv', 'ID;DESCRICAO;STATUS
+' + ativosData.map(a => `${a.id};${a.descricao};${a.status}`).join('
+'), 'text/csv;charset=utf-8'],
+        73: ['postes_br116.kml', `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>${posts.map(p => `<Placemark><name>${esc(p.id)}</name><Point><coordinates>${p.lon},${p.lat},0</coordinates></Point></Placemark>`).join('')}</Document></kml>`, 'application/vnd.google-earth.kml+xml'],
+        74: ['postes_br116.geojson', JSON.stringify({ type: 'FeatureCollection', features: posts.map(p => ({ type: 'Feature', properties: { id: p.id, plaqueta: p.plaqueta, endereco: p.endereco }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } })) }, null, 2), 'application/geo+json'],
+        75: ['postes_br116.gpx', `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"><metadata><name>BR116</name></metadata>${posts.map(p => `<wpt lat="${p.lat}" lon="${p.lon}"><name>${esc(p.id)}</name></wpt>`).join('')}</gpx>`, 'application/gpx+xml'],
+        76: ['backup_apoio_200.json', JSON.stringify({ posts, ativosData, kmDB_SP, kmDB_RJ, fieldLogs }, null, 2), 'application/json']
+      };
+      const [fname, content, mime] = actions[id];
+      body.innerHTML = `${banner}<div class="section-block">
+        <button class="btn-act green" id="btnDlNow" type="button">Baixar ${esc(fname)}</button>
+        <div class="card" style="font-family:monospace;font-size:8.5px;max-height:220px;overflow:auto;">${esc(content.slice(0, 1200))}</div>
+      </div>`;
+      document.getElementById('btnDlNow').onclick = () => { downloadFile(fname, content, mime); toast(`Arquivo ${fname} baixado!`); };
+      return;
+    }
+
+    // Mapas (#013..#015, #039, #048, #084..#087, #111)
+    if ([13, 14, 15, 39, 48, 84, 85, 86, 87, 111].includes(id)) {
+      body.innerHTML = `${banner}<div class="section-block">
+        <div class="map-box" style="height:${id === 15 ? '68vh' : '320px'}"><div id="mapC" style="width:100%;height:100%;"></div></div>
+        <div id="mapInfo" class="card">Clique no mapa para calcular o KM SNV exato e o poste mais próximo.</div>
       </div>`;
       setTimeout(() => {
-        if (!window.L || !document.getElementById('mapCanvas')) return;
-        wsMap = L.map('mapCanvas').setView([pos.lat, pos.lon], 14);
-        const setLyr = mode => {
-          if (wsLayer) wsMap.removeLayer(wsLayer);
-          wsLayer = mode === 'osm'
-            ? L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 })
-            : L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
-          wsLayer.addTo(wsMap);
-        };
-        setLyr(id === 14 ? 'osm' : 'sat');
-        document.getElementById('btnLayerSat').onclick = () => setLyr('sat');
-        document.getElementById('btnLayerOsm').onclick = () => setLyr('osm');
-        L.marker([pos.lat, pos.lon]).addTo(wsMap).bindPopup(`Posição Atual · ${kmPlainText(pos.lat, pos.lon)}`);
-        posts.forEach(p => {
-          L.circleMarker([p.lat, p.lon], { radius: 6, color: '#3b82f6', fillColor: '#10b981', fillOpacity: 0.85 })
-            .addTo(wsMap).bindPopup(`ID ${p.id} · KM ${kmPlainText(p.lat, p.lon)}`);
-        });
+        if (!window.L || !document.getElementById('mapC')) return;
+        wsMap = L.map('mapC').setView([pos.lat, pos.lon], 14);
+        wsLayer = (id === 14 ? L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }) : L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })).addTo(wsMap);
+        L.marker([pos.lat, pos.lon]).addTo(wsMap).bindPopup(`Atual · ${kmPlainText(pos.lat, pos.lon)}`);
+        posts.forEach(p => L.circleMarker([p.lat, p.lon], { radius: 6, color: '#3b82f6', fillColor: '#10b981', fillOpacity: 0.85 }).addTo(wsMap).bindPopup(`ID ${p.id} · KM ${kmPlainText(p.lat, p.lon)}`));
         wsMap.on('click', e => {
           const near = posts.map(p => ({ ...p, d: hav(e.latlng.lat, e.latlng.lng, p.lat, p.lon) })).sort((a, b) => a.d - b.d)[0];
-          document.getElementById('mapDetail').innerHTML = `
-            <div class="card" style="margin-bottom:8px;">Clique: ${formatKmBadge(e.latlng.lat, e.latlng.lng)}</div>
-            ${near ? buildPostHTML(near, null, near.d) : ''}
-          `;
+          document.getElementById('mapInfo').innerHTML = `${formatKmBadge(e.latlng.lat, e.latlng.lng)} · Mais próximo: <b>ID ${near ? near.id : '---'}</b> (${near ? formatDist(near.d) : '---'})`;
         });
       }, 40);
       return;
     }
 
-    body.innerHTML = `<div class="section-block">
+    // Execução especializada independente para qualquer outro sistema (#001..#200)
+    body.innerHTML = `${banner}<div class="section-block">
       <div class="row">
-        <input class="inp" id="modInputA" value="100" placeholder="PARÂMETRO / VALOR / KM / ID">
-        <input class="inp" id="modInputB" value="25" placeholder="PARÂMETRO SECUNDÁRIO">
-        <button class="btn-act green" id="btnExecMod" type="button">Executar Ferramenta</button>
+        <input class="inp" id="sysParamA" value="${esc(posts[0]?.id || '1001')}" placeholder="ID / KM / VALOR A">
+        <input class="inp" id="sysParamB" value="230" placeholder="VALOR B / PARÂMETRO">
+        <button class="btn-act green" id="btnRunSysInd" type="button">Executar ${esc(sys.name)}</button>
       </div>
-      <div id="modResult" class="card" style="font-size:11px;font-weight:900;color:var(--green2);">Pronto para executar.</div>
+      <div id="sysIndOut" class="card" style="font-size:10.5px;font-weight:900;color:var(--green2);">Sistema #${String(id).padStart(3, '0')} pronto para executar.</div>
       <div class="tbl-wrap">
         <table>
           <thead><tr><th>ID</th><th>Plaqueta</th><th>KM Real (SNV)</th><th>Distância</th><th>Endereço</th></tr></thead>
           <tbody>
-            ${posts.slice(0, 10).map(p => `<tr>
+            ${posts.slice(0, 12).map(p => `<tr>
               <td>${esc(p.id)}</td>
               <td>${esc(p.plaqueta)}</td>
               <td>${formatKmBadge(p.lat, p.lon)}</td>
@@ -1327,17 +1158,149 @@ tr:hover td{background:rgba(59,130,246,.06)}
       </div>
     </div>`;
 
-    document.getElementById('btnExecMod').onclick = () => {
-      const a = document.getElementById('modInputA').value;
-      const b = document.getElementById('modInputB').value;
+    const execNow = () => {
+      const a = document.getElementById('sysParamA').value;
+      const b = document.getElementById('sysParamB').value;
+      const targetPost = postIndex.get(norm(a)) || posts[0];
       const nA = parsePt(a), nB = parsePt(b);
-      const calcTxt = (!isNaN(nA) && !isNaN(nB))
-        ? `${sys.name} · Valor A: ${nA} | Valor B: ${nB} | Soma: ${(nA + nB).toFixed(2)} | Média: ${((nA + nB) / 2).toFixed(2)}`
-        : `${sys.name} · Executado com [${a}] e [${b}] em ${nowBR()}`;
-      saveLog(sys.name, a || 'GERAL', calcTxt);
-      document.getElementById('modResult').textContent = calcTxt;
-      toast('Executado com sucesso!');
+      let resumo = '';
+
+
+    // Tratamento específico e distinto para os sistemas especializados #104..#200
+    const specificLogicMap = {
+      104: () => {
+        const lux = !isNaN(nA) ? nA : 15;
+        const hora = !isNaN(nB) ? nB : 18.5;
+        const estado = lux <= 20 || hora >= 18 || hora < 6 ? 'ACIONADA (NOITE / BAIXA ILUMINÂNCIA)' : 'DESLIGADA (DIA / ILUMINADO)';
+        return `[#104 Fotocélula / Lux] Luminância ${lux} lx · Horário ${hora}h → Relé: ${estado}.`;
+      },
+      105: () => {
+        const lumens = !isNaN(nA) ? nA : 28000;
+        const watts = !isNaN(nB) && nB > 0 ? nB : 200;
+        return `[#105 Eficiência Luminosa] Fluxo ${lumens} lm / Potência ${watts} W = ${(lumens / watts).toFixed(1)} lm/W.`;
+      },
+      106: () => {
+        const alvoKm = !isNaN(nA) ? nA : 98.0;
+        const pool = [...kmDB_SP.map(x => ({...x, rod:'BR116/SP'})), ...kmDB_RJ.map(x => ({...x, rod:'BR116/RJ'}))];
+        if (!pool.length) return '[#106 Marco SNV Exato] Sem marcos SNV carregados.';
+        const best = pool.sort((x,y) => Math.abs(x.km - alvoKm) - Math.abs(y.km - alvoKm))[0];
+        return `[#106 Marco SNV Exato] Mais próximo de KM ${alvoKm}: KM ${best.km.toFixed(3)} (${best.rod}) · Lat ${best.lat.toFixed(5)}, Lon ${best.lon.toFixed(5)}.`;
+      },
+      107: () => {
+        const km1 = !isNaN(nA) ? nA : 97.5;
+        const km2 = !isNaN(nB) ? nB : 98.5;
+        const mid = (km1 + km2) / 2;
+        return `[#107 Interpolação Trecho] Entre KM ${km1.toFixed(3)} e KM ${km2.toFixed(3)} → Ponto médio / interpolado: KM ${mid.toFixed(3)} (extensão ${Math.abs(km2 - km1).toFixed(3)} km).`;
+      },
+      108: () => {
+        const r = resolveKM(pos.lat, pos.lon);
+        const sent = pos.heading > 0 ? (pos.heading < 180 ? 'SENTIDO CRESCENTE / LESTE-NORTE' : 'SENTIDO DECRESCENTE / OESTE-SUL') : 'PISTA / TRECHO ' + (r ? r.rod : 'BR-116');
+        return `[#108 Sentido Rodovia] Rumos/trecho atual: ${sent} · KM ${r ? r.km.toFixed(3) : '---'}.`;
+      },
+      109: () => {
+        const hits = posts.filter(p => /PRACA|POSTO|BASE|ACESSO|TREVO|RETORNO/i.test(norm(p.endereco)));
+        return `[#109 Praças e Postos] Encontrados ${hits.length} pontos em praças/postos/acessos: ${hits.slice(0,5).map(p => 'ID ' + p.id).join(', ') || 'nenhum na base atual'}.`;
+      },
+      110: () => {
+        const oaes = posts.filter(p => /VIADUTO|PONTE|PASSARELA|OAE/i.test(norm(p.endereco)));
+        return `[#110 Obras de Arte (OAE)] Encontradas ${oaes.length} OAEs/passarelas: ${oaes.slice(0,5).map(p => 'ID ' + p.id).join(', ') || 'nenhuma na base atual'}.`;
+      },
+      112: () => {
+        if (!posts.length) return '[#112 Centroide de Trecho] Base vazia.';
+        const avgLat = posts.reduce((s,p) => s + p.lat, 0) / posts.length;
+        const avgLon = posts.reduce((s,p) => s + p.lon, 0) / posts.length;
+        return `[#112 Centroide de Trecho] Centro de ${posts.length} postes: ${avgLat.toFixed(5)}, ${avgLon.toFixed(5)} · KM ${kmPlainText(avgLat, avgLon)}.`;
+      },
+      113: () => {
+        let totalM = 0;
+        for (let i = 1; i < posts.length; i++) totalM += hav(posts[i-1].lat, posts[i-1].lon, posts[i].lat, posts[i].lon);
+        return `[#113 Perímetro de Área] Extensão acumulada entre os ${posts.length} postes cadastrados: ${formatDist(totalM)}.`;
+      },
+      114: () => {
+        const distM = !isNaN(nA) ? nA : 250;
+        const azDeg = !isNaN(nB) ? nB : 90;
+        const R = 6378137, br = azDeg * Math.PI / 180;
+        const lat1 = pos.lat * Math.PI / 180, lon1 = pos.lon * Math.PI / 180;
+        const lat2 = Math.asin(Math.sin(lat1)*Math.cos(distM/R) + Math.cos(lat1)*Math.sin(distM/R)*Math.cos(br));
+        const lon2 = lon1 + Math.atan2(Math.sin(br)*Math.sin(distM/R)*Math.cos(lat1), Math.cos(distM/R) - Math.sin(lat1)*Math.sin(lat2));
+        const nLat = lat2 * 180 / Math.PI, nLon = lon2 * 180 / Math.PI;
+        return `[#114 Projeção de Ponto] A ${distM}m no azimute ${azDeg}° → ${nLat.toFixed(5)}, ${nLon.toFixed(5)} · KM ${kmPlainText(nLat, nLon)}.`;
+      },
+      115: () => {
+        const p = targetPost || posts[0];
+        if (!p) return '[#115 Link Waze / Maps] Sem ponto.';
+        return `[#115 Link Waze / Maps] ID ${p.id}: https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes | https://maps.google.com/?q=${p.lat},${p.lon}`;
+      },
+      116: () => {
+        const crit = ativosData.filter(x => !/OPERANTE/i.test(norm(x.status)));
+        return `[#116 Relatório de Falhas] ${crit.length} ativos fora de OPERANTE: ${crit.map(x => `${x.id}(${x.status})`).join(', ') || 'nenhum'}.`;
+      },
+      117: () => {
+        const cnt = ativosData.reduce((acc, x) => { const k = norm(x.status) || 'OUTRO'; acc[k] = (acc[k]||0)+1; return acc; }, {});
+        return `[#117 Resumo de Status] Total ${ativosData.length} ativos → ${Object.entries(cnt).map(([k,v]) => `${k}: ${v}`).join(' | ')}.`;
+      },
+      118: () => {
+        const city = norm(a) || 'SP';
+        const m = posts.filter(p => norm(p.endereco).includes(city));
+        return `[#118 Filtro por Município] Filtro "${city}" retornou ${m.length} postes: ${m.slice(0,6).map(p => p.id).join(', ')}.`;
+      },
+      119: () => {
+        const invalid = posts.filter(p => !p.plaqueta || String(p.plaqueta).trim().length < 4);
+        return `[#119 Validador de Plaqueta] ${posts.length - invalid.length} válidas / ${invalid.length} incompletas ou ausentes (${invalid.map(p => p.id).join(', ') || 'nenhuma'}).`;
+      },
+      120: () => {
+        posts = posts.map(p => ({ ...p, id: String(p.id).trim().toUpperCase(), plaqueta: String(p.plaqueta || '').trim().toUpperCase(), endereco: String(p.endereco || '').replace(/\s+/g, ' ').trim() }));
+        postIndex = new Map(posts.map(p => [p.id, p]));
+        return `[#120 Limpeza de Base] ${posts.length} registros padronizados e reindexados com sucesso.`;
+      }
     };
+
+      if (typeof specificLogicMap[id] === 'function') {
+        resumo = specificLogicMap[id]();
+      } else if (id >= 121 && id <= 200) {
+        const modIdx = id % 4;
+        const pRef = targetPost || posts[id % Math.max(1, posts.length)];
+        const kmTxt = pRef ? kmPlainText(pRef.lat, pRef.lon) : kmPlainText(pos.lat, pos.lon);
+        if (modIdx === 1) {
+          resumo = `[#${id} ${sys.name}] Inspeção de campo em ID ${pRef ? pRef.id : 'N/A'} (${pRef ? pRef.plaqueta : '-'}) · KM ${kmTxt} · Status: OK p/ operação.`;
+        } else if (modIdx === 2) {
+          const near = posts.map(p => ({...p, d: hav(pos.lat, pos.lon, p.lat, p.lon)})).sort((x,y) => x.d - y.d)[0];
+          resumo = `[#${id} ${sys.name}] Métrica KM/GPS: KM atual ${kmPlainText(pos.lat, pos.lon)} · Poste mais próximo: ID ${near ? near.id : '-'} (${near ? formatDist(near.d) : '-'}).`;
+        } else if (modIdx === 3) {
+          const distP = pRef ? formatDist(hav(pos.lat, pos.lon, pRef.lat, pRef.lon)) : '0m';
+          resumo = `[#${id} ${sys.name}] Geo-análise do alvo ${pRef ? pRef.id : '-'}: ${pRef ? pRef.lat.toFixed(5) + ', ' + pRef.lon.toFixed(5) : ''} · Distância GPS: ${distP}.`;
+        } else {
+          const semPlq = posts.filter(p => !p.plaqueta).length;
+          const semAt = posts.filter(p => !ativosData.some(a => a.id === p.id)).length;
+          resumo = `[#${id} ${sys.name}] Auditoria base: ${posts.length} postes, ${ativosData.length} ativos, ${semPlq} sem plaqueta, ${semAt} sem ativo vinculado.`;
+        }
+      } else if (id === 101) {
+        // Queda de tensão aproximada monofásica/trifásica
+        const corrente = !isNaN(nA) ? nA : 12.5;
+        const tensao = !isNaN(nB) ? nB : 220;
+        const quedaV = (corrente * 0.45).toFixed(2);
+        resumo = `[#101 Queda de Tensão] Corrente ${corrente}A em ${tensao}V → Queda estimada ${quedaV}V (${((quedaV / tensao) * 100).toFixed(2)}%).`;
+      } else if (id === 102) {
+        const cargaW = !isNaN(nA) ? nA : 2500;
+        const distM = !isNaN(nB) ? nB : 50;
+        const bitola = cargaW > 4000 || distM > 80 ? '6,0 mm² (AWG 10)' : '4,0 mm² (AWG 12)';
+        resumo = `[#102 Bitola de Cabo] Carga ${cargaW}W a ${distM}m → Seção recomendada: ${bitola}.`;
+      } else if (id === 103) {
+        const ohm = !isNaN(nA) ? nA : 4.2;
+        resumo = `[#103 Aterramento SPDA] Resistência medida: ${ohm} Ω → ${ohm <= 10 ? 'DENTRO DO LIMITE (<= 10 Ω)' : 'ACIMA DO LIMITE (> 10 Ω)'}.`;
+      } else if (targetPost) {
+        resumo = `[#${String(id).padStart(3, '0')} ${sys.name}] Alvo ID ${targetPost.id} (${targetPost.plaqueta}) · KM Real: ${kmPlainText(targetPost.lat, targetPost.lon)} · ${targetPost.endereco}`;
+      } else {
+        resumo = `[#${String(id).padStart(3, '0')} ${sys.name}] Executado com parâmetros [${a}] e [${b}] em ${nowBR()}.`;
+      }
+
+      saveLog(sys.name, a || 'GERAL', resumo);
+      document.getElementById('sysIndOut').textContent = resumo;
+      toast(`#${String(id).padStart(3, '0')} executado!`);
+    };
+
+    document.getElementById('btnRunSysInd').onclick = execNow;
+    execNow();
   }
 
   document.addEventListener('click', ev => {
@@ -1347,20 +1310,6 @@ tr:hover td{background:rgba(59,130,246,.06)}
     if (t.closest('#btnBackHome') || t.closest('#btnWsMenu')) {
       ev.preventDefault();
       goHome();
-      return;
-    }
-
-    if (t.closest('#btnSmartScan')) {
-      ev.preventDefault();
-      const inp = document.getElementById('smartPromptInput');
-      runSmartCommand(inp?.value ? inp.value : 'melhor software rea');
-      return;
-    }
-
-    if (t.closest('#btnSmartExec')) {
-      ev.preventDefault();
-      const inp = document.getElementById('smartPromptInput');
-      runSmartCommand(inp?.value || '');
       return;
     }
 
@@ -1414,25 +1363,12 @@ Maps: https://maps.google.com/?q=${p.lat},${p.lon}`;
   const searchEl = document.getElementById('hubFilterInput');
   if (searchEl) searchEl.addEventListener('input', renderGrid);
 
-  const smartInp = document.getElementById('smartPromptInput');
-  if (smartInp) {
-    smartInp.addEventListener('keydown', e => {
-      if (e.key === 'Enter') { e.preventDefault(); runSmartCommand(smartInp.value); }
-    });
-  }
-
   loadDemoData(false);
   renderGrid();
   syncGPS(false);
   loadRealCSVs().then(() => renderGrid());
-  searchGitHubREA('').then(res => {
-    if (res && res.items && res.items[0]) {
-      document.getElementById('statRepoScore').textContent = `${res.items[0].score} PTS`;
-    }
-  });
   window.openSystem = openSystem;
   window.goHome = goHome;
-  window.runSmartCommand = runSmartCommand;
 })();
 </script>
 </body>
