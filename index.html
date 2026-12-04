@@ -265,35 +265,46 @@
     transform: scale(0.86);
   }
 
-  .zap-btn {
-    min-height: 46px;
-    padding: 0 13px;
-    border-radius: 13px;
-    border: none;
-    background: var(--wa);
-    color: #052e16;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.01em;
+  #btn-zap {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(37, 211, 102, 0.42);
+    background: rgba(10, 14, 18, 0.76);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #e2fbe8;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-    transition: transform 0.08s ease, opacity 0.12s ease;
+    transition: transform 0.08s ease, opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
     white-space: nowrap;
   }
 
-  .zap-btn:disabled {
+  #btn-zap svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    fill: var(--wa);
+  }
+
+  #btn-zap:not(:disabled):hover {
+    background: rgba(18, 28, 22, 0.86);
+    border-color: rgba(37, 211, 102, 0.72);
+  }
+
+  #btn-zap:disabled {
     opacity: 0.35;
     cursor: not-allowed;
   }
 
-  .zap-btn:active:not(:disabled) {
+  #btn-zap:active:not(:disabled) {
     transform: scale(0.96);
-  }
-
-  #btn-zap-rt {
-    background: #4ade80;
-    color: #052e16;
-    border: 1px solid rgba(255, 255, 255, 0.35);
   }
 
   #perm-gate {
@@ -422,12 +433,15 @@
 </section>
 
 <footer id="controls">
-  <div class="side-slot">
-    <button id="btn-zap-rt" class="zap-btn" type="button" disabled>ZAP AGORA</button>
-  </div>
+  <div class="side-slot"></div>
   <button id="btn-snap" type="button" aria-label="Tirar foto"></button>
   <div class="side-slot">
-    <button id="btn-zap" class="zap-btn" type="button" disabled>WHATSAPP</button>
+    <button id="btn-zap" type="button" disabled aria-label="Enviar por WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12.04 2C6.54 2 2.08 6.46 2.08 11.96c0 1.76.46 3.48 1.34 5L2 22l5.18-1.36c1.48.81 3.15 1.24 4.86 1.24 5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2zm5.79 14.17c-.24.68-1.41 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.15-.19-1.18-1.57-1.18-2.99s.74-2.12 1.01-2.41c.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.71-.17 1.39z"/>
+      </svg>
+      <span>WHATSAPP</span>
+    </button>
   </div>
 </footer>
 
@@ -464,7 +478,6 @@
   const hudCoord = $('hud-coord');
   const btnSnap = $('btn-snap');
   const btnZap = $('btn-zap');
-  const btnZapRt = $('btn-zap-rt');
   const btnCam = $('btn-cam');
   const permGate = $('perm-gate');
   const permDesc = $('perm-desc');
@@ -540,7 +553,6 @@
     memCount.textContent = `${n}/${MAX_PHOTOS}`;
     btnClearMem.disabled = n === 0;
     btnZap.disabled = n === 0;
-    btnZapRt.disabled = n === 0;
   }
 
   /* Armazenamento direto no sistema do navegador (IndexedDB) */
@@ -829,8 +841,8 @@
     window.open('https://wa.me/', '_blank', 'noopener');
   }
 
-  /* Captura foto, salva direto no sistema e opcionalmente dispara em tempo real */
-  function capturePhoto(sendRealtime = false) {
+  /* Captura foto e salva direto no sistema */
+  function capturePhoto() {
     if (state.photos.length >= MAX_PHOTOS) {
       showToast(`Limite de ${MAX_PHOTOS} fotos na memória`);
       return;
@@ -918,16 +930,11 @@
       navigator.vibrate?.(15);
       triggerFlash();
 
-      if (sendRealtime) {
-        shareFilesToWhatsApp([record]);
-      } else {
-        showToast(`Salva (${state.photos.length}/${MAX_PHOTOS})`);
-      }
+      showToast(`Salva (${state.photos.length}/${MAX_PHOTOS})`);
     }, 'image/jpeg', 0.92);
   }
 
-  btnSnap.addEventListener('click', () => capturePhoto(false));
-  btnZapRt.addEventListener('click', () => capturePhoto(true));
+  btnSnap.addEventListener('click', capturePhoto);
   btnZap.addEventListener('click', () => shareFilesToWhatsApp(state.photos));
   btnClearMem.addEventListener('click', clearMemory);
 
