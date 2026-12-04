@@ -503,9 +503,18 @@
     return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
   }
 
+  const STEP_METERS = 5; // divisões de 5 metros (0,005 km); use 1 para precisão de 1 metro (0,001 km)
+
+  function quantizeKm(val, stepMeters = STEP_METERS) {
+    if (!Number.isFinite(val)) return NaN;
+    const stepKm = stepMeters / 1000;
+    return Math.round(val / stepKm) * stepKm;
+  }
+
   function formatKmNumber(val) {
     if (!Number.isFinite(val)) return '';
-    return (Math.round(val * 1000) / 1000).toFixed(3).replace('.', ',');
+    const qKm = quantizeKm(val, STEP_METERS);
+    return (Math.round(qKm * 1000) / 1000).toFixed(3).replace('.', ',');
   }
 
   function getKmText() {
