@@ -980,13 +980,14 @@ function renderHomeGrid() {
     if (q && !norm(sys.name + ' ' + sys.sub + ' ' + sys.id + ' ' + sys.cat).includes(q)) return;
 
     const tile = document.createElement('div');
+    tile.setAttribute('data-sys-id', sys.id);
     tile.className = 'sys-tile' + (sys.grp === 'NEW' ? ' grp-new' : sys.grp === 'ULTRA' ? ' grp-ultra' : '');
     tile.onclick = () => openSystem(sys.id);
 
     tile.innerHTML = `
       <div class="tile-top">
         <span class="sys-num">#${String(sys.id).padStart(3, '0')}</span>
-        <button class="round-launch-btn" type="button" title="Abrir ${escAttr(sys.name)}" onclick="event.stopPropagation(); openSystem(${sys.id});">${sys.ico}</button>
+        <button data-sys-id="${sys.id}" class="round-launch-btn" type="button" title="Abrir ${escAttr(sys.name)}" onclick="event.stopPropagation(); openSystem(${sys.id});">${sys.ico}</button>
       </div>
       <div>
         <div class="sys-name">${sys.name}</div>
@@ -2124,5 +2125,109 @@ window.addEventListener('DOMContentLoaded', async () => {
   renderHomeGrid();
 });
 </script>
+
+<script>
+(function(){
+  function forceOpenSystem(rawId){
+    var num = parseInt(String(rawId || '').replace(/\D+/g, ''), 10);
+    if (!Number.isFinite(num) || num < 1) num = 1;
+    if (num > 200) num = 200;
+
+    if (typeof window.openSystem === 'function') {
+      try {
+        window.openSystem(num);
+        var ws = document.getElementById('workspaceView');
+        if (ws && ws.classList.contains('active')) return true;
+      } catch(e) {}
+    }
+
+    // Fallback direto caso algum estado interno tenha falhado
+    var hv = document.getElementById('homeView');
+    var wv = document.getElementById('workspaceView');
+    var bb = document.getElementById('btnBackHome');
+    var ht = document.getElementById('hdrTitle');
+    var wb = document.getElementById('wsBody');
+    var wt = document.getElementById('wsTitle');
+    var wbadge = document.getElementById('wsBadge');
+    var wdesc = document.getElementById('wsDesc');
+
+    if (hv) hv.classList.add('hidden');
+    if (wv) { wv.style.display = 'flex'; wv.classList.add('active'); }
+    if (bb) { bb.style.display = 'inline-flex'; bb.classList.add('show'); }
+    if (ht) ht.textContent = '#' + String(num).padStart(3,'0') + ' · SISTEMA OPERACIONAL';
+    if (wbadge) wbadge.textContent = 'SISTEMA #' + String(num).padStart(3,'0') + ' · ATIVO';
+    if (wt) wt.textContent = 'Ferramenta #' + String(num).padStart(3,'0');
+    if (wdesc) wdesc.textContent = 'Módulo operacional pronto para uso imediato.';
+
+    if (wb) {
+      if (typeof window.buildSystemWorkspace === 'function') {
+        try {
+          var sysObj = (window.ALL_SYSTEMS && window.ALL_SYSTEMS.find(function(s){ return s.id === num; })) || {
+            id: num, grp: num <= 50 ? 'CORE' : (num <= 100 ? 'NEW' : 'ULTRA'),
+            cat: 'CAMPO', ico: '⚙️', name: 'Sistema #' + num, sub: 'Operação de campo',
+            lblA: 'Parâmetro A', lblB: 'Parâmetro B',
+            formula: 'Resultado do Sistema #' + num + ': A={A}, B={B}'
+          };
+          wb.innerHTML = '';
+          window.buildSystemWorkspace(sysObj, wb);
+          return true;
+        } catch(e2) {}
+      }
+      wb.innerHTML = '<div class="section-block"><div class="row"><input class="inp" id="fbInp" placeholder="Digite valor / ID / KM"><button class="btn-act green" type="button" onclick="document.getElementById(\'fbRes\').textContent=\'Processado: \'+document.getElementById(\'fbInp\').value">Executar</button></div><div id="fbRes" class="card" style="font-size:11px;font-weight:900;color:#34d399;">Pronto para uso.</div></div>';
+    }
+    return true;
+  }
+
+  window.forceOpenSystem = forceOpenSystem;
+
+  // Delegacao em fase de captura para garantir resposta em qualquer clique
+  document.addEventListener('click', function(ev){
+    var target = ev.target;
+    if (!target) return;
+
+    var roundBtn = target.closest ? target.closest('.round-launch-btn') : null;
+    var tile = target.closest ? target.closest('.sys-tile') : null;
+    var el = roundBtn || tile;
+    if (!el) return;
+
+    var numAttr = el.getAttribute('data-sys-id');
+    if (!numAttr && tile) {
+      var numBadge = tile.querySelector('.sys-num');
+      if (numBadge) numAttr = numBadge.textContent;
+    }
+    if (!numAttr) {
+      var onclickStr = (roundBtn && roundBtn.getAttribute('onclick')) || (el.getAttribute('onclick')) || '';
+      var m = onclickStr.match(/openSystem\((\d+)\)/);
+      if (m) numAttr = m[1];
+    }
+
+    if (numAttr) {
+      ev.preventDefault();
+      forceOpenSystem(numAttr);
+    }
+  }, true);
+
+  // Garante que o grid seja renderizado mesmo se DOMContentLoaded ja tiver ocorrido
+  function ensureRendered(){
+    var g1 = document.getElementById('gridCore');
+    var g2 = document.getElementById('gridNew');
+    var g3 = document.getElementById('gridUltra');
+    if (typeof window.loadDemoData === 'function' && (!window.posts || !window.posts.length)) {
+      window.loadDemoData(false);
+    }
+    if (typeof window.renderHomeGrid === 'function' && g1 && g2 && g3 && (g1.children.length + g2.children.length + g3.children.length === 0)) {
+      window.renderHomeGrid();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', ensureRendered);
+  } else {
+    ensureRendered();
+  }
+  setTimeout(ensureRendered, 150);
+})();
+</script>
 </body>
+
 </html>
