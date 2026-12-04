@@ -258,6 +258,61 @@
     transform: scale(0.96);
   }
 
+  /* Overlay simples de permissão/status caso precise ativar câmera ou GPS */
+  #perm-gate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 22;
+    background: rgba(6, 8, 10, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  #perm-gate.show {
+    display: flex;
+  }
+
+  .perm-box {
+    width: 100%;
+    max-width: 340px;
+    background: #0d1218;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 20px 18px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .perm-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--acc);
+  }
+
+  .perm-desc {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  #btn-start-now {
+    margin-top: 16px;
+    width: 100%;
+    min-height: 46px;
+    border: none;
+    border-radius: 12px;
+    background: var(--wa);
+    color: #052e16;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
   #toast {
     position: fixed;
     left: 50%;
@@ -334,6 +389,14 @@
   </div>
 </footer>
 
+<div id="perm-gate" role="dialog" aria-modal="true">
+  <div class="perm-box">
+    <div class="perm-title">Ativar Câmera e GPS</div>
+    <p id="perm-desc" class="perm-desc">Toque abaixo para liberar a câmera e a localização do aparelho e começar a fotografar.</p>
+    <button id="btn-start-now" type="button">ATIVAR AGORA</button>
+  </div>
+</div>
+
 <canvas id="canvas"></canvas>
 
 <script>
@@ -357,6 +420,9 @@
   const btnSnap = $('btn-snap');
   const btnZap = $('btn-zap');
   const btnCam = $('btn-cam');
+  const permGate = $('perm-gate');
+  const permDesc = $('perm-desc');
+  const btnStartNow = $('btn-start-now');
 
   const state = {
     stream: null,
@@ -365,10 +431,11 @@
     gpsKm: null,
     kmDb: [],
     kmGrid: new Map(),
-    photos: [], // { file, blob }
+    photos: [],
     lastTapTime: 0,
     toastTimer: 0,
-    clockTimer: 0
+    clockTimer: 0,
+    geoWatchId: null
   };
 
   function showToast(msg) {
@@ -435,7 +502,7 @@
   }
 
   document.addEventListener('click', (ev) => {
-    if (ev.target.closest('button, input, a')) return;
+    if (ev.target.closest('button, input, a, #perm-gate')) return;
     const now = Date.now();
     if (now - state.lastTapTime <= DOUBLE_TAP_MS) {
       state.lastTapTime = 0;
@@ -535,25 +602,40 @@
       .catch(() => {});
   }
 
+  function onGeoPosition(pos) {
+    state.coords.lat = pos.coords.latitude;
+    state.coords.lon = pos.coords.longitude;
+    updateNearestKm();
+    renderHud();
+  }
+
   function initGeolocation() {
     if (!('geolocation' in navigator)) return;
-    navigator.geolocation.watchPosition(
-      (pos) => {
-        state.coords.lat = pos.coords.latitude;
-        state.coords.lon = pos.coords.longitude;
-        updateNearestKm();
-        renderHud();
-      },
+    if (state.geoWatchId !== null) {
+      navigator.geolocation.clearWatch(state.geoWatchId);
+    }
+    navigator.geolocation.getCurrentPosition(onGeoPosition, () => {}, {
+      enableHighAccuracy: true,
+      maximumAge: 3000,
+      timeout: 8000
+    });
+    state.geoWatchId = navigator.geolocation.watchPosition(
+      onGeoPosition,
       () => {},
       { enableHighAccuracy: true, maximumAge: 1500, timeout: 12000 }
     );
   }
 
-  /* Câmera */
+  /* Câmera com abertura imediata e botão simples caso o navegador exija gesto */
   async function startCamera() {
     if (state.stream) {
       state.stream.getTracks().forEach((t) => t.stop());
       state.stream = null;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      permDesc.textContent = 'Use este link em navegador atualizado com acesso à câmera (HTTPS).';
+      permGate.classList.add('show');
+      return;
     }
     try {
       state.stream = await navigator.mediaDevices.getUserMedia({
@@ -564,17 +646,26 @@
         },
         audio: false
       });
+      permGate.classList.remove('show');
     } catch (_) {
       try {
         state.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        permGate.classList.remove('show');
       } catch (err) {
-        showToast('Erro na câmera: ' + (err?.message || 'permissão negada'));
+        permDesc.textContent = 'Permita o acesso à câmera e à localização no navegador e toque em Ativar Agora.';
+        permGate.classList.add('show');
+        showToast(err?.name === 'NotAllowedError' ? 'Permissão de câmera pendente' : 'Erro na câmera');
         return;
       }
     }
     video.srcObject = state.stream;
     await video.play().catch(() => {});
   }
+
+  btnStartNow.addEventListener('click', async () => {
+    initGeolocation();
+    await startCamera();
+  });
 
   btnCam.addEventListener('click', () => {
     state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
@@ -589,7 +680,8 @@
       return;
     }
     if (!video.videoWidth || !video.videoHeight) {
-      showToast('Aguardando câmera…');
+      startCamera();
+      showToast('Iniciando câmera…');
       return;
     }
 
@@ -704,6 +796,9 @@
 
   window.addEventListener('pagehide', () => {
     clearInterval(state.clockTimer);
+    if (state.geoWatchId !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(state.geoWatchId);
+    }
     if (state.stream) state.stream.getTracks().forEach((t) => t.stop());
   });
 
