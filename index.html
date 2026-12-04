@@ -581,7 +581,7 @@
   const btnStartNow = $('btn-start-now');
 
   const MIN_ZOOM = 1;
-  const MAX_ZOOM = 5;
+  const MAX_ZOOM = 8;
 
   const state = {
     stream: null,
@@ -1240,18 +1240,21 @@
     });
   }
 
-  async function renderSatelliteCanvas(centerCoords, markers, headerKm, headerDt, customFileName, w = 960, h = 720) {
+  /* Mapa satélite bem aproximado (zoom 19) com marcação precisa no ponto exato */
+  async function renderCloseSatelliteCanvas(coords, w = 520, h = 520) {
     const mCanvas = document.createElement('canvas');
     mCanvas.width = w;
     mCanvas.height = h;
     const mCtx = mCanvas.getContext('2d', { alpha: false });
+    mCtx.imageSmoothingEnabled = true;
+    mCtx.imageSmoothingQuality = 'high';
 
     mCtx.fillStyle = '#0f1722';
     mCtx.fillRect(0, 0, w, h);
 
-    const lat = centerCoords?.lat;
-    const lon = centerCoords?.lon;
-    const zoom = 18;
+    const lat = coords?.lat;
+    const lon = coords?.lon;
+    const zoom = 19;
     const tileSize = 256;
 
     if (typeof lat === 'number' && typeof lon === 'number' && Number.isFinite(lat) && Number.isFinite(lon)) {
@@ -1284,174 +1287,126 @@
       }
       await Promise.all(tasks);
 
-      // Grade sutil de referência de distância para facilitar leitura rápida no campo
+      const mx = Math.round(w / 2);
+      const my = Math.round(h / 2);
+
+      // Círculo e mira bem destacados sobre o ponto exato
       mCtx.save();
-      mCtx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-      mCtx.lineWidth = 1;
-      for (let gx = (w / 2) % 96; gx < w; gx += 96) {
-        mCtx.beginPath();
-        mCtx.moveTo(gx, 0);
-        mCtx.lineTo(gx, h);
-        mCtx.stroke();
-      }
-      for (let gy = (h / 2) % 96; gy < h; gy += 96) {
-        mCtx.beginPath();
-        mCtx.moveTo(0, gy);
-        mCtx.lineTo(w, gy);
-        mCtx.stroke();
-      }
+      mCtx.beginPath();
+      mCtx.arc(mx, my, 42, 0, Math.PI * 2);
+      mCtx.fillStyle = 'rgba(255, 214, 0, 0.16)';
+      mCtx.fill();
+      mCtx.lineWidth = 3;
+      mCtx.strokeStyle = '#ffd600';
+      mCtx.stroke();
+
+      mCtx.strokeStyle = 'rgba(255, 214, 0, 0.8)';
+      mCtx.lineWidth = 2;
+      mCtx.beginPath();
+      mCtx.moveTo(mx - 58, my);
+      mCtx.lineTo(mx - 18, my);
+      mCtx.moveTo(mx + 18, my);
+      mCtx.lineTo(mx + 58, my);
+      mCtx.moveTo(mx, my - 58);
+      mCtx.lineTo(mx, my - 18);
+      mCtx.moveTo(mx, my + 18);
+      mCtx.lineTo(mx, my + 58);
+      mCtx.stroke();
+
+      mCtx.beginPath();
+      mCtx.arc(mx, my, 12, 0, Math.PI * 2);
+      mCtx.fillStyle = '#ffd600';
+      mCtx.fill();
+      mCtx.lineWidth = 3.5;
+      mCtx.strokeStyle = '#06080a';
+      mCtx.stroke();
+
+      mCtx.beginPath();
+      mCtx.arc(mx, my, 4.5, 0, Math.PI * 2);
+      mCtx.fillStyle = '#ef4444';
+      mCtx.fill();
       mCtx.restore();
-
-      const pts = markers && markers.length ? markers : [{ lat, lon, label: '' }];
-      pts.forEach((pt, idx) => {
-        const ptTile = latLonToTile(pt.lat, pt.lon, zoom);
-        const mx = Math.round(w / 2 + (ptTile.x * tileSize - centerPxX));
-        const my = Math.round(h / 2 + (ptTile.y * tileSize - centerPxY));
-
-        mCtx.save();
-        // Halo externo de alta visibilidade
-        mCtx.beginPath();
-        mCtx.arc(mx, my, 46, 0, Math.PI * 2);
-        mCtx.fillStyle = 'rgba(255, 214, 0, 0.18)';
-        mCtx.fill();
-        mCtx.lineWidth = 2.5;
-        mCtx.strokeStyle = '#ffd600';
-        mCtx.stroke();
-
-        // Linhas de mira para localizar o ponto sem cobri-lo
-        mCtx.strokeStyle = 'rgba(255, 214, 0, 0.65)';
-        mCtx.lineWidth = 1.5;
-        mCtx.beginPath();
-        mCtx.moveTo(mx - 62, my);
-        mCtx.lineTo(mx - 20, my);
-        mCtx.moveTo(mx + 20, my);
-        mCtx.lineTo(mx + 62, my);
-        mCtx.moveTo(mx, my - 62);
-        mCtx.lineTo(mx, my - 20);
-        mCtx.moveTo(mx, my + 20);
-        mCtx.lineTo(mx, my + 62);
-        mCtx.stroke();
-
-        // Pino central nítido
-        mCtx.beginPath();
-        mCtx.arc(mx, my, 12, 0, Math.PI * 2);
-        mCtx.fillStyle = '#ffd600';
-        mCtx.fill();
-        mCtx.lineWidth = 3;
-        mCtx.strokeStyle = '#06080a';
-        mCtx.stroke();
-
-        mCtx.beginPath();
-        mCtx.arc(mx, my, 4.5, 0, Math.PI * 2);
-        mCtx.fillStyle = '#ef4444';
-        mCtx.fill();
-
-        if (pts.length > 1) {
-          mCtx.font = '800 14px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-          mCtx.fillStyle = '#06080a';
-          mCtx.strokeStyle = '#ffd600';
-          mCtx.lineWidth = 3;
-          const tag = `${idx + 1}`;
-          mCtx.strokeText(tag, mx + 16, my - 10);
-          mCtx.fillText(tag, mx + 16, my - 10);
-        }
-        mCtx.restore();
-      });
     }
 
-    const kmTxt = headerKm || getKmText();
-    const dtTxt = headerDt || formatDateTime();
+    // Faixa inferior compacta com coordenadas dentro do próprio mapa
     const coordTxt =
       typeof lat === 'number' && typeof lon === 'number'
         ? `${lat.toFixed(6)}, ${lon.toFixed(6)}`
         : 'Coord: --';
-
-    const padX = 16;
-    const padY = 12;
-    const boxW = w - 32;
-    const boxH = 88;
-    const boxX = 16;
-    const boxY = h - boxH - 16;
-
+    const barH = 38;
     mCtx.fillStyle = 'rgba(10, 14, 18, 0.86)';
-    mCtx.beginPath();
-    if (mCtx.roundRect) {
-      mCtx.roundRect(boxX, boxY, boxW, boxH, 12);
-    } else {
-      mCtx.rect(boxX, boxY, boxW, boxH);
-    }
-    mCtx.fill();
-
-    mCtx.textBaseline = 'top';
+    mCtx.fillRect(0, h - barH, w, barH);
     mCtx.fillStyle = '#ffd600';
-    mCtx.font = '800 24px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-    mCtx.fillText(`LOCALIZAÇÃO • ${kmTxt}`, boxX + padX, boxY + padY, boxW - padX * 2);
+    mCtx.font = '800 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    mCtx.textBaseline = 'middle';
+    mCtx.fillText(`PONTO • ${coordTxt}`, 12, h - barH / 2, w - 24);
 
-    mCtx.fillStyle = '#ffffff';
-    mCtx.font = '600 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-    mCtx.fillText(`${dtTxt}  |  ${coordTxt}`, boxX + padX, boxY + padY + 34, boxW - padX * 2);
-
-    const blob = await new Promise((resolve) => mCanvas.toBlob(resolve, 'image/jpeg', 0.9));
-    if (!blob) return null;
-    const fileName = customFileName || `MAPA_SAT_${Date.now()}.jpg`;
-    return { blob, file: new File([blob], fileName, { type: 'image/jpeg' }) };
+    return new Promise((resolve) => mCanvas.toBlob(resolve, 'image/jpeg', 0.94));
   }
 
-  /* Monta um único arquivo com FOTO à esquerda e MAPA SATÉLITE à direita, preservando detalhes */
-  async function buildSideBySideFile(record) {
+  /* Embute o mapa de localização aproximado diretamente na mesma foto (canto superior direito), preservando a nitidez da foto */
+  async function buildPhotoWithEmbeddedMapFile(record) {
     if (record.combinedBlob && record.combinedFile) return record.combinedFile;
     const photoImg = await loadImageFromBlob(record.blob);
     if (!photoImg) return record.file;
 
-    const pw = photoImg.naturalWidth || photoImg.width || 1280;
-    const ph = photoImg.naturalHeight || photoImg.height || 720;
-
-    // Painel do mapa proporcional à altura da foto para manter leitura clara sem cortar detalhes da foto
-    const mapW = Math.max(640, Math.round(ph * 1.15));
-    const dividerW = 8;
-    const totalW = pw + dividerW + mapW;
-    const totalH = ph;
-
-    const mapRes = await renderSatelliteCanvas(
-      record.coords,
-      record.coords ? [record.coords] : [],
-      record.kmText || getKmText(),
-      record.dtText || formatDateTime(),
-      null,
-      mapW,
-      totalH
-    );
-    const mapImg = mapRes ? await loadImageFromBlob(mapRes.blob) : null;
+    const pw = photoImg.naturalWidth || photoImg.width || 1920;
+    const ph = photoImg.naturalHeight || photoImg.height || 1080;
 
     const outCanvas = document.createElement('canvas');
-    outCanvas.width = totalW;
-    outCanvas.height = totalH;
+    outCanvas.width = pw;
+    outCanvas.height = ph;
     const outCtx = outCanvas.getContext('2d', { alpha: false });
+    outCtx.imageSmoothingEnabled = true;
+    outCtx.imageSmoothingQuality = 'high';
 
-    outCtx.fillStyle = '#06080a';
-    outCtx.fillRect(0, 0, totalW, totalH);
-
-    // 1. Foto intacta à esquerda (sem sobreposições adicionais)
+    // Foto principal em alta resolução e nitidez total
     outCtx.drawImage(photoImg, 0, 0, pw, ph);
 
-    // 2. Faixa divisória discreta
-    outCtx.fillStyle = '#ffd600';
-    outCtx.fillRect(pw, 0, dividerW, totalH);
+    if (record.coords && typeof record.coords.lat === 'number' && typeof record.coords.lon === 'number') {
+      const minSide = Math.min(pw, ph);
+      const mapSize = Math.max(240, Math.min(540, Math.round(minSide * 0.34)));
+      const margin = Math.max(16, Math.round(minSide * 0.025));
+      const mapX = pw - margin - mapSize;
+      const mapY = margin;
 
-    // 3. Mapa satélite de localização à direita
-    const mapX = pw + dividerW;
-    if (mapImg) {
-      outCtx.drawImage(mapImg, mapX, 0, mapW, totalH);
-    } else {
-      outCtx.fillStyle = '#0f1722';
-      outCtx.fillRect(mapX, 0, mapW, totalH);
-      outCtx.fillStyle = '#ffd600';
-      outCtx.font = '700 24px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-      outCtx.fillText(record.kmText || getKmText(), mapX + 24, 36);
+      const mapBlob = await renderCloseSatelliteCanvas(record.coords, mapSize, mapSize);
+      const mapImg = mapBlob ? await loadImageFromBlob(mapBlob) : null;
+
+      if (mapImg) {
+        outCtx.save();
+        outCtx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        outCtx.shadowBlur = 14;
+        outCtx.shadowOffsetY = 4;
+        outCtx.beginPath();
+        if (outCtx.roundRect) {
+          outCtx.roundRect(mapX, mapY, mapSize, mapSize, 16);
+        } else {
+          outCtx.rect(mapX, mapY, mapSize, mapSize);
+        }
+        outCtx.fillStyle = '#0f1722';
+        outCtx.fill();
+        outCtx.clip();
+
+        outCtx.drawImage(mapImg, mapX, mapY, mapSize, mapSize);
+        outCtx.restore();
+
+        outCtx.save();
+        outCtx.lineWidth = 3;
+        outCtx.strokeStyle = 'rgba(255, 214, 0, 0.92)';
+        outCtx.beginPath();
+        if (outCtx.roundRect) {
+          outCtx.roundRect(mapX, mapY, mapSize, mapSize, 16);
+        } else {
+          outCtx.rect(mapX, mapY, mapSize, mapSize);
+        }
+        outCtx.stroke();
+        outCtx.restore();
+      }
     }
 
-    const comboName = record.name.replace(/\.jpg$/i, '_FOTO_MAPA.jpg');
-    const blob = await new Promise((resolve) => outCanvas.toBlob(resolve, 'image/jpeg', 0.92));
+    const comboName = record.name.replace(/\.jpg$/i, '_MAPA.jpg');
+    const blob = await new Promise((resolve) => outCanvas.toBlob(resolve, 'image/jpeg', 0.96));
     if (!blob) return record.file;
 
     record.combinedBlob = blob;
@@ -1459,14 +1414,14 @@
     return record.combinedFile;
   }
 
-  /* Envia cada foto combinada lado a lado com seu mapa de localização em um só arquivo */
+  /* Envia cada foto já com o mapa aproximado marcado embutido na própria imagem */
   async function shareFilesToWhatsApp(items) {
     if (!items || !items.length) return;
-    showToast('Montando foto + mapa…');
+    showToast('Preparando fotos com mapa…');
     const files = [];
     for (const p of items) {
-      const comboFile = await buildSideBySideFile(p);
-      files.push(comboFile);
+      const readyFile = await buildPhotoWithEmbeddedMapFile(p);
+      files.push(readyFile);
     }
 
     if (navigator.canShare && navigator.canShare({ files })) {
@@ -1510,7 +1465,10 @@
     canvas.width = vw;
     canvas.height = vh;
 
-    // Aplica enquadramento com zoom digital se não houver zoom óptico/hardware no sensor
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    // Captura em alta definição preservando o enquadramento com zoom dos dedos
     if (!state.hardwareZoom && state.zoom > 1) {
       const cropW = vw / state.zoom;
       const cropH = vh / state.zoom;
@@ -1520,20 +1478,6 @@
     } else {
       ctx.drawImage(video, 0, 0, vw, vh);
     }
-
-    // Melhoria automática sutil de nitidez e contraste/exposição na captura
-    try {
-      const imgData = ctx.getImageData(0, 0, vw, vh);
-      const d = imgData.data;
-      const contrast = 1.08;
-      const brightness = 3;
-      for (let i = 0; i < d.length; i += 4) {
-        d[i] = Math.min(255, Math.max(0, (d[i] - 128) * contrast + 128 + brightness));
-        d[i + 1] = Math.min(255, Math.max(0, (d[i + 1] - 128) * contrast + 128 + brightness));
-        d[i + 2] = Math.min(255, Math.max(0, (d[i + 2] - 128) * contrast + 128 + brightness));
-      }
-      ctx.putImageData(imgData, 0, 0);
-    } catch (_) {}
 
     const kmLine = getKmText();
     const dtLine = formatDateTime();
@@ -1622,7 +1566,7 @@
       triggerFlash();
 
       showToast(`Salva (${state.photos.length}/${MAX_PHOTOS})`);
-    }, 'image/jpeg', 0.92);
+    }, 'image/jpeg', 0.96);
   }
 
   btnSnap.addEventListener('click', capturePhoto);
