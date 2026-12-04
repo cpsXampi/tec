@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07090c">
 <title>KM Report</title>
 <style>
-:root{--bg:#07090c;--s1:#10141a;--s2:#171c24;--line:rgba(255,255,255,.12);--acc:#ffd600;--ok:#34d399;--warn:#fbbf24;--bad:#ef4444;--tx:#f2f2f4;--mu:#9ca3af;--sb:max(env(safe-area-inset-bottom),16px);--st:env(safe-area-inset-top,0px)}
+:root{--bg:#07090c;--s1:#10141a;--s2:#171c24;--line:rgba(255,255,255,.12);--acc:#ffd600;--wa:#25d366;--ok:#34d399;--warn:#fbbf24;--bad:#ef4444;--tx:#f2f2f4;--mu:#9ca3af;--sb:max(env(safe-area-inset-bottom),16px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none}
 button,input,select{font:inherit;color:inherit}
@@ -25,6 +25,14 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hud .coords{font-size:11px;color:#dcfce7;margin-top:2px;line-height:1.25}
 
 .top-right{position:absolute;z-index:5;top:calc(12px + var(--st));right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.q-badge{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:17px;background:rgba(16,20,26,.76);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:11.5px;font-weight:800;color:#e5e7eb}
+.q-badge.sync{border-color:rgba(251,191,36,.75);color:#fde68a}
+.q-badge.ok{border-color:rgba(52,211,153,.7);color:#a7f3d0}
+.q-badge.err{border-color:rgba(239,68,68,.75);color:#fca5a5}
+.q-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.q-badge.ok .q-dot{background:var(--ok)}
+.q-badge.err .q-dot{background:var(--bad)}
+
 .cam-strip{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
 .cam-strip:empty{display:none}
 .cam-ico{min-width:30px;height:28px;padding:0 7px;border-radius:9px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:700;color:rgba(255,255,255,.82);opacity:.78;transition:all .1s ease}
@@ -41,7 +49,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 .modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.74);display:none;align-items:center;justify-content:center;padding:18px}
 .modal.on{display:flex}
-.card{width:100%;max-width:430px;max-height:88vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:22px 18px}
+.card{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:22px 18px}
 .card h1{font-size:19px;letter-spacing:-.02em}
 .card p.sub{color:var(--mu);font-size:13px;line-height:1.4;margin-top:6px}
 .fld{margin-top:13px}
@@ -80,6 +88,10 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   </div>
 
   <div class="top-right">
+    <button type="button" class="q-badge" id="qBadge" aria-label="Status da fila de envio ao grupo">
+      <span class="q-dot"></span>
+      <span id="qLabel">Fila: 0</span>
+    </button>
     <div class="cam-strip" id="camStrip" aria-label="Câmeras disponíveis"></div>
   </div>
 
@@ -104,15 +116,26 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <div class="modal" id="set">
   <div class="card">
-    <h1>Ajustes</h1>
+    <h1>Ajustes e Envio ao Grupo</h1>
+    <p class="sub">Toda foto tirada entra na fila segura e é enviada automaticamente para o grupo configurado, mesmo sem sinal na hora.</p>
     <div class="status-box">
       <div class="st"><span class="dot warn" id="dKm"></span><span id="tKm">Carregando base de KM…</span></div>
+      <div class="st"><span class="dot warn" id="dQueue"></span><span id="tQueue">Fila pendente: 0 fotos</span></div>
+    </div>
+    <div class="fld">
+      <label for="techName">Técnico / Equipe</label>
+      <input id="techName" class="inp" maxlength="80" placeholder="Ex.: Equipe Dutra Norte" autocomplete="off">
+    </div>
+    <div class="fld">
+      <label for="groupEndpoint">Endpoint / Webhook do grupo WhatsApp</label>
+      <input id="groupEndpoint" class="inp" maxlength="300" placeholder="https://seu-servidor/webhook-grupo-whatsapp" autocomplete="off">
     </div>
     <div class="fld">
       <label for="camSel">Câmera</label>
       <select id="camSel" class="inp"></select>
     </div>
-    <button type="button" class="btn pri" id="closeSet">Fechar</button>
+    <button type="button" class="btn" id="flushNow">Forçar envio da fila agora</button>
+    <button type="button" class="btn pri" id="closeSet">Salvar e fechar</button>
   </div>
 </div>
 
@@ -121,6 +144,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <script>
 const $ = id => document.getElementById(id);
+const CFG_KEY = 'kmr_guaranteed_group_v1';
+const DB_NAME = 'kmr_outbox_db_v1';
+const STORE_NAME = 'photos';
 
 const S = {
   db: [],
@@ -132,7 +158,13 @@ const S = {
   stream: null,
   activeCamId: '',
   tt: 0,
-  saveChain: Promise.resolve()
+  techName: '',
+  groupEndpoint: '',
+  queueCount: 0,
+  flushing: false,
+  lastSendOk: null,
+  idb: null,
+  opChain: Promise.resolve()
 };
 
 const cv = $('c');
@@ -140,12 +172,196 @@ const cx = cv.getContext('2d', { alpha: false });
 const GRID_DEG = 0.01;
 const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>';
 
+function loadConfig() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    if (typeof raw.techName === 'string') S.techName = raw.techName.trim();
+    if (typeof raw.groupEndpoint === 'string') S.groupEndpoint = raw.groupEndpoint.trim();
+  } catch (_) {}
+}
+
+function saveConfig() {
+  try {
+    localStorage.setItem(CFG_KEY, JSON.stringify({
+      techName: S.techName,
+      groupEndpoint: S.groupEndpoint
+    }));
+  } catch (_) {}
+}
+
+function syncSettingsUi() {
+  $('techName').value = S.techName;
+  $('groupEndpoint').value = S.groupEndpoint;
+  updateQueueUi();
+}
+
+function updateQueueUi() {
+  const badge = $('qBadge');
+  const lbl = $('qLabel');
+  const dot = $('dQueue');
+  const txt = $('tQueue');
+
+  badge.classList.remove('sync', 'ok', 'err');
+  if (!S.groupEndpoint) {
+    badge.classList.add('err');
+    lbl.textContent = `Sem destino (${S.queueCount})`;
+    dot.className = 'dot err';
+    txt.textContent = `Sem endpoint configurado (${S.queueCount} na fila)`;
+    return;
+  }
+
+  if (S.flushing) {
+    badge.classList.add('sync');
+    lbl.textContent = `Enviando (${S.queueCount})`;
+    dot.className = 'dot warn';
+    txt.textContent = `Enviando para o grupo… (${S.queueCount} pendentes)`;
+    return;
+  }
+
+  if (S.queueCount > 0) {
+    badge.classList.add('err');
+    lbl.textContent = `Pendentes: ${S.queueCount}`;
+    dot.className = 'dot warn';
+    txt.textContent = `Pendentes na fila: ${S.queueCount} (reintentativa automática)`;
+    return;
+  }
+
+  badge.classList.add('ok');
+  lbl.textContent = S.lastSendOk === true ? 'Grupo: OK' : 'Fila: 0';
+  dot.className = 'dot ok';
+  txt.textContent = S.lastSendOk === true ? 'Todas as fotos enviadas ao grupo' : 'Fila limpa (0 pendentes)';
+}
+
+loadConfig();
+syncSettingsUi();
+
+function openOutboxDb() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        const st = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+        st.createIndex('createdAt', 'createdAt');
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('Falha ao abrir IndexedDB'));
+  });
+}
+
+async function ensureDb() {
+  if (!S.idb) S.idb = await openOutboxDb();
+  return S.idb;
+}
+
+function enqueueOutboxRecord(rec) {
+  S.opChain = S.opChain.then(async () => {
+    const db = await ensureDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).add(rec);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    await refreshQueueCount();
+  });
+  return S.opChain;
+}
+
+function readAllOutboxRecords() {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const db = await ensureDb();
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+function deleteOutboxRecord(id) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const db = await ensureDb();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+async function refreshQueueCount() {
+  try {
+    const items = await readAllOutboxRecords();
+    S.queueCount = items.length;
+  } catch (_) {}
+  updateQueueUi();
+}
+
+async function postRecordToGroup(rec) {
+  if (!S.groupEndpoint) throw new Error('Endpoint não configurado');
+  const fd = new FormData();
+  fd.append('file', rec.blob, rec.fileName);
+  fd.append('fileName', rec.fileName);
+  fd.append('km', rec.kmText || '');
+  fd.append('dataHora', rec.nowStr || '');
+  fd.append('coordenadas', rec.coordsText || '');
+  fd.append('precisaoGps', rec.gpsText || '');
+  fd.append('tecnico', S.techName || '');
+  fd.append('timestampMs', String(rec.createdAt || Date.now()));
+
+  const resp = await fetch(S.groupEndpoint, {
+    method: 'POST',
+    body: fd,
+    keepalive: true
+  });
+  if (!resp.ok) {
+    throw new Error(`HTTP ${resp.status}`);
+  }
+}
+
+async function flushQueue() {
+  if (S.flushing || !S.groupEndpoint) {
+    updateQueueUi();
+    return;
+  }
+  S.flushing = true;
+  updateQueueUi();
+
+  try {
+    const items = await readAllOutboxRecords();
+    items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    for (const item of items) {
+      try {
+        await postRecordToGroup(item);
+        await deleteOutboxRecord(item.id);
+        S.lastSendOk = true;
+      } catch (_) {
+        S.lastSendOk = false;
+        break;
+      }
+      await refreshQueueCount();
+    }
+  } finally {
+    S.flushing = false;
+    await refreshQueueCount();
+  }
+}
+
 function toast(m, err = false) {
   const t = $('toast');
   t.textContent = m;
   t.className = err ? 'err show' : 'show';
   clearTimeout(S.tt);
-  S.tt = setTimeout(() => { t.className = ''; }, 1100);
+  S.tt = setTimeout(() => { t.className = ''; }, 1300);
 }
 
 function flashShutter() {
@@ -428,8 +644,29 @@ if (navigator.mediaDevices?.addEventListener) {
   navigator.mediaDevices.addEventListener('devicechange', () => { refreshCameraList().catch(() => {}); });
 }
 
-$('gear').onclick = () => $('set').classList.add('on');
-$('closeSet').onclick = () => $('set').classList.remove('on');
+$('gear').onclick = () => {
+  syncSettingsUi();
+  $('set').classList.add('on');
+};
+$('flushNow').onclick = () => {
+  S.techName = $('techName').value.trim();
+  S.groupEndpoint = $('groupEndpoint').value.trim();
+  saveConfig();
+  updateQueueUi();
+  flushQueue();
+};
+$('closeSet').onclick = () => {
+  S.techName = $('techName').value.trim();
+  S.groupEndpoint = $('groupEndpoint').value.trim();
+  saveConfig();
+  updateQueueUi();
+  $('set').classList.remove('on');
+  flushQueue();
+};
+$('qBadge').onclick = () => {
+  syncSettingsUi();
+  $('set').classList.add('on');
+};
 
 /* Grava na foto apenas KM, data/hora, coordenadas e precisão GPS */
 function frame(maxWidth = 1920) {
@@ -478,36 +715,40 @@ function frame(maxWidth = 1920) {
 
 const toBlob = q => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
 
-function savePhotoFast(blob, name) {
-  const cleanName = safeName(name);
-  S.saveChain = S.saveChain.then(async () => {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = cleanName;
-    a.style.display = 'none';
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 3000);
-    toast('Salvo: ' + cleanName);
-  });
-  return S.saveChain;
-}
-
 async function takePhoto() {
   if (!frame(1920)) return toast('Câmera ainda iniciando…', 1);
   navigator.vibrate?.(15);
   flashShutter();
-  const b = await toBlob(0.88);
+  const b = await toBlob(0.9);
   if (!b) return;
-  const { kmText } = getHudTexts();
+
+  const { kmText, gpsText, coordsText } = getHudTexts();
+  const nowStr = new Date().toLocaleString('pt-BR');
   const fileKm = kmText.replace(/\s+/g, '_');
-  savePhotoFast(b, `FOTO_${fileKm}_${stamp()}.jpg`);
+  const fileName = safeName(`FOTO_${fileKm}_${stamp()}.jpg`);
+
+  await enqueueOutboxRecord({
+    blob: b,
+    fileName,
+    kmText,
+    nowStr,
+    coordsText,
+    gpsText,
+    createdAt: Date.now()
+  });
+
+  toast('Capturado e na fila: ' + fileName);
+  flushQueue();
 }
 
 $('shut').onclick = takePhoto;
 
+window.addEventListener('online', () => { flushQueue(); });
+setInterval(() => {
+  if (S.queueCount > 0 && navigator.onLine !== false) flushQueue();
+}, 15000);
+
+refreshQueueCount().then(() => { flushQueue(); });
 updateHud();
 autoStartCamera();
 </script>
