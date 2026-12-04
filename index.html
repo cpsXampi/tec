@@ -14,6 +14,7 @@
     --panel-border: rgba(255, 255, 255, 0.14);
     --acc: #ffd600;
     --wa: #25d366;
+    --danger: #fca5a5;
     --text: #f8fafc;
     --muted: #cbd5e1;
     --safe-top: max(12px, env(safe-area-inset-top));
@@ -78,12 +79,18 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     pointer-events: none;
   }
 
   #top-bar > * {
     pointer-events: auto;
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   #mem-pill {
@@ -106,6 +113,31 @@
   #mem-count {
     color: var(--acc);
     font-weight: 800;
+  }
+
+  #btn-clear-mem {
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: rgba(127, 29, 29, 0.42);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: var(--danger);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.08s ease, opacity 0.12s ease;
+  }
+
+  #btn-clear-mem:disabled {
+    opacity: 0.32;
+    cursor: not-allowed;
+  }
+
+  #btn-clear-mem:active:not(:disabled) {
+    transform: scale(0.95);
   }
 
   #btn-cam {
@@ -187,8 +219,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 18px;
-    padding: 0 16px;
+    gap: 14px;
+    padding: 0 14px;
     pointer-events: none;
   }
 
@@ -233,32 +265,37 @@
     transform: scale(0.86);
   }
 
-  #btn-zap {
+  .zap-btn {
     min-height: 46px;
-    padding: 0 16px;
+    padding: 0 13px;
     border-radius: 13px;
     border: none;
     background: var(--wa);
     color: #052e16;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     cursor: pointer;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
     transition: transform 0.08s ease, opacity 0.12s ease;
     white-space: nowrap;
   }
 
-  #btn-zap:disabled {
+  .zap-btn:disabled {
     opacity: 0.35;
     cursor: not-allowed;
   }
 
-  #btn-zap:active:not(:disabled) {
+  .zap-btn:active:not(:disabled) {
     transform: scale(0.96);
   }
 
-  /* Overlay simples de permissão/status caso precise ativar câmera ou GPS */
+  #btn-zap-rt {
+    background: #4ade80;
+    color: #052e16;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
   #perm-gate {
     display: none;
     position: fixed;
@@ -358,9 +395,12 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <header id="top-bar">
-  <div id="mem-pill" aria-live="polite">
-    <span>MEMÓRIA</span>
-    <span id="mem-count">0/50</span>
+  <div class="top-left">
+    <div id="mem-pill" aria-live="polite">
+      <span>MEMÓRIA</span>
+      <span id="mem-count">0/50</span>
+    </div>
+    <button id="btn-clear-mem" type="button" disabled>LIMPAR MEMÓRIA</button>
   </div>
 
   <button id="btn-cam" type="button" aria-label="Trocar câmera" title="Trocar câmera">
@@ -382,10 +422,12 @@
 </section>
 
 <footer id="controls">
-  <div class="side-slot"></div>
+  <div class="side-slot">
+    <button id="btn-zap-rt" class="zap-btn" type="button" disabled>ZAP AGORA</button>
+  </div>
   <button id="btn-snap" type="button" aria-label="Tirar foto"></button>
   <div class="side-slot">
-    <button id="btn-zap" type="button" disabled>WHATSAPP</button>
+    <button id="btn-zap" class="zap-btn" type="button" disabled>WHATSAPP</button>
   </div>
 </footer>
 
@@ -406,6 +448,8 @@
   const MAX_PHOTOS = 50;
   const GRID_DEG = 0.01;
   const DOUBLE_TAP_MS = 320;
+  const DB_NAME = 'km_report_system_db';
+  const STORE_NAME = 'photos_store';
 
   const $ = (id) => document.getElementById(id);
   const video = $('video');
@@ -414,11 +458,13 @@
   const flashEl = $('flash');
   const toastEl = $('toast');
   const memCount = $('mem-count');
+  const btnClearMem = $('btn-clear-mem');
   const hudKm = $('hud-km');
   const hudDt = $('hud-dt');
   const hudCoord = $('hud-coord');
   const btnSnap = $('btn-snap');
   const btnZap = $('btn-zap');
+  const btnZapRt = $('btn-zap-rt');
   const btnCam = $('btn-cam');
   const permGate = $('perm-gate');
   const permDesc = $('perm-desc');
@@ -431,7 +477,8 @@
     gpsKm: null,
     kmDb: [],
     kmGrid: new Map(),
-    photos: [],
+    photos: [], // { id, name, blob, file }
+    db: null,
     lastTapTime: 0,
     toastTimer: 0,
     clockTimer: 0,
@@ -482,7 +529,78 @@
   function syncMemoryUi() {
     const n = state.photos.length;
     memCount.textContent = `${n}/${MAX_PHOTOS}`;
+    btnClearMem.disabled = n === 0;
     btnZap.disabled = n === 0;
+    btnZapRt.disabled = n === 0;
+  }
+
+  /* Armazenamento direto no sistema do navegador (IndexedDB) */
+  function openSystemStorage() {
+    return new Promise((resolve) => {
+      if (!('indexedDB' in window)) return resolve(null);
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  function savePhotoToSystem(record) {
+    if (!state.db) return;
+    try {
+      const tx = state.db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put({
+        id: record.id,
+        name: record.name,
+        blob: record.blob
+      });
+    } catch (_) {}
+  }
+
+  function clearSystemStorage() {
+    if (!state.db) return;
+    try {
+      const tx = state.db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).clear();
+    } catch (_) {}
+  }
+
+  async function restorePhotosFromSystem() {
+    state.db = await openSystemStorage();
+    if (!state.db) return;
+    try {
+      const rows = await new Promise((resolve) => {
+        const tx = state.db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+      rows.sort((a, b) => a.id - b.id);
+      state.photos = rows.slice(0, MAX_PHOTOS).map((row) => ({
+        id: row.id,
+        name: row.name,
+        blob: row.blob,
+        file: new File([row.blob], row.name, { type: row.blob.type || 'image/jpeg' })
+      }));
+      syncMemoryUi();
+    } catch (_) {}
+  }
+
+  async function clearMemory() {
+    if (!state.photos.length) return;
+    state.photos = [];
+    clearSystemStorage();
+    syncMemoryUi();
+    showToast('Memória limpa');
   }
 
   /* Duplo clique na tela entra em tela cheia; duplo clique novamente sai */
@@ -626,7 +744,7 @@
     );
   }
 
-  /* Câmera com abertura imediata e botão simples caso o navegador exija gesto */
+  /* Câmera */
   async function startCamera() {
     if (state.stream) {
       state.stream.getTracks().forEach((t) => t.stop());
@@ -673,8 +791,37 @@
     showToast(state.facingMode === 'environment' ? 'Câmera traseira' : 'Câmera frontal');
   });
 
-  /* Captura foto com KM, data/hora e coordenadas gravados na imagem */
-  function capturePhoto() {
+  /* Envia arquivos sem legenda de texto */
+  async function shareFilesToWhatsApp(items) {
+    if (!items || !items.length) return;
+    const files = items.map((p) => p.file);
+
+    if (navigator.canShare && navigator.canShare({ files })) {
+      try {
+        await navigator.share({ files });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    for (const p of items) {
+      const dlUrl = URL.createObjectURL(p.blob);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = p.name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
+      await new Promise((r) => setTimeout(r, 120));
+    }
+
+    window.open('https://wa.me/', '_blank', 'noopener');
+  }
+
+  /* Captura foto, salva direto no sistema e opcionalmente dispara em tempo real */
+  function capturePhoto(sendRealtime = false) {
     if (state.photos.length >= MAX_PHOTOS) {
       showToast(`Limite de ${MAX_PHOTOS} fotos na memória`);
       return;
@@ -749,50 +896,31 @@
 
     canvas.toBlob((blob) => {
       if (!blob || state.photos.length >= MAX_PHOTOS) return;
+      const id = Date.now();
       const seq = state.photos.length + 1;
       const safeKm = kmLine.replace(/\s+/g, '_').replace(/[^\w,-]/g, '');
-      const file = new File([blob], `${safeKm}_${String(seq).padStart(2, '0')}_${Date.now()}.jpg`, {
-        type: 'image/jpeg'
-      });
-      state.photos.push({ file, blob });
+      const name = `${safeKm}_${String(seq).padStart(2, '0')}_${id}.jpg`;
+      const file = new File([blob], name, { type: 'image/jpeg' });
+      const record = { id, name, blob, file };
+
+      state.photos.push(record);
+      savePhotoToSystem(record);
       syncMemoryUi();
       navigator.vibrate?.(15);
       triggerFlash();
-      showToast(`Salva (${state.photos.length}/${MAX_PHOTOS})`);
+
+      if (sendRealtime) {
+        shareFilesToWhatsApp([record]);
+      } else {
+        showToast(`Salva (${state.photos.length}/${MAX_PHOTOS})`);
+      }
     }, 'image/jpeg', 0.92);
   }
 
-  /* Envia as fotos sem legenda de texto (dados já estão gravados nas fotos) */
-  async function sendNowToWhatsApp() {
-    if (!state.photos.length) return;
-    const files = state.photos.map((p) => p.file);
-
-    if (navigator.canShare && navigator.canShare({ files })) {
-      try {
-        await navigator.share({ files });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
-
-    for (const p of state.photos) {
-      const dlUrl = URL.createObjectURL(p.blob);
-      const a = document.createElement('a');
-      a.href = dlUrl;
-      a.download = p.file.name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(dlUrl), 3000);
-      await new Promise((r) => setTimeout(r, 120));
-    }
-
-    window.open('https://wa.me/', '_blank', 'noopener');
-  }
-
-  btnSnap.addEventListener('click', capturePhoto);
-  btnZap.addEventListener('click', sendNowToWhatsApp);
+  btnSnap.addEventListener('click', () => capturePhoto(false));
+  btnZapRt.addEventListener('click', () => capturePhoto(true));
+  btnZap.addEventListener('click', () => shareFilesToWhatsApp(state.photos));
+  btnClearMem.addEventListener('click', clearMemory);
 
   window.addEventListener('pagehide', () => {
     clearInterval(state.clockTimer);
@@ -800,10 +928,12 @@
       navigator.geolocation.clearWatch(state.geoWatchId);
     }
     if (state.stream) state.stream.getTracks().forEach((t) => t.stop());
+    if (state.db) state.db.close();
   });
 
   renderHud();
   syncMemoryUi();
+  restorePhotosFromSystem();
   state.clockTimer = setInterval(renderHud, 1000);
   initKmDatabase();
   initGeolocation();
