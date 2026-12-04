@@ -2,859 +2,2108 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KM Report - Inspeção & Mural Online</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#06080a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link id="app-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2306080a'/%3E%3Crect x='14' y='14' width='152' height='152' rx='30' fill='none' stroke='%23ffd600' stroke-width='4' stroke-opacity='0.35'/%3E%3Ccircle cx='90' cy='82' r='34' fill='none' stroke='%23ffffff' stroke-width='7'/%3E%3Ccircle cx='90' cy='82' r='13' fill='%23ffd600'/%3E%3Ctext x='90' y='142' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='900' fill='%23ffd600'%3EKM REPORT%3C/text%3E%3C/svg%3E">
+<link id="app-manifest" rel="manifest">
+<title>KM Report</title>
 <style>
   :root {
-    --bg: #0f172a;
-    --panel: rgba(15, 23, 42, 0.9);
-    --accent: #f59e0b;
+    --bg: #06080a;
+    --panel: rgba(10, 14, 18, 0.72);
+    --panel-border: rgba(255, 255, 255, 0.14);
+    --acc: #ffd600;
+    --wa: #25d366;
+    --danger: #fca5a5;
     --text: #f8fafc;
-    --border: rgba(255, 255, 255, 0.16);
+    --muted: #cbd5e1;
+    --safe-top: max(12px, env(safe-area-inset-top));
+    --safe-bottom: max(18px, env(safe-area-inset-bottom));
   }
+
   * {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
   }
+
   html, body {
-    width: 100%;
-    height: 100%;
-    background: #000;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    background: var(--bg);
     color: var(--text);
-    overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
-  /* Abas principais: Câmera vs Mural Compartilhado */
-  .view {
-    display: none;
-    width: 100%;
-    height: 100%;
-    position: relative;
-  }
-  .view.active {
-    display: flex;
-    flex-direction: column;
-  }
-  /* --- CÂMERA --- */
-  #camera-wrap {
-    position: relative;
-    flex: 1;
+
+
+
+  #stage {
+    position: fixed;
+    inset: 0;
     background: #000;
-    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+    touch-action: none;
   }
+
   video {
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-  #hud-top {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    padding: 12px 14px;
-    background: linear-gradient(to bottom, rgba(0,0,0,0.86), transparent);
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    z-index: 10;
-    pointer-events: none;
-  }
-  #hud-info {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    text-shadow: 1px 1px 3px #000;
-  }
-  .km-badge {
-    font-size: 1.3rem;
-    font-weight: 800;
-    color: var(--accent);
-  }
-  .sub-info {
-    font-size: 0.78rem;
-    color: #e2e8f0;
-  }
-  #hud-fixed-preview {
-    margin-top: 6px;
-    padding: 5px 8px;
-    background: rgba(0, 0, 0, 0.7);
-    border-left: 3px solid var(--accent);
-    font-size: 0.8rem;
-    color: #fff;
-    display: none;
-    max-width: 78vw;
-    word-break: break-word;
-  }
-  #hud-top-btns {
-    pointer-events: auto;
-    display: flex;
-    gap: 8px;
-  }
-  .icon-btn {
-    background: rgba(15, 23, 42, 0.8);
-    border: 1px solid var(--border);
-    color: #fff;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    font-size: 1.25rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-  #hud-bottom {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    padding: 16px 20px 24px;
-    background: linear-gradient(to top, rgba(0,0,0,0.92), transparent);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    z-index: 10;
-  }
-  .btn-action {
-    background: rgba(30, 41, 59, 0.9);
-    border: 1px solid var(--border);
-    color: #fff;
-    padding: 11px 14px;
-    border-radius: 12px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    cursor: pointer;
-    min-width: 82px;
-    text-align: center;
-  }
-  #btn-shutter {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    background: #fff;
-    border: 5px solid var(--accent);
-    cursor: pointer;
-  }
-  #btn-shutter:active {
-    transform: scale(0.92);
-    background: var(--accent);
-  }
-
-  /* --- MURAL ONLINE (OUTRO ACESSANDO A MESMA PÁGINA) --- */
-  #feed-view {
-    background: var(--bg);
-    overflow-y: auto;
-    padding-bottom: 80px;
-  }
-  .feed-header {
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    background: rgba(15, 23, 42, 0.95);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .feed-header h1 {
-    font-size: 1.05rem;
-    color: var(--accent);
-  }
-  .feed-status {
-    font-size: 0.75rem;
-    padding: 4px 8px;
-    border-radius: 999px;
-    background: #1e293b;
-    border: 1px solid var(--border);
-  }
-  .feed-status.online {
-    color: #4ade80;
-    border-color: rgba(74, 222, 128, 0.4);
-  }
-  .feed-status.local {
-    color: #fbbf24;
-  }
-  .feed-list {
-    padding: 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .photo-card {
-    background: #1e293b;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    overflow: hidden;
-  }
-  .photo-card img {
-    width: 100%;
     display: block;
-    background: #000;
-  }
-  .photo-meta {
-    padding: 10px 12px;
-    font-size: 0.82rem;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .photo-meta strong {
-    color: var(--accent);
-  }
-  .empty-state {
-    text-align: center;
-    color: #94a3b8;
-    padding: 40px 20px;
-    font-size: 0.9rem;
-    line-height: 1.5;
+    transform-origin: center center;
+    transition: transform 0.06s linear;
   }
 
-  /* Barra inferior de navegação entre Câmera e Mural */
-  #bottom-tabs {
+  #zoom-badge {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 54px;
-    background: #090d16;
-    border-top: 1px solid var(--border);
-    display: flex;
-    z-index: 40;
-  }
-  .tab-btn {
-    flex: 1;
-    background: none;
-    border: none;
-    color: #94a3b8;
-    font-weight: 700;
-    font-size: 0.88rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-  .tab-btn.active {
-    color: var(--accent);
-    background: rgba(245, 158, 11, 0.08);
-    border-top: 2px solid var(--accent);
+    left: 50%;
+    top: calc(var(--safe-top) + 48px);
+    transform: translateX(-50%);
+    z-index: 16;
+    pointer-events: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(10, 14, 18, 0.72);
+    border: 1px solid var(--panel-border);
+    color: var(--acc);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    opacity: 0;
+    transition: opacity 0.16s ease;
   }
 
-  /* Modais */
-  .modal-backdrop {
+  #zoom-badge.show {
+    opacity: 1;
+  }
+
+  #focus-ring {
+    position: fixed;
+    width: 68px;
+    height: 68px;
+    margin-left: -34px;
+    margin-top: -34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--acc);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+    z-index: 14;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(1.22);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  #focus-ring.active {
+    opacity: 0.92;
+    transform: scale(1);
+  }
+
+  #flash {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.85);
-    backdrop-filter: blur(6px);
-    z-index: 70;
+    z-index: 12;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease-out;
+  }
+
+  #flash.on {
+    opacity: 0.72;
+    transition: none;
+  }
+
+  #top-bar {
+    position: fixed;
+    top: var(--safe-top);
+    left: 12px;
+    right: 12px;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  #top-bar > * {
+    pointer-events: auto;
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #zap-badge {
+    position: absolute;
+    top: -6px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--acc);
+    color: #06080a;
+    border: 1.5px solid rgba(10, 14, 18, 0.9);
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1;
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
   }
-  .modal-backdrop.open {
+
+  #zap-badge.show {
+    display: inline-flex;
+  }
+
+  .top-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #btn-settings-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(10, 14, 18, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--muted);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition: transform 0.14s ease, color 0.12s ease, background-color 0.12s ease;
+  }
+
+  #btn-settings-icon svg {
+    width: 16px;
+    height: 16px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #btn-settings-icon:active {
+    transform: scale(0.92) rotate(35deg);
+    color: var(--acc);
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  #settings-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 24;
+    background: rgba(6, 8, 10, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  #settings-modal.show {
     display: flex;
   }
-  .modal-card {
-    background: #1e293b;
-    border: 1px solid var(--border);
-    border-radius: 16px;
+
+  .settings-box {
     width: 100%;
-    max-width: 440px;
-    padding: 18px;
+    max-width: 360px;
+    background: #0d1218;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+  }
+
+  .settings-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .settings-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--acc);
+    letter-spacing: 0.02em;
+  }
+
+  #btn-close-settings {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .settings-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .cam-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    max-height: 90vh;
+    gap: 8px;
+    max-height: 55vh;
     overflow-y: auto;
   }
-  .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--border);
-    padding-bottom: 8px;
-  }
-  .modal-header h2 {
-    font-size: 1.05rem;
-    color: var(--accent);
-  }
-  .btn-close {
-    background: none;
-    border: none;
-    color: #94a3b8;
-    font-size: 1.5rem;
+
+  .cam-option-btn {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: left;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
-  .field-group {
+
+  .cam-option-btn.active {
+    border-color: var(--acc);
+    background: rgba(255, 214, 0, 0.14);
+    color: var(--acc);
+  }
+
+  .cam-option-sub {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  #btn-install-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: rgba(10, 14, 18, 0.5);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--muted);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    flex: none;
+    transition: transform 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+  }
+
+  #btn-install-icon svg {
+    width: 15px;
+    height: 15px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #btn-install-icon:active {
+    transform: scale(0.92);
+    color: var(--acc);
+    background: rgba(255, 255, 255, 0.12);
+  }
+
+  #btn-install-icon.hidden {
+    display: none;
+  }
+
+  #hud {
+    position: fixed;
+    left: 12px;
+    bottom: calc(var(--safe-bottom) + 92px);
+    z-index: 10;
+    pointer-events: none;
+    max-width: calc(100vw - 24px);
+    background: var(--panel);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--panel-border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .hud-km-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #gps-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #64748b;
+    flex: none;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #gps-dot.ok {
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+  }
+
+  #hud-km {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--acc);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  #hud-city {
+    margin-top: 3px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  #hud-dt {
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  #hud-coord {
+    margin-top: 2px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--muted);
+    line-height: 1.3;
+  }
+
+  #controls {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: var(--safe-bottom);
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 14px;
+    pointer-events: none;
+  }
+
+  #controls > * {
+    pointer-events: auto;
+  }
+
+  .side-slot {
+    min-width: 96px;
+    display: flex;
+    justify-content: center;
+  }
+
+  #btn-snap {
+    flex: none;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    background: rgba(255, 255, 255, 0.22);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.55);
+    transition: transform 0.08s ease;
+  }
+
+  #btn-snap::after {
+    content: "";
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.08s ease;
+  }
+
+  #btn-snap:active {
+    transform: scale(0.94);
+  }
+
+  #btn-snap:active::after {
+    transform: scale(0.86);
+  }
+
+  .side-col {
     display: flex;
     flex-direction: column;
-    gap: 5px;
-  }
-  .field-group label {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #cbd5e1;
-  }
-  .field-group input, .field-group select {
-    background: #0f172a;
-    border: 1px solid var(--border);
-    color: #fff;
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-  }
-  .toggle-row {
-    display: flex;
-    justify-content: space-between;
     align-items: center;
-    background: #0f172a;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    font-size: 0.88rem;
+    gap: 6px;
   }
-  .toggle-row input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--accent);
-  }
-  .btn-primary {
-    background: var(--accent);
-    color: #000;
-    border: none;
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .btn-success {
-    background: #22c55e;
-    color: #000;
-    border: none;
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 0.92rem;
-    font-weight: 800;
-    cursor: pointer;
-  }
-  .btn-secondary {
-    background: #334155;
-    color: #fff;
-    border: none;
-    padding: 12px;
-    border-radius: 10px;
-    font-size: 0.92rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .helper-note {
-    font-size: 0.75rem;
-    color: #94a3b8;
-    line-height: 1.4;
-    background: rgba(15, 23, 42, 0.6);
-    padding: 8px 10px;
-    border-radius: 8px;
-  }
-  #preview-img {
-    max-width: 100%;
-    max-height: 58vh;
-    border-radius: 8px;
-    object-fit: contain;
-    background: #000;
-  }
-  .row-btns {
+
+  .zap-stack {
+    position: relative;
     display: flex;
-    gap: 10px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
   }
-  .row-btns button {
-    flex: 1;
+
+  #btn-clear-batch {
+    display: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    background: rgba(10, 14, 18, 0.82);
+    color: #fca5a5;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease;
   }
-  canvas { display: none; }
+
+  #btn-clear-batch.show {
+    display: inline-flex;
+  }
+
+  #btn-clear-batch:active {
+    transform: scale(0.9);
+    background: rgba(239, 68, 68, 0.24);
+    color: #fff;
+  }
+
+  #btn-clear-batch svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #btn-zap {
+    position: relative;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(37, 211, 102, 0.42);
+    background: rgba(10, 14, 18, 0.76);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #e2fbe8;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    transition: transform 0.08s ease, opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    white-space: nowrap;
+  }
+
+  #btn-zap svg {
+    width: 15px;
+    height: 15px;
+    flex: none;
+    fill: var(--wa);
+  }
+
+  #btn-zap:not(:disabled):hover {
+    background: rgba(18, 28, 22, 0.86);
+    border-color: rgba(37, 211, 102, 0.72);
+  }
+
+  #btn-zap:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  #btn-zap:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+
+
+  #perm-gate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 22;
+    background: rgba(6, 8, 10, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  #perm-gate.show {
+    display: flex;
+  }
+
+  .perm-box {
+    width: 100%;
+    max-width: 340px;
+    background: #0d1218;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 20px 18px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .perm-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--acc);
+  }
+
+  .perm-desc {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  #btn-start-now {
+    margin-top: 16px;
+    width: 100%;
+    min-height: 46px;
+    border: none;
+    border-radius: 12px;
+    background: var(--wa);
+    color: #052e16;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    top: calc(var(--safe-top) + 48px);
+    transform: translate(-50%, -8px);
+    z-index: 30;
+    pointer-events: none;
+    background: rgba(15, 20, 26, 0.94);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    white-space: nowrap;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  canvas {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
 </style>
 </head>
 <body>
+<div id="stage">
+  <video id="video" autoplay playsinline muted></video>
+</div>
+<div id="zoom-badge" aria-hidden="true">1.0x</div>
+<div id="focus-ring" aria-hidden="true"></div>
 
-<!-- VIEW 1: CÂMERA -->
-<div id="camera-view" class="view active">
-  <div id="camera-wrap">
-    <video id="video" autoplay playsinline muted></video>
+<div id="flash" aria-hidden="true"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
-    <div id="hud-top">
-      <div id="hud-info">
-        <div class="km-badge" id="hud-km">BR-116 | KM 000+000</div>
-        <div class="sub-info" id="hud-coords">GPS: Aguardando sinal...</div>
-        <div class="sub-info" id="hud-time">--/--/---- --:--:--</div>
-        <div id="hud-fixed-preview"></div>
-      </div>
-      <div id="hud-top-btns">
-        <button class="icon-btn" id="btn-gear" title="Configurações">⚙️</button>
-      </div>
+<header id="top-bar">
+  <div class="top-left">
+    <button id="btn-install-icon" type="button" aria-label="Salvar na tela inicial" title="Salvar na tela inicial">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v12"/>
+        <path d="M7 10l5 5 5-5"/>
+        <path d="M5 20h14"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="top-right">
+    <button id="btn-settings-icon" type="button" aria-label="Configurações" title="Configurações">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<section id="hud" aria-label="Dados da captura">
+  <div class="hud-km-row">
+    <span id="gps-dot" aria-label="Status do GPS"></span>
+    <div id="hud-km">KM --</div>
+  </div>
+  <div id="hud-city">--</div>
+  <div id="hud-dt">--/--/---- --:--:--</div>
+  <div id="hud-coord">Coord: --</div>
+</section>
+
+<footer id="controls">
+  <div class="side-slot"></div>
+  <button id="btn-snap" type="button" aria-label="Tirar foto"></button>
+  <div class="side-slot">
+    <div class="zap-stack">
+      <button id="btn-clear-batch" type="button" aria-label="Remover fotos do lote de envio" title="Remover do lote de envio">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6L6 18"/>
+          <path d="M6 6l12 12"/>
+        </svg>
+      </button>
+      <button id="btn-zap" type="button" disabled aria-label="Enviar por WhatsApp">
+      <span id="zap-badge" aria-hidden="true"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12.04 2C6.54 2 2.08 6.46 2.08 11.96c0 1.76.46 3.48 1.34 5L2 22l5.18-1.36c1.48.81 3.15 1.24 4.86 1.24 5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2zm5.79 14.17c-.24.68-1.41 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.15-.19-1.18-1.57-1.18-2.99s.74-2.12 1.01-2.41c.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.71-.17 1.39z"/>
+      </svg>
+      <span>WHATSAPP</span>
+    </button>
     </div>
+  </div>
+</footer>
 
-    <div id="hud-bottom">
-      <button class="btn-action" id="btn-km-manual">KM Manual</button>
-      <button id="btn-shutter" aria-label="Capturar Foto"></button>
-      <button class="btn-action" id="btn-switch-cam">Câmera</button>
-    </div>
+<div id="perm-gate" role="dialog" aria-modal="true">
+  <div class="perm-box">
+    <div class="perm-title">Ativar Câmera e GPS</div>
+    <p id="perm-desc" class="perm-desc">Toque abaixo para liberar a câmera e a localização do aparelho e começar a fotografar.</p>
+    <button id="btn-start-now" type="button">ATIVAR AGORA</button>
   </div>
 </div>
 
-<!-- VIEW 2: MURAL COMPARTILHADO (OUTROS USUÁRIOS NA MESMA PÁGINA) -->
-<div id="feed-view" class="view">
-  <div class="feed-header">
-    <h1>🌐 Mural de Fotos Salvas</h1>
-    <div style="display:flex;gap:8px;align-items:center;">
-      <span id="cloud-badge" class="feed-status local">Modo Local</span>
-      <button class="btn-action" id="btn-refresh-feed" style="padding:6px 10px;min-width:auto;font-size:0.78rem;">Atualizar</button>
+<div id="settings-modal" role="dialog" aria-modal="true" aria-label="Configurações">
+  <div class="settings-box">
+    <div class="settings-head">
+      <div class="settings-title">Configurações</div>
+      <button id="btn-close-settings" type="button" aria-label="Fechar configurações">×</button>
     </div>
-  </div>
-  <div id="feed-list" class="feed-list"></div>
-</div>
-
-<!-- BARRA DE NAVEGAÇÃO -->
-<nav id="bottom-tabs">
-  <button class="tab-btn active" data-tab="camera-view">📷 Câmera</button>
-  <button class="tab-btn" data-tab="feed-view">🌐 Mural Online (<span id="feed-count">0</span>)</button>
-</nav>
-
-<!-- MODAL CONFIGURAÇÕES (ENGRENAGEM) -->
-<div id="settings-modal" class="modal-backdrop">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h2>⚙️ Carimbo & Sincronização Online</h2>
-      <button class="btn-close" id="btn-close-settings">&times;</button>
-    </div>
-
-    <div class="toggle-row">
-      <span>Fixar na tela e sair na foto</span>
-      <input type="checkbox" id="cfg-pin-enabled" checked>
-    </div>
-
-    <div class="field-group">
-      <label for="cfg-nome">Nome:</label>
-      <input type="text" id="cfg-nome" placeholder="Ex: João / Equipe Campo">
-    </div>
-
-    <div class="field-group">
-      <label for="cfg-legenda">Legenda:</label>
-      <select id="cfg-legenda">
-        <option value="">-- Sem legenda --</option>
-        <option value="Luminária Apagada">Luminária Apagada</option>
-        <option value="Luminária Oscilando">Luminária Oscilando</option>
-        <option value="Poste Abalroado">Poste Abalroado</option>
-        <option value="Painel / QGBT">Painel / QGBT</option>
-        <option value="Caixa de Passagem / FO">Caixa de Passagem / FO</option>
-        <option value="Inspeção Preventiva">Inspeção Preventiva</option>
-        <option value="OUTRO">Outro (digitar abaixo)</option>
-      </select>
-    </div>
-
-    <div class="field-group">
-      <label for="cfg-outro">Outro / Observação:</label>
-      <input type="text" id="cfg-outro" placeholder="Digite detalhe adicional ou texto livre">
-    </div>
-
-    <div class="field-group">
-      <label for="cfg-sentido">Sentido da Rodovia:</label>
-      <select id="cfg-sentido">
-        <option value="Pista Norte (SP -> RJ)">Pista Norte (SP -> RJ)</option>
-        <option value="Pista Sul (RJ -> SP)">Pista Sul (RJ -> SP)</option>
-        <option value="Marginal / Trevo">Marginal / Trevo</option>
-      </select>
-    </div>
-
-    <hr style="border:0;border-top:1px solid var(--border);margin:4px 0;">
-
-    <div class="field-group">
-      <label for="cfg-webhook">URL do Backend / Apps Script (Salvar Online):</label>
-      <input type="url" id="cfg-webhook" placeholder="https://script.google.com/macros/s/.../exec">
-    </div>
-    <div class="helper-note">
-      Para que <strong>outra pessoa</strong> que abrir este <code>index</code> veja a foto salva, conecte um endpoint HTTP (POST/GET) ou Google Apps Script. Sem URL configurada, o arquivo salva localmente neste aparelho para teste.
-    </div>
-
-    <button class="btn-primary" id="btn-save-settings">Salvar Configurações</button>
-  </div>
-</div>
-
-<!-- MODAL PREVIEW DA FOTO -->
-<div id="preview-modal" class="modal-backdrop">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h2>📸 Foto Capturada</h2>
-      <button class="btn-close" id="btn-close-preview">&times;</button>
-    </div>
-    <img id="preview-img" alt="Preview">
-    <div id="save-status-msg" class="sub-info" style="text-align:center;"></div>
-    <div class="row-btns">
-      <button class="btn-secondary" id="btn-discard">Descartar</button>
-      <button class="btn-success" id="btn-save-online">Salvar Online</button>
-    </div>
-    <button class="btn-action" id="btn-share-file" style="width:100%;">Compartilhar / Baixar JPG</button>
+    <div class="settings-label">Câmera</div>
+    <div id="settings-cam-list" class="cam-list"></div>
   </div>
 </div>
 
 <canvas id="canvas"></canvas>
 
 <script>
-  const video = document.getElementById('video');
-  const canvas = document.getElementById('canvas');
-  const ctx = canvas.getContext('2d');
+(() => {
+  'use strict';
 
-  const LOCAL_PHOTOS_KEY = 'kmreport_shared_photos_v1';
+  const MAX_PHOTOS = 50;
+  const GRID_DEG = 0.01;
+  const DOUBLE_TAP_MS = 320;
+  const DB_NAME = 'km_report_system_db';
+  const STORE_NAME = 'photos_store';
+  const TILE_STORE_NAME = 'map_tiles_store';
+  const MAX_CACHED_TILES = 450;
 
-  let state = {
-    km: '000+000',
-    lat: null,
-    lon: null,
-    facingMode: 'environment',
+  const $ = (id) => document.getElementById(id);
+  const video = $('video');
+  const stageEl = $('stage');
+  const canvas = $('canvas');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const flashEl = $('flash');
+  const toastEl = $('toast');
+  const zoomBadge = $('zoom-badge');
+  const focusRing = $('focus-ring');
+  const zapBadge = $('zap-badge');
+  const gpsDot = $('gps-dot');
+  const hudKm = $('hud-km');
+  const hudCity = $('hud-city');
+  const hudDt = $('hud-dt');
+  const hudCoord = $('hud-coord');
+  const btnSnap = $('btn-snap');
+  const btnClearBatch = $('btn-clear-batch');
+  const btnZap = $('btn-zap');
+  const btnSettingsIcon = $('btn-settings-icon');
+  const settingsModal = $('settings-modal');
+  const btnCloseSettings = $('btn-close-settings');
+  const settingsCamList = $('settings-cam-list');
+  const permGate = $('perm-gate');
+  const permDesc = $('perm-desc');
+  const btnStartNow = $('btn-start-now');
+
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 8;
+
+  const state = {
     stream: null,
-    lastDataUrl: null,
-    lastBlob: null,
-    pinEnabled: true,
-    nome: '',
-    legenda: '',
-    outro: '',
-    sentido: 'Pista Norte (SP -> RJ)',
-    webhookUrl: '',
-    photos: []
+    videoTrack: null,
+    facingMode: 'environment',
+    selectedDeviceId: '',
+    cameras: [],
+    preferredHighResDone: false,
+    zoom: 1,
+    hardwareZoom: false,
+    zoomRange: null,
+    pinchStartDist: 0,
+    pinchStartZoom: 1,
+    isPinching: false,
+    zoomBadgeTimer: 0,
+    focusTimer: 0,
+    coords: { lat: null, lon: null, accuracy: null, updatedAt: 0 },
+    gpsKm: null,
+    cityName: '',
+    lastCityFetchKey: '',
+    lastCityFetchAt: 0,
+    cityCache: new Map(),
+    kmDb: [],
+    kmGrid: new Map(),
+    photos: [], // { id, name, blob, file, coords, kmText, dtText, mapBlob, mapFile, combinedBlob, combinedFile }
+    db: null,
+    lastTapTime: 0,
+    toastTimer: 0,
+    clockTimer: 0,
+    geoWatchId: null
   };
 
-  function loadSettings() {
-    try {
-      const saved = JSON.parse(localStorage.getItem('kmreport_cfg_v2') || '{}');
-      state.pinEnabled = saved.pinEnabled ?? true;
-      state.nome = saved.nome || '';
-      state.legenda = saved.legenda || '';
-      state.outro = saved.outro || '';
-      state.sentido = saved.sentido || 'Pista Norte (SP -> RJ)';
-      state.webhookUrl = saved.webhookUrl || '';
-    } catch (e) {}
-
-    document.getElementById('cfg-pin-enabled').checked = state.pinEnabled;
-    document.getElementById('cfg-nome').value = state.nome;
-    document.getElementById('cfg-legenda').value = state.legenda;
-    document.getElementById('cfg-outro').value = state.outro;
-    document.getElementById('cfg-sentido').value = state.sentido;
-    document.getElementById('cfg-webhook').value = state.webhookUrl;
-
-    updateCloudBadge();
-    updatePinnedHUD();
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
   }
 
-  function updateCloudBadge() {
-    const badge = document.getElementById('cloud-badge');
-    if (state.webhookUrl && state.webhookUrl.trim().startsWith('http')) {
-      badge.textContent = 'Online Conectado';
-      badge.className = 'feed-status online';
-    } else {
-      badge.textContent = 'Modo Local';
-      badge.className = 'feed-status local';
+  function triggerFlash() {
+    flashEl.classList.add('on');
+    requestAnimationFrame(() => requestAnimationFrame(() => flashEl.classList.remove('on')));
+  }
+
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  function formatDateTime(d = new Date()) {
+    return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  }
+
+  const STEP_METERS = 5; // divisões de 5 metros (0,005 km); use 1 para precisão de 1 metro (0,001 km)
+
+  function quantizeKm(val, stepMeters = STEP_METERS) {
+    if (!Number.isFinite(val)) return NaN;
+    const stepKm = stepMeters / 1000;
+    return Math.round(val / stepKm) * stepKm;
+  }
+
+  function formatKmNumber(val) {
+    if (!Number.isFinite(val)) return '';
+    return (Math.round(val * 100) / 100).toFixed(2).replace('.', ',');
+  }
+
+  function getKmText() {
+    if (state.gpsKm !== null) {
+      return `KM ${formatKmNumber(state.gpsKm)}`;
     }
+    return 'KM --';
   }
 
-  function getPinnedLines() {
-    if (!state.pinEnabled) return [];
-    const lines = [];
-    if (state.nome.trim()) lines.push(`Nome: ${state.nome.trim()}`);
-    if (state.legenda && state.legenda !== 'OUTRO') {
-      lines.push(`Legenda: ${state.legenda}`);
+  function getCityText() {
+    return state.cityName || '--';
+  }
+
+  function getCoordText() {
+    if (state.coords.lat === null || state.coords.lon === null) return 'Coord: --';
+    return `${state.coords.lat.toFixed(6)}, ${state.coords.lon.toFixed(6)}`;
+  }
+
+  function isGpsActiveAndOk() {
+    if (state.coords.lat === null || state.coords.lon === null) return false;
+    if (!Number.isFinite(state.coords.lat) || !Number.isFinite(state.coords.lon)) return false;
+    if (!state.coords.updatedAt || (Date.now() - state.coords.updatedAt) > 15000) return false;
+    if (typeof state.coords.accuracy === 'number' && Number.isFinite(state.coords.accuracy) && state.coords.accuracy > 100) {
+      return false;
     }
-    if (state.outro.trim()) {
-      const prefix = state.legenda === 'OUTRO' ? 'Legenda: ' : 'Outro: ';
-      lines.push(`${prefix}${state.outro.trim()}`);
+    return true;
+  }
+
+  function syncGpsIndicator() {
+    if (!gpsDot) return;
+    const ok = isGpsActiveAndOk();
+    gpsDot.classList.toggle('ok', ok);
+    gpsDot.title = ok ? 'GPS ativo e OK' : 'GPS sem sinal ou aguardando fixação';
+  }
+
+  function renderHud() {
+    hudKm.textContent = getKmText();
+    if (hudCity) hudCity.textContent = getCityText();
+    hudDt.textContent = formatDateTime();
+    hudCoord.textContent = getCoordText();
+    syncGpsIndicator();
+  }
+
+  function syncMemoryUi() {
+    const n = state.photos.length;
+    if (zapBadge) {
+      zapBadge.textContent = String(n);
+      zapBadge.classList.toggle('show', n > 0);
     }
-    return lines;
-  }
-
-  function updatePinnedHUD() {
-    const box = document.getElementById('hud-fixed-preview');
-    const lines = getPinnedLines();
-    if (lines.length > 0) {
-      box.innerHTML = lines.map(l => escapeHtml(l)).join('<br>');
-      box.style.display = 'block';
-    } else {
-      box.style.display = 'none';
+    if (btnClearBatch) {
+      btnClearBatch.classList.toggle('show', n > 0);
     }
+    btnZap.disabled = n === 0;
   }
 
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, m => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[m]));
+  function clearCurrentBatchOnly() {
+    if (!state.photos.length) return;
+    state.photos = [];
+    syncMemoryUi();
+    showToast('Removidas do lote de envio');
   }
 
-  // Alternar abas Câmera / Mural Online
-  document.querySelectorAll('.tab-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-      btn.classList.add('active');
-      const targetId = btn.dataset.tab;
-      document.getElementById(targetId).classList.add('active');
-
-      if (targetId === 'camera-view') {
-        startCamera();
-      } else {
-        stopCamera();
-        loadPhotosFeed();
+  /* Armazenamento direto no sistema do navegador (IndexedDB) */
+  function openSystemStorage() {
+    return new Promise((resolve) => {
+      if (!('indexedDB' in window)) return resolve(null);
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(TILE_STORE_NAME)) {
+            db.createObjectStore(TILE_STORE_NAME, { keyPath: 'key' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
       }
     });
-  });
+  }
 
-  async function startCamera() {
-    if (state.stream) return;
+  function savePhotoToSystem(record) {
+    if (!state.db) return;
     try {
-      state.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: state.facingMode, width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false
+      const tx = state.db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put({
+        id: record.id,
+        name: record.name,
+        blob: record.blob,
+        coords: record.coords || null,
+        kmText: record.kmText || '',
+        dtText: record.dtText || ''
       });
-      video.srcObject = state.stream;
-    } catch (err) {
-      console.warn('Câmera indisponível ou sem permissão:', err.message);
-    }
+    } catch (_) {}
   }
 
-  function stopCamera() {
-    if (state.stream) {
-      state.stream.getTracks().forEach(t => t.stop());
-      state.stream = null;
-    }
-  }
-
-  setInterval(() => {
-    document.getElementById('hud-time').textContent = new Date().toLocaleString('pt-BR');
-  }, 1000);
-
-  if ('geolocation' in navigator) {
-    navigator.geolocation.watchPosition(pos => {
-      state.lat = pos.coords.latitude.toFixed(6);
-      state.lon = pos.coords.longitude.toFixed(6);
-      document.getElementById('hud-coords').textContent = `GPS: ${state.lat}, ${state.lon}`;
-    }, () => {
-      document.getElementById('hud-coords').textContent = 'GPS: Sem sinal';
-    }, { enableHighAccuracy: true });
-  }
-
-  document.getElementById('btn-km-manual').addEventListener('click', () => {
-    const val = prompt('Digite o KM (ex: 116500 para 116+500):', state.km.replace('+', ''));
-    if (val !== null && val.trim() !== '') {
-      const digits = val.replace(/\D/g, '');
-      state.km = digits.length > 3 ? `${digits.slice(0, -3)}+${digits.slice(-3)}` : `${digits || '000'}+000`;
-      document.getElementById('hud-km').textContent = `BR-116 | KM ${state.km}`;
-    }
-  });
-
-  document.getElementById('btn-switch-cam').addEventListener('click', () => {
-    state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
-    stopCamera();
-    startCamera();
-  });
-
-  // Modal Engrenagem
-  const settingsModal = document.getElementById('settings-modal');
-  document.getElementById('btn-gear').addEventListener('click', () => settingsModal.classList.add('open'));
-  document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.remove('open'));
-
-  document.getElementById('btn-save-settings').addEventListener('click', () => {
-    state.pinEnabled = document.getElementById('cfg-pin-enabled').checked;
-    state.nome = document.getElementById('cfg-nome').value;
-    state.legenda = document.getElementById('cfg-legenda').value;
-    state.outro = document.getElementById('cfg-outro').value;
-    state.sentido = document.getElementById('cfg-sentido').value;
-    state.webhookUrl = document.getElementById('cfg-webhook').value.trim();
-
-    localStorage.setItem('kmreport_cfg_v2', JSON.stringify({
-      pinEnabled: state.pinEnabled,
-      nome: state.nome,
-      legenda: state.legenda,
-      outro: state.outro,
-      sentido: state.sentido,
-      webhookUrl: state.webhookUrl
-    }));
-
-    updateCloudBadge();
-    updatePinnedHUD();
-    settingsModal.classList.remove('open');
-  });
-
-  // Capturar Foto com Carimbo
-  document.getElementById('btn-shutter').addEventListener('click', () => {
-    const w = video.videoWidth || 1280;
-    const h = video.videoHeight || 720;
-    canvas.width = w;
-    canvas.height = h;
-    ctx.drawImage(video, 0, 0, w, h);
-
-    const nowStr = new Date().toLocaleString('pt-BR');
-    const gpsStr = state.lat ? `GPS: ${state.lat}, ${state.lon}` : 'GPS: N/D';
-    const stampLines = [
-      `BR-116 | KM ${state.km} - ${state.sentido}`,
-      `${nowStr} | ${gpsStr}`,
-      ...getPinnedLines()
-    ];
-
-    const fontSize = Math.max(18, Math.round(w * 0.022));
-    const lineHeight = Math.round(fontSize * 1.38);
-    const padding = Math.round(fontSize * 0.8);
-    const boxHeight = (stampLines.length * lineHeight) + (padding * 2);
-    const boxY = h - boxHeight;
-
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.74)';
-    ctx.fillRect(0, boxY, w, boxHeight);
-    ctx.fillStyle = '#f59e0b';
-    ctx.fillRect(0, boxY, Math.max(8, Math.round(w * 0.008)), boxHeight);
-
-    ctx.font = `bold ${fontSize}px monospace`;
-    ctx.textBaseline = 'top';
-    stampLines.forEach((line, idx) => {
-      ctx.fillStyle = idx === 0 ? '#f59e0b' : '#ffffff';
-      ctx.fillText(line, padding + 10, boxY + padding + (idx * lineHeight));
-    });
-
-    state.lastDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-    canvas.toBlob(blob => { state.lastBlob = blob; }, 'image/jpeg', 0.88);
-
-    document.getElementById('save-status-msg').textContent = '';
-    document.getElementById('preview-img').src = state.lastDataUrl;
-    document.getElementById('preview-modal').classList.add('open');
-  });
-
-  function closePreview() {
-    document.getElementById('preview-modal').classList.remove('open');
-  }
-  document.getElementById('btn-close-preview').addEventListener('click', closePreview);
-  document.getElementById('btn-discard').addEventListener('click', closePreview);
-
-  // Salvar Online (envia para servidor/webhook se configurado + salva localmente)
-  document.getElementById('btn-save-online').addEventListener('click', async () => {
-    if (!state.lastDataUrl) return;
-    const statusEl = document.getElementById('save-status-msg');
-    statusEl.textContent = 'Salvando...';
-
-    const record = {
-      id: 'img_' + Date.now(),
-      km: state.km,
-      sentido: state.sentido,
-      nome: state.nome.trim(),
-      legenda: state.legenda,
-      outro: state.outro.trim(),
-      gps: state.lat ? `${state.lat}, ${state.lon}` : 'N/D',
-      createdAt: new Date().toLocaleString('pt-BR'),
-      imageBase64: state.lastDataUrl
-    };
-
-    // Salva no cache local do navegador
+  function clearSystemStorage() {
+    if (!state.db) return;
     try {
-      const localList = JSON.parse(localStorage.getItem(LOCAL_PHOTOS_KEY) || '[]');
-      localList.unshift(record);
-      localStorage.setItem(LOCAL_PHOTOS_KEY, JSON.stringify(localList.slice(0, 30)));
-    } catch (e) {}
+      const tx = state.db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).clear();
+    } catch (_) {}
+  }
 
-    // Se houver endpoint online configurado, envia via POST
-    if (state.webhookUrl && state.webhookUrl.startsWith('http')) {
-      try {
-        await fetch(state.webhookUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(record)
-        });
-        statusEl.textContent = 'Enviado para o servidor online!';
-      } catch (err) {
-        statusEl.textContent = 'Salvo localmente (falha ao enviar online: ' + err.message + ')';
+  async function restorePhotosFromSystem() {
+    state.db = await openSystemStorage();
+    if (!state.db) return;
+    try {
+      const rows = await new Promise((resolve) => {
+        const tx = state.db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+      rows.sort((a, b) => a.id - b.id);
+      state.photos = rows.slice(0, MAX_PHOTOS).map((row) => ({
+        id: row.id,
+        name: row.name,
+        blob: row.blob,
+        file: new File([row.blob], row.name, { type: row.blob.type || 'image/jpeg' }),
+        coords: row.coords || null,
+        kmText: row.kmText || '',
+        dtText: row.dtText || '',
+        mapBlob: null,
+        mapFile: null,
+        combinedBlob: null,
+        combinedFile: null
+      }));
+      syncMemoryUi();
+    } catch (_) {}
+  }
+
+  function consumeSentMemory() {
+    state.photos = [];
+    clearSystemStorage();
+    syncMemoryUi();
+  }
+
+  /* Duplo clique silencioso na tela: entra em tela cheia e sai no próximo duplo clique, sem exibir mensagens */
+  async function toggleFullscreenByDoubleClick() {
+    try {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      } else {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          await el.requestFullscreen({ navigationUI: 'hide' }).catch(() => el.requestFullscreen());
+        } else if (el.webkitRequestFullscreen) {
+          el.webkitRequestFullscreen();
+        }
       }
-    } else {
-      statusEl.textContent = 'Salvo localmente. Configure a URL na engrenagem (⚙️) para outros acessarem.';
-    }
+    } catch (_) {}
+  }
 
-    updateFeedCount();
+  document.addEventListener('click', (ev) => {
+    if (ev.target.closest('button, input, a, #perm-gate, #settings-modal')) return;
+    const now = Date.now();
+    if (now - state.lastTapTime <= DOUBLE_TAP_MS) {
+      state.lastTapTime = 0;
+      toggleFullscreenByDoubleClick();
+    } else {
+      state.lastTapTime = now;
+    }
   });
 
-  // Carregar fotos salvas (da URL online via GET ou local)
-  async function loadPhotosFeed() {
-    const listEl = document.getElementById('feed-list');
-    listEl.innerHTML = '<div class="empty-state">Carregando fotos...</div>';
 
-    let items = [];
-    if (state.webhookUrl && state.webhookUrl.startsWith('http')) {
-      try {
-        const res = await fetch(state.webhookUrl);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) items = data;
-          else if (Array.isArray(data.items)) items = data.items;
-        }
-      } catch (e) {
-        // Fallback para local se GET não estiver habilitado no endpoint
+
+  /* Base local de KM por coordenada (SNVBR116SPRJ.csv) */
+  const parseNum = (v) => {
+    const s = String(v ?? '').trim();
+    if (!s) return NaN;
+    return /,\d+$/.test(s) ? Number(s.replace(/\./g, '').replace(',', '.')) : Number(s);
+  };
+
+  function parseCsv(text) {
+    if (!text) return [];
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+    const lines = text.split(/\r?\n/).filter((l) => l.trim());
+    if (!lines.length) return [];
+    const sep = lines[0].includes(';') ? ';' : ',';
+    const headers = lines.shift().split(sep).map((h) => h.trim().toLowerCase());
+    const iKm = headers.findIndex((h) => h === 'km');
+    const iLat = headers.findIndex((h) => h === 'lat' || h === 'latitude');
+    const iLon = headers.findIndex((h) => h === 'lon' || h === 'long' || h === 'longitude');
+    if (iKm < 0 || iLat < 0 || iLon < 0) return [];
+    return lines
+      .map((l) => {
+        const r = l.split(sep);
+        return { km: parseNum(r[iKm]), lat: parseNum(r[iLat]), lon: parseNum(r[iLon]) };
+      })
+      .filter((p) => Number.isFinite(p.km) && Number.isFinite(p.lat) && Number.isFinite(p.lon));
+  }
+
+  function buildSpatialIndex(list) {
+    state.kmGrid.clear();
+    for (const item of list) {
+      const key = `${Math.floor(item.lat / GRID_DEG)}_${Math.floor(item.lon / GRID_DEG)}`;
+      let bucket = state.kmGrid.get(key);
+      if (!bucket) {
+        bucket = [];
+        state.kmGrid.set(key, bucket);
+      }
+      bucket.push(item);
+    }
+  }
+
+  function distanceMeters(la1, lo1, la2, lo2) {
+    const rad = Math.PI / 180;
+    const R = 6371000;
+    const dLat = (la2 - la1) * rad;
+    const dLon = (lo2 - lo1) * rad;
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function updateNearestKm() {
+    if (!state.kmDb.length || state.coords.lat === null || state.coords.lon === null) return;
+    const cxIdx = Math.floor(state.coords.lat / GRID_DEG);
+    const cyIdx = Math.floor(state.coords.lon / GRID_DEG);
+    const pool = [];
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dy = -2; dy <= 2; dy++) {
+        const bucket = state.kmGrid.get(`${cxIdx + dx}_${cyIdx + dy}`);
+        if (bucket) pool.push(...bucket);
       }
     }
-
-    if (items.length === 0) {
-      try {
-        items = JSON.parse(localStorage.getItem(LOCAL_PHOTOS_KEY) || '[]');
-      } catch (e) {}
+    const candidates = pool.length ? pool : state.kmDb;
+    let best = null;
+    let bestDist = Infinity;
+    for (const pt of candidates) {
+      const d = distanceMeters(state.coords.lat, state.coords.lon, pt.lat, pt.lon);
+      if (d < bestDist) {
+        bestDist = d;
+        best = pt;
+      }
     }
+    if (best) {
+      state.gpsKm = best.km;
+      renderHud();
+    }
+  }
 
-    state.photos = items;
-    document.getElementById('feed-count').textContent = items.length;
+  function initKmDatabase() {
+    fetch(`SNVBR116SPRJ.csv?v=${Date.now()}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.text() : ''))
+      .then((text) => {
+        state.kmDb = parseCsv(text);
+        if (state.kmDb.length) {
+          buildSpatialIndex(state.kmDb);
+          updateNearestKm();
+        }
+      })
+      .catch(() => {});
+  }
 
-    if (items.length === 0) {
-      listEl.innerHTML = '<div class="empty-state">Nenhuma foto encontrada ainda.<br>Capture uma foto na aba Câmera e clique em <strong>Salvar Online</strong>.</div>';
+  const UF_MAP = {
+    'acre': 'AC', 'alagoas': 'AL', 'amapa': 'AP', 'amazonas': 'AM', 'bahia': 'BA',
+    'ceara': 'CE', 'distrito federal': 'DF', 'espirito santo': 'ES', 'goias': 'GO',
+    'maranhao': 'MA', 'mato grosso': 'MT', 'mato grosso do sul': 'MS', 'minas gerais': 'MG',
+    'para': 'PA', 'paraiba': 'PB', 'parana': 'PR', 'pernambuco': 'PE', 'piaui': 'PI',
+    'rio de janeiro': 'RJ', 'rio grande do norte': 'RN', 'rio grande do sul': 'RS',
+    'rondonia': 'RO', 'roraima': 'RR', 'santa catarina': 'SC', 'sao paulo': 'SP',
+    'sergipe': 'SE', 'tocantins': 'TO'
+  };
+
+  function normalizeStateUf(rawState, isoCode) {
+    if (isoCode && /^BR-[A-Z]{2}$/i.test(isoCode)) {
+      return isoCode.split('-')[1].toUpperCase();
+    }
+    if (!rawState) return '';
+    const s = String(rawState).trim();
+    if (/^[A-Za-z]{2}$/.test(s)) return s.toUpperCase();
+    const norm = s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    return UF_MAP[norm] || s;
+  }
+
+  async function updateCityFromApi(lat, lon) {
+    if (typeof lat !== 'number' || typeof lon !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    const key = `${lat.toFixed(3)}_${lon.toFixed(3)}`;
+    if (state.cityCache.has(key)) {
+      const cached = state.cityCache.get(key);
+      if (cached && cached !== state.cityName) {
+        state.cityName = cached;
+        renderHud();
+      }
       return;
     }
 
-    listEl.innerHTML = items.map(p => `
-      <article class="photo-card">
-        <img src="${p.imageBase64 || p.imageUrl || ''}" alt="KM ${escapeHtml(p.km || '')}">
-        <div class="photo-meta">
-          <strong>BR-116 | KM ${escapeHtml(p.km || '---')}</strong>
-          <span>${escapeHtml(p.createdAt || '')} • ${escapeHtml(p.gps || '')}</span>
-          ${p.nome ? `<span><strong>Nome:</strong> ${escapeHtml(p.nome)}</span>` : ''}
-          ${p.legenda ? `<span><strong>Legenda:</strong> ${escapeHtml(p.legenda)}</span>` : ''}
-          ${p.outro ? `<span><strong>Outro:</strong> ${escapeHtml(p.outro)}</span>` : ''}
-        </div>
-      </article>
-    `).join('');
-  }
+    const now = Date.now();
+    if (key === state.lastCityFetchKey && now - state.lastCityFetchAt < 10000) return;
+    state.lastCityFetchKey = key;
+    state.lastCityFetchAt = now;
 
-  function updateFeedCount() {
+    let resolvedCity = '';
+
     try {
-      const localList = JSON.parse(localStorage.getItem(LOCAL_PHOTOS_KEY) || '[]');
-      document.getElementById('feed-count').textContent = localList.length;
-    } catch (e) {}
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=10&addressdetails=1&accept-language=pt-BR`;
+      const resp = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (resp.ok) {
+        const data = await resp.json();
+        const addr = data?.address || {};
+        const city = addr.city || addr.town || addr.municipality || addr.village || addr.county || '';
+        const uf = normalizeStateUf(addr.state, addr['ISO3166-2-lvl4']);
+        if (city) {
+          resolvedCity = uf ? `${city} - ${uf}` : city;
+        }
+      }
+    } catch (_) {}
+
+    if (!resolvedCity) {
+      try {
+        const url2 = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(lat)}&longitude=${encodeURIComponent(lon)}&localityLanguage=pt`;
+        const resp2 = await fetch(url2);
+        if (resp2.ok) {
+          const data2 = await resp2.json();
+          const city2 = data2?.city || data2?.locality || '';
+          const uf2 = normalizeStateUf(data2?.principalSubdivision, data2?.principalSubdivisionCode);
+          if (city2) {
+            resolvedCity = uf2 ? `${city2} - ${uf2}` : city2;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (resolvedCity) {
+      state.cityCache.set(key, resolvedCity);
+      state.cityName = resolvedCity;
+      renderHud();
+    }
   }
 
-  document.getElementById('btn-refresh-feed').addEventListener('click', loadPhotosFeed);
+  function onGeoPosition(pos) {
+    state.coords.lat = pos.coords.latitude;
+    state.coords.lon = pos.coords.longitude;
+    state.coords.accuracy = typeof pos.coords.accuracy === 'number' ? pos.coords.accuracy : null;
+    state.coords.updatedAt = Date.now();
+    updateNearestKm();
+    renderHud();
+    updateCityFromApi(state.coords.lat, state.coords.lon);
+    prefetchNearbyTiles(state.coords.lat, state.coords.lon);
+  }
 
-  document.getElementById('btn-share-file').addEventListener('click', async () => {
-    if (!state.lastBlob) return;
-    const fileName = `KM_${state.km.replace('+', '_')}_${Date.now()}.jpg`;
-    const file = new File([state.lastBlob], fileName, { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: `BR-116 KM ${state.km}` });
-      } catch (e) {}
+  function onGeoError() {
+    state.coords.updatedAt = 0;
+    syncGpsIndicator();
+  }
+
+  function initGeolocation() {
+    if (!('geolocation' in navigator)) {
+      syncGpsIndicator();
+      return;
+    }
+    if (state.geoWatchId !== null) {
+      navigator.geolocation.clearWatch(state.geoWatchId);
+    }
+    navigator.geolocation.getCurrentPosition(onGeoPosition, onGeoError, {
+      enableHighAccuracy: true,
+      maximumAge: 3000,
+      timeout: 8000
+    });
+    state.geoWatchId = navigator.geolocation.watchPosition(
+      onGeoPosition,
+      onGeoError,
+      { enableHighAccuracy: true, maximumAge: 1500, timeout: 12000 }
+    );
+  }
+
+  /* Auto foco contínuo e foco por toque */
+  function configureAutoFocus(track) {
+    if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') return;
+    try {
+      const caps = track.getCapabilities();
+      const adv = [];
+      if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+        adv.push({ focusMode: 'continuous' });
+      }
+      if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.includes('continuous')) {
+        adv.push({ whiteBalanceMode: 'continuous' });
+      }
+      if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes('continuous')) {
+        adv.push({ exposureMode: 'continuous' });
+      }
+      if (adv.length) {
+        track.applyConstraints({ advanced: adv }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function triggerPointFocus(clientX, clientY) {
+    focusRing.style.left = `${clientX}px`;
+    focusRing.style.top = `${clientY}px`;
+    focusRing.classList.remove('active');
+    void focusRing.offsetWidth;
+    focusRing.classList.add('active');
+    clearTimeout(state.focusTimer);
+    state.focusTimer = setTimeout(() => focusRing.classList.remove('active'), 650);
+
+    const track = state.videoTrack;
+    if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') return;
+    try {
+      const caps = track.getCapabilities();
+      const rect = stageEl.getBoundingClientRect();
+      const nx = rect.width ? Math.min(1, Math.max(0, (clientX - rect.left) / rect.width)) : 0.5;
+      const ny = rect.height ? Math.min(1, Math.max(0, (clientY - rect.top) / rect.height)) : 0.5;
+      const adv = [];
+      if (Array.isArray(caps.focusMode)) {
+        if (caps.focusMode.includes('manual')) adv.push({ focusMode: 'manual', pointsOfInterest: [{ x: nx, y: ny }] });
+        if (caps.focusMode.includes('continuous')) adv.push({ focusMode: 'continuous' });
+      }
+      if (adv.length) {
+        track.applyConstraints({ advanced: adv }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  /* Zoom por pinça com dois dedos */
+  function setupTrackZoom(track) {
+    state.hardwareZoom = false;
+    state.zoomRange = null;
+    if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') return;
+    try {
+      const caps = track.getCapabilities();
+      if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number' && caps.zoom.max > caps.zoom.min) {
+        state.hardwareZoom = true;
+        state.zoomRange = { min: caps.zoom.min, max: caps.zoom.max };
+      }
+    } catch (_) {}
+  }
+
+  function showZoomIndicator() {
+    zoomBadge.textContent = `${state.zoom.toFixed(1)}x`;
+    zoomBadge.classList.add('show');
+    clearTimeout(state.zoomBadgeTimer);
+    state.zoomBadgeTimer = setTimeout(() => zoomBadge.classList.remove('show'), 900);
+  }
+
+  function applyZoom(nextZoom) {
+    const minZ = state.hardwareZoom && state.zoomRange ? state.zoomRange.min : MIN_ZOOM;
+    const maxZ = state.hardwareZoom && state.zoomRange ? state.zoomRange.max : MAX_ZOOM;
+    const clamped = Math.min(maxZ, Math.max(minZ, Number(nextZoom.toFixed(2))));
+    state.zoom = clamped;
+
+    if (state.hardwareZoom && state.videoTrack && typeof state.videoTrack.applyConstraints === 'function') {
+      state.videoTrack.applyConstraints({ advanced: [{ zoom: clamped }] }).catch(() => {});
+      video.style.transform = 'scale(1)';
     } else {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(state.lastBlob);
-      a.download = fileName;
-      a.click();
+      video.style.transform = `scale(${clamped})`;
+    }
+    showZoomIndicator();
+  }
+
+  function getTouchDistance(t1, t2) {
+    return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+  }
+
+  stageEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      state.isPinching = true;
+      state.pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+      state.pinchStartZoom = state.zoom;
+    } else if (e.touches.length === 1) {
+      triggerPointFocus(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  stageEl.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      if (!state.isPinching) {
+        state.isPinching = true;
+        state.pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+        state.pinchStartZoom = state.zoom;
+        return;
+      }
+      const dist = getTouchDistance(e.touches[0], e.touches[1]);
+      if (state.pinchStartDist > 0) {
+        const scaleFactor = dist / state.pinchStartDist;
+        applyZoom(state.pinchStartZoom * scaleFactor);
+      }
+    }
+  }, { passive: true });
+
+  stageEl.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) {
+      state.isPinching = false;
+    }
+  }, { passive: true });
+
+  /* Descoberta de câmeras e preferência automática pela de maior resolução */
+  function scoreCameraResolution(caps, settings) {
+    const wMax = caps?.width?.max || settings?.width || 0;
+    const hMax = caps?.height?.max || settings?.height || 0;
+    const pixels = wMax * hMax;
+    const label = (settings?.label || '').toLowerCase();
+    const isRear = /back|rear|traseira|environment|principal|main|wide|ultrawide|tele/i.test(label);
+    const isFront = /front|frontal|user|selfie|face/i.test(label);
+    return pixels + (isRear ? 250000 : 0) - (isFront ? 500000 : 0);
+  }
+
+  async function refreshCameraList(activeTrack = null) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoInputs = devices.filter((d) => d.kind === 'videoinput');
+      if (!videoInputs.length) return;
+
+      const activeId =
+        activeTrack?.getSettings?.().deviceId ||
+        state.selectedDeviceId ||
+        '';
+
+      const enriched = videoInputs.map((dev, idx) => {
+        const isCurrent = activeTrack && dev.deviceId && dev.deviceId === activeId;
+        const caps = isCurrent && typeof activeTrack.getCapabilities === 'function'
+          ? activeTrack.getCapabilities()
+          : null;
+        const settings = isCurrent && typeof activeTrack.getSettings === 'function'
+          ? activeTrack.getSettings()
+          : null;
+        const maxW = caps?.width?.max || settings?.width || 0;
+        const maxH = caps?.height?.max || settings?.height || 0;
+        const score = scoreCameraResolution(caps, {
+          width: settings?.width,
+          height: settings?.height,
+          label: dev.label
+        });
+        const cleanLabel = (dev.label || `Câmera ${idx + 1}`).replace(/\s*\([^)]*\)\s*$/, '').trim();
+        const resTag = maxW && maxH ? ` (${maxW}x${maxH})` : '';
+        return {
+          deviceId: dev.deviceId,
+          label: `${cleanLabel || `Câmera ${idx + 1}`}${resTag}`,
+          score
+        };
+      });
+
+      enriched.sort((a, b) => b.score - a.score);
+      state.cameras = enriched;
+
+      if (!state.preferredHighResDone && !state.selectedDeviceId && enriched[0]?.deviceId) {
+        state.preferredHighResDone = true;
+        state.selectedDeviceId = enriched[0].deviceId;
+        if (activeId && activeId !== state.selectedDeviceId) {
+          await startCamera(state.selectedDeviceId, true);
+        }
+      }
+      renderCameraSettingsOptions();
+    } catch (_) {}
+  }
+
+  /* Câmera (suporta seleção específica por deviceId e alta resolução) */
+  async function startCamera(explicitDeviceId = null, silent = false) {
+    if (typeof explicitDeviceId === 'string') {
+      state.selectedDeviceId = explicitDeviceId;
+    }
+    if (state.stream) {
+      state.stream.getTracks().forEach((t) => t.stop());
+      state.stream = null;
+      state.videoTrack = null;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      permDesc.textContent = 'Use este link em navegador atualizado com acesso à câmera (HTTPS).';
+      permGate.classList.add('show');
+      return;
+    }
+
+    const baseVideoConstraint = {
+      width: { ideal: 3840 },
+      height: { ideal: 2160 },
+      focusMode: { ideal: 'continuous' }
+    };
+
+    if (state.selectedDeviceId) {
+      baseVideoConstraint.deviceId = { exact: state.selectedDeviceId };
+    } else {
+      baseVideoConstraint.facingMode = { ideal: state.facingMode };
+    }
+
+    try {
+      state.stream = await navigator.mediaDevices.getUserMedia({
+        video: baseVideoConstraint,
+        audio: false
+      });
+      permGate.classList.remove('show');
+    } catch (_) {
+      try {
+        const fallbackConstraint = state.selectedDeviceId
+          ? { deviceId: { ideal: state.selectedDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
+          : { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } };
+        state.stream = await navigator.mediaDevices.getUserMedia({
+          video: fallbackConstraint,
+          audio: false
+        });
+        permGate.classList.remove('show');
+      } catch (_) {
+        try {
+          state.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          permGate.classList.remove('show');
+        } catch (err) {
+          permDesc.textContent = 'Permita o acesso à câmera e à localização no navegador e toque em Ativar Agora.';
+          permGate.classList.add('show');
+          showToast(err?.name === 'NotAllowedError' ? 'Permissão de câmera pendente' : 'Erro na câmera');
+          return;
+        }
+      }
+    }
+
+    video.srcObject = state.stream;
+    await video.play().catch(() => {});
+    const tracks = state.stream.getVideoTracks ? state.stream.getVideoTracks() : [];
+    state.videoTrack = tracks[0] || null;
+    const actualId = state.videoTrack?.getSettings?.().deviceId;
+    if (actualId && !state.selectedDeviceId) {
+      state.selectedDeviceId = actualId;
+    }
+    configureAutoFocus(state.videoTrack);
+    setupTrackZoom(state.videoTrack);
+    applyZoom(1);
+    zoomBadge.classList.remove('show');
+
+    await refreshCameraList(state.videoTrack);
+
+    if (!silent) {
+      const currentCam = state.cameras.find((c) => c.deviceId === actualId);
+      const w = state.videoTrack?.getSettings?.().width;
+      const h = state.videoTrack?.getSettings?.().height;
+      if (currentCam) {
+        showToast(w && h ? `${currentCam.label.split(' (')[0]} (${w}x${h})` : currentCam.label);
+      }
+    }
+  }
+
+  function renderCameraSettingsOptions() {
+    if (!settingsCamList) return;
+    settingsCamList.innerHTML = '';
+
+    if (state.cameras.length > 0) {
+      state.cameras.forEach((cam, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = cam.deviceId && cam.deviceId === state.selectedDeviceId;
+        btn.className = `cam-option-btn${isSelected ? ' active' : ''}`;
+        const parts = cam.label.split(' (');
+        const mainTitle = parts[0] || `Câmera ${idx + 1}`;
+        const resLabel = parts[1] ? parts[1].replace(/\)$/, '') : '';
+        btn.innerHTML = `<span>${idx + 1}. ${mainTitle}</span><span class="cam-option-sub">${resLabel || (isSelected ? 'Ativa' : '')}</span>`;
+        btn.addEventListener('click', async () => {
+          state.selectedDeviceId = cam.deviceId;
+          closeSettingsModal();
+          await startCamera(cam.deviceId, false);
+        });
+        settingsCamList.appendChild(btn);
+      });
+      return;
+    }
+
+    const modes = [
+      { mode: 'environment', title: '1. Câmera traseira', sub: 'Ambiente' },
+      { mode: 'user', title: '2. Câmera frontal', sub: 'Selfie' }
+    ];
+    modes.forEach((m) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSelected = state.facingMode === m.mode && !state.selectedDeviceId;
+      btn.className = `cam-option-btn${isSelected ? ' active' : ''}`;
+      btn.innerHTML = `<span>${m.title}</span><span class="cam-option-sub">${m.sub}</span>`;
+      btn.addEventListener('click', async () => {
+        state.selectedDeviceId = '';
+        state.facingMode = m.mode;
+        closeSettingsModal();
+        await startCamera('', false);
+      });
+      settingsCamList.appendChild(btn);
+    });
+  }
+
+  async function openSettingsModal() {
+    if (!settingsModal) return;
+    await refreshCameraList(state.videoTrack);
+    renderCameraSettingsOptions();
+    settingsModal.classList.add('show');
+  }
+
+  function closeSettingsModal() {
+    settingsModal?.classList.remove('show');
+  }
+
+  btnSettingsIcon?.addEventListener('click', openSettingsModal);
+  btnCloseSettings?.addEventListener('click', closeSettingsModal);
+  settingsModal?.addEventListener('click', (e) => {
+    if (e.target === settingsModal) closeSettingsModal();
+  });
+
+  btnStartNow.addEventListener('click', async () => {
+    initGeolocation();
+    await startCamera(state.selectedDeviceId || null, false);
+  });
+
+
+  /* Gera imagem de mapa tipo satélite (Esri World Imagery) marcado no ponto da foto */
+  function latLonToTile(lat, lon, zoom) {
+    const latRad = (lat * Math.PI) / 180;
+    const n = Math.pow(2, zoom);
+    const x = ((lon + 180) / 360) * n;
+    const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+    return { x, y };
+  }
+
+  function loadImageWithTimeout(url, timeoutMs = 4500) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      let done = false;
+      const timer = setTimeout(() => {
+        if (!done) {
+          done = true;
+          resolve(null);
+        }
+      }, timeoutMs);
+      img.onload = () => {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve(img);
+        }
+      };
+      img.onerror = () => {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve(null);
+        }
+      };
+      img.src = url;
+    });
+  }
+
+  function loadImageFromBlob(blob) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        resolve(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve(null);
+      };
+      img.src = url;
+    });
+  }
+
+  function getCachedTileBlob(key) {
+    if (!state.db || !state.db.objectStoreNames.contains(TILE_STORE_NAME)) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      try {
+        const tx = state.db.transaction(TILE_STORE_NAME, 'readonly');
+        const req = tx.objectStore(TILE_STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result?.blob || null);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  function saveCachedTileBlob(key, blob) {
+    if (!state.db || !blob || !state.db.objectStoreNames.contains(TILE_STORE_NAME)) return;
+    try {
+      const tx = state.db.transaction(TILE_STORE_NAME, 'readwrite');
+      const store = tx.objectStore(TILE_STORE_NAME);
+      store.put({ key, blob, ts: Date.now() });
+      const countReq = store.count();
+      countReq.onsuccess = () => {
+        if ((countReq.result || 0) > MAX_CACHED_TILES) {
+          const cursorReq = store.openCursor();
+          let removed = 0;
+          cursorReq.onsuccess = () => {
+            const cur = cursorReq.result;
+            if (cur && removed < 60) {
+              cur.delete();
+              removed++;
+              cur.continue();
+            }
+          };
+        }
+      };
+    } catch (_) {}
+  }
+
+  async function fetchAndCacheTile(zoom, ty, wrappedX, url) {
+    const key = `${zoom}_${ty}_${wrappedX}`;
+    const cachedBlob = await getCachedTileBlob(key);
+    if (cachedBlob) {
+      const img = await loadImageFromBlob(cachedBlob);
+      if (img) return img;
+    }
+    try {
+      const resp = await fetch(url, { mode: 'cors', cache: 'force-cache' });
+      if (resp.ok) {
+        const blob = await resp.blob();
+        if (blob && blob.size > 0) {
+          saveCachedTileBlob(key, blob);
+          const img = await loadImageFromBlob(blob);
+          if (img) return img;
+        }
+      }
+    } catch (_) {}
+    return loadImageWithTimeout(url);
+  }
+
+  let lastPrefetchKey = '';
+  function prefetchNearbyTiles(lat, lon) {
+    if (typeof lat !== 'number' || typeof lon !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    const zoom = 19;
+    const maxIdx = Math.pow(2, zoom);
+    const pt = latLonToTile(lat, lon, zoom);
+    const cx = Math.floor(pt.x);
+    const cy = Math.floor(pt.y);
+    const pKey = `${zoom}_${cy}_${cx}`;
+    if (pKey === lastPrefetchKey) return;
+    lastPrefetchKey = pKey;
+
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const ty = cy + dy;
+        const wrappedX = (((cx + dx) % maxIdx) + maxIdx) % maxIdx;
+        if (ty < 0 || ty >= maxIdx) continue;
+        const key = `${zoom}_${ty}_${wrappedX}`;
+        getCachedTileBlob(key).then((b) => {
+          if (b) return;
+          const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${wrappedX}`;
+          fetch(url, { mode: 'cors', cache: 'force-cache' })
+            .then((r) => (r.ok ? r.blob() : null))
+            .then((blob) => {
+              if (blob && blob.size > 0) saveCachedTileBlob(key, blob);
+            })
+            .catch(() => {});
+        });
+      }
+    }
+  }
+
+  /* Mapa satélite bem aproximado (zoom 19) com cache offline e marcação precisa no ponto exato */
+  async function renderCloseSatelliteCanvas(coords, w = 520, h = 520) {
+    const mCanvas = document.createElement('canvas');
+    mCanvas.width = w;
+    mCanvas.height = h;
+    const mCtx = mCanvas.getContext('2d', { alpha: false });
+    mCtx.imageSmoothingEnabled = true;
+    mCtx.imageSmoothingQuality = 'high';
+
+    mCtx.fillStyle = '#0f1722';
+    mCtx.fillRect(0, 0, w, h);
+
+    const lat = coords?.lat;
+    const lon = coords?.lon;
+    const zoom = 19;
+    const tileSize = 256;
+
+    if (typeof lat === 'number' && typeof lon === 'number' && Number.isFinite(lat) && Number.isFinite(lon)) {
+      const centerTile = latLonToTile(lat, lon, zoom);
+      const centerPxX = centerTile.x * tileSize;
+      const centerPxY = centerTile.y * tileSize;
+      const maxIdx = Math.pow(2, zoom);
+
+      const minTx = Math.floor((centerPxX - w / 2) / tileSize);
+      const maxTx = Math.floor((centerPxX + w / 2) / tileSize);
+      const minTy = Math.floor((centerPxY - h / 2) / tileSize);
+      const maxTy = Math.floor((centerPxY + h / 2) / tileSize);
+
+      const tasks = [];
+      for (let ty = minTy; ty <= maxTy; ty++) {
+        for (let tx = minTx; tx <= maxTx; tx++) {
+          const wrappedX = ((tx % maxIdx) + maxIdx) % maxIdx;
+          if (ty < 0 || ty >= maxIdx) continue;
+          const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${wrappedX}`;
+          const drawX = Math.round(w / 2 + (tx * tileSize - centerPxX));
+          const drawY = Math.round(h / 2 + (ty * tileSize - centerPxY));
+          tasks.push(
+            fetchAndCacheTile(zoom, ty, wrappedX, url).then((img) => {
+              if (img) {
+                mCtx.drawImage(img, drawX, drawY, tileSize, tileSize);
+              }
+            })
+          );
+        }
+      }
+      await Promise.all(tasks);
+
+      const mx = Math.round(w / 2);
+      const my = Math.round(h / 2);
+
+      // Círculo e mira bem destacados sobre o ponto exato
+      mCtx.save();
+      mCtx.beginPath();
+      mCtx.arc(mx, my, 42, 0, Math.PI * 2);
+      mCtx.fillStyle = 'rgba(255, 214, 0, 0.16)';
+      mCtx.fill();
+      mCtx.lineWidth = 3;
+      mCtx.strokeStyle = '#ffd600';
+      mCtx.stroke();
+
+      mCtx.strokeStyle = 'rgba(255, 214, 0, 0.8)';
+      mCtx.lineWidth = 2;
+      mCtx.beginPath();
+      mCtx.moveTo(mx - 58, my);
+      mCtx.lineTo(mx - 18, my);
+      mCtx.moveTo(mx + 18, my);
+      mCtx.lineTo(mx + 58, my);
+      mCtx.moveTo(mx, my - 58);
+      mCtx.lineTo(mx, my - 18);
+      mCtx.moveTo(mx, my + 18);
+      mCtx.lineTo(mx, my + 58);
+      mCtx.stroke();
+
+      mCtx.beginPath();
+      mCtx.arc(mx, my, 12, 0, Math.PI * 2);
+      mCtx.fillStyle = '#ffd600';
+      mCtx.fill();
+      mCtx.lineWidth = 3.5;
+      mCtx.strokeStyle = '#06080a';
+      mCtx.stroke();
+
+      mCtx.beginPath();
+      mCtx.arc(mx, my, 4.5, 0, Math.PI * 2);
+      mCtx.fillStyle = '#ef4444';
+      mCtx.fill();
+      mCtx.restore();
+    }
+
+
+
+    return new Promise((resolve) => mCanvas.toBlob(resolve, 'image/jpeg', 0.94));
+  }
+
+  /* Embute o mapa de localização aproximado diretamente na mesma foto (canto superior direito), preservando a nitidez da foto */
+  async function buildPhotoWithEmbeddedMapFile(record) {
+    if (record.combinedBlob && record.combinedFile) return record.combinedFile;
+    const photoImg = await loadImageFromBlob(record.blob);
+    if (!photoImg) return record.file;
+
+    const pw = photoImg.naturalWidth || photoImg.width || 1920;
+    const ph = photoImg.naturalHeight || photoImg.height || 1080;
+
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = pw;
+    outCanvas.height = ph;
+    const outCtx = outCanvas.getContext('2d', { alpha: false });
+    outCtx.imageSmoothingEnabled = true;
+    outCtx.imageSmoothingQuality = 'high';
+
+    // Foto principal em alta resolução e nitidez total
+    outCtx.drawImage(photoImg, 0, 0, pw, ph);
+
+    if (record.coords && typeof record.coords.lat === 'number' && typeof record.coords.lon === 'number') {
+      const minSide = Math.min(pw, ph);
+      const mapSize = Math.max(240, Math.min(540, Math.round(minSide * 0.34)));
+      const margin = Math.max(16, Math.round(minSide * 0.025));
+      const mapX = pw - margin - mapSize;
+      const mapY = margin;
+
+      const mapBlob = await renderCloseSatelliteCanvas(record.coords, mapSize, mapSize);
+      const mapImg = mapBlob ? await loadImageFromBlob(mapBlob) : null;
+
+      if (mapImg) {
+        outCtx.save();
+        outCtx.globalAlpha = 0.8;
+        outCtx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        outCtx.shadowBlur = 10;
+        outCtx.shadowOffsetY = 3;
+        outCtx.beginPath();
+        if (outCtx.roundRect) {
+          outCtx.roundRect(mapX, mapY, mapSize, mapSize, 16);
+        } else {
+          outCtx.rect(mapX, mapY, mapSize, mapSize);
+        }
+        outCtx.fillStyle = '#0f1722';
+        outCtx.fill();
+        outCtx.clip();
+
+        outCtx.drawImage(mapImg, mapX, mapY, mapSize, mapSize);
+        outCtx.restore();
+
+        outCtx.save();
+        outCtx.globalAlpha = 0.85;
+        outCtx.lineWidth = 2.5;
+        outCtx.strokeStyle = 'rgba(255, 214, 0, 0.92)';
+        outCtx.beginPath();
+        if (outCtx.roundRect) {
+          outCtx.roundRect(mapX, mapY, mapSize, mapSize, 16);
+        } else {
+          outCtx.rect(mapX, mapY, mapSize, mapSize);
+        }
+        outCtx.stroke();
+        outCtx.restore();
+      }
+    }
+
+    const comboName = record.name.replace(/\.jpg$/i, '_MAPA.jpg');
+    const blob = await new Promise((resolve) => outCanvas.toBlob(resolve, 'image/jpeg', 0.96));
+    if (!blob) return record.file;
+
+    record.combinedBlob = blob;
+    record.combinedFile = new File([blob], comboName, { type: 'image/jpeg' });
+    return record.combinedFile;
+  }
+
+  /* Envia cada foto já com o mapa aproximado marcado embutido exclusivamente via WhatsApp */
+  async function shareFilesToWhatsApp(items) {
+    if (!items || !items.length) return;
+    showToast('Preparando envio pelo WhatsApp…');
+    const files = [];
+    for (const p of items) {
+      const readyFile = await buildPhotoWithEmbeddedMapFile(p);
+      files.push(readyFile);
+    }
+
+    if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
+      try {
+        await navigator.share({ files });
+        consumeSentMemory();
+        showToast('Enviado — memória limpa');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    consumeSentMemory();
+    syncMemoryUi();
+    window.open('https://wa.me/', '_blank', 'noopener');
+  }
+
+  /* Captura foto e salva direto no sistema */
+  function capturePhoto() {
+    if (state.photos.length >= MAX_PHOTOS) {
+      showToast(`Limite de ${MAX_PHOTOS} fotos na memória`);
+      return;
+    }
+    if (!video.videoWidth || !video.videoHeight) {
+      startCamera();
+      showToast('Iniciando câmera…');
+      return;
+    }
+
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    canvas.width = vw;
+    canvas.height = vh;
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    // Captura em alta definição preservando o enquadramento com zoom dos dedos
+    if (!state.hardwareZoom && state.zoom > 1) {
+      const cropW = vw / state.zoom;
+      const cropH = vh / state.zoom;
+      const cropX = (vw - cropW) / 2;
+      const cropY = (vh - cropH) / 2;
+      ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, vw, vh);
+    } else {
+      ctx.drawImage(video, 0, 0, vw, vh);
+    }
+
+    const kmLine = getKmText();
+    const cityLine = getCityText();
+    const dtLine = formatDateTime();
+    const coordLine = getCoordText();
+    const snapCoords =
+      state.coords.lat !== null && state.coords.lon !== null
+        ? { lat: state.coords.lat, lon: state.coords.lon }
+        : null;
+
+    const baseSize = Math.max(22, Math.round(Math.min(vw, vh) * 0.032));
+    const kmSize = Math.round(baseSize * 1.28);
+    const subSize = Math.round(baseSize * 0.88);
+    const padX = Math.round(baseSize * 0.72);
+    const padY = Math.round(baseSize * 0.56);
+    const gap = Math.round(baseSize * 0.34);
+    const margin = Math.round(baseSize * 0.85);
+
+    const fontStack = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    ctx.font = `800 ${kmSize}px ${fontStack}`;
+    const wKm = ctx.measureText(kmLine).width;
+    ctx.font = `700 ${subSize}px ${fontStack}`;
+    const wCity = ctx.measureText(cityLine).width;
+    ctx.font = `600 ${subSize}px ${fontStack}`;
+    const wDt = ctx.measureText(dtLine).width;
+    ctx.font = `500 ${subSize}px ${fontStack}`;
+    const wCoord = ctx.measureText(coordLine).width;
+
+    const maxW = Math.max(wKm, wCity, wDt, wCoord);
+    const boxW = Math.min(vw - margin * 2, maxW + padX * 2);
+    const boxH = padY * 2 + kmSize + gap + subSize + gap + subSize + gap + subSize;
+    const boxX = margin;
+    const boxY = vh - margin - boxH;
+    const radius = Math.round(baseSize * 0.5);
+
+    ctx.fillStyle = 'rgba(10, 14, 18, 0.78)';
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(boxX, boxY, boxW, boxH, radius);
+    } else {
+      ctx.rect(boxX, boxY, boxW, boxH);
+    }
+    ctx.fill();
+
+    let curY = boxY + padY;
+    const textX = boxX + padX;
+    const maxTextW = boxW - padX * 2;
+
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#ffd600';
+    ctx.font = `800 ${kmSize}px ${fontStack}`;
+    ctx.fillText(kmLine, textX, curY, maxTextW);
+    curY += kmSize + gap;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 ${subSize}px ${fontStack}`;
+    ctx.fillText(cityLine, textX, curY, maxTextW);
+    curY += subSize + gap;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `600 ${subSize}px ${fontStack}`;
+    ctx.fillText(dtLine, textX, curY, maxTextW);
+    curY += subSize + gap;
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = `500 ${subSize}px ${fontStack}`;
+    ctx.fillText(coordLine, textX, curY, maxTextW);
+
+    canvas.toBlob((blob) => {
+      if (!blob || state.photos.length >= MAX_PHOTOS) return;
+      const id = Date.now();
+      const seq = state.photos.length + 1;
+      const safeKm = kmLine.replace(/\s+/g, '_').replace(/[^\w,-]/g, '');
+      const name = `${safeKm}_${String(seq).padStart(2, '0')}_${id}.jpg`;
+      const file = new File([blob], name, { type: 'image/jpeg' });
+      const record = {
+        id,
+        name,
+        blob,
+        file,
+        coords: snapCoords,
+        kmText: kmLine,
+        dtText: dtLine,
+        mapBlob: null,
+        mapFile: null,
+        combinedBlob: null,
+        combinedFile: null
+      };
+
+      state.photos.push(record);
+      savePhotoToSystem(record);
+      syncMemoryUi();
+      navigator.vibrate?.(15);
+      triggerFlash();
+
+      showToast(`Salva (${state.photos.length}/${MAX_PHOTOS})`);
+    }, 'image/jpeg', 0.96);
+  }
+
+  btnSnap.addEventListener('click', capturePhoto);
+  btnClearBatch?.addEventListener('click', clearCurrentBatchOnly);
+  btnZap.addEventListener('click', () => shareFilesToWhatsApp(state.photos));
+
+  window.addEventListener('pagehide', () => {
+    clearInterval(state.clockTimer);
+    if (state.geoWatchId !== null && navigator.geolocation) {
+      navigator.geolocation.clearWatch(state.geoWatchId);
+    }
+    if (state.stream) state.stream.getTracks().forEach((t) => t.stop());
+    if (state.db) state.db.close();
+  });
+
+  /* Ícone discreto de download para salvar na tela inicial */
+  const btnInstallIcon = $('btn-install-icon');
+  let deferredInstallPrompt = null;
+
+  const isStandaloneApp =
+    window.matchMedia?.('(display-mode: standalone)')?.matches ||
+    window.matchMedia?.('(display-mode: fullscreen)')?.matches ||
+    window.navigator.standalone === true;
+
+  function setupAppManifest() {
+    const manifestLink = $('app-manifest');
+    if (!manifestLink) return;
+    const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2306080a'/%3E%3Ccircle cx='90' cy='82' r='34' fill='none' stroke='%23ffffff' stroke-width='7'/%3E%3Ccircle cx='90' cy='82' r='13' fill='%23ffd600'/%3E%3Ctext x='90' y='142' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='900' fill='%23ffd600'%3EKM REPORT%3C/text%3E%3C/svg%3E";
+    const manifestObj = {
+      name: 'KM Report',
+      short_name: 'KM Report',
+      start_url: window.location.href,
+      scope: './',
+      display: 'fullscreen',
+      orientation: 'portrait',
+      background_color: '#06080a',
+      theme_color: '#06080a',
+      icons: [
+        { src: iconSvg, sizes: '180x180', type: 'image/svg+xml', purpose: 'any maskable' }
+      ]
+    };
+    try {
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      manifestLink.setAttribute('href', URL.createObjectURL(blob));
+    } catch (_) {}
+  }
+
+  function syncInstallIconVisibility() {
+    if (!btnInstallIcon) return;
+    btnInstallIcon.classList.toggle('hidden', Boolean(isStandaloneApp));
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    syncInstallIconVisibility();
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    btnInstallIcon?.classList.add('hidden');
+    showToast('Salvo na tela inicial');
+  });
+
+  btnInstallIcon?.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      promptEvent.prompt();
+      await promptEvent.userChoice.catch(() => null);
+      return;
+    }
+    const ua = navigator.userAgent || '';
+    if (/iphone|ipad|ipod/i.test(ua)) {
+      showToast('Compartilhar → Adicionar à Tela de Início');
+    } else {
+      showToast('Menu do navegador → Adicionar à tela inicial');
     }
   });
 
-  loadSettings();
-  updateFeedCount();
+  setupAppManifest();
+  syncInstallIconVisibility();
+  renderHud();
+  syncMemoryUi();
+  restorePhotosFromSystem();
+  state.clockTimer = setInterval(renderHud, 1000);
+  initKmDatabase();
+  initGeolocation();
   startCamera();
+})();
 </script>
 </body>
 </html>
