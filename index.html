@@ -679,8 +679,7 @@
 
   function formatKmNumber(val) {
     if (!Number.isFinite(val)) return '';
-    const qKm = quantizeKm(val, STEP_METERS);
-    return (Math.round(qKm * 1000) / 1000).toFixed(3).replace('.', ',');
+    return (Math.round(val * 100) / 100).toFixed(2).replace('.', ',');
   }
 
   function getKmText() {
