@@ -283,6 +283,26 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 
+  .hud-km-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #gps-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #64748b;
+    flex: none;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  #gps-dot.ok {
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+  }
+
   #hud-km {
     font-size: 22px;
     font-weight: 800;
@@ -537,7 +557,10 @@
 </header>
 
 <section id="hud" aria-label="Dados da captura">
-  <div id="hud-km">KM --</div>
+  <div class="hud-km-row">
+    <span id="gps-dot" aria-label="Status do GPS"></span>
+    <div id="hud-km">KM --</div>
+  </div>
   <div id="hud-dt">--/--/---- --:--:--</div>
   <div id="hud-coord">Coord: --</div>
 </section>
@@ -586,6 +609,7 @@
   const zoomBadge = $('zoom-badge');
   const focusRing = $('focus-ring');
   const zapBadge = $('zap-badge');
+  const gpsDot = $('gps-dot');
   const hudKm = $('hud-km');
   const hudDt = $('hud-dt');
   const hudCoord = $('hud-coord');
@@ -615,7 +639,7 @@
     isPinching: false,
     zoomBadgeTimer: 0,
     focusTimer: 0,
-    coords: { lat: null, lon: null },
+    coords: { lat: null, lon: null, accuracy: null, updatedAt: 0 },
     gpsKm: null,
     kmDb: [],
     kmGrid: new Map(),
@@ -671,10 +695,28 @@
     return `${state.coords.lat.toFixed(6)}, ${state.coords.lon.toFixed(6)}`;
   }
 
+  function isGpsActiveAndOk() {
+    if (state.coords.lat === null || state.coords.lon === null) return false;
+    if (!Number.isFinite(state.coords.lat) || !Number.isFinite(state.coords.lon)) return false;
+    if (!state.coords.updatedAt || (Date.now() - state.coords.updatedAt) > 15000) return false;
+    if (typeof state.coords.accuracy === 'number' && Number.isFinite(state.coords.accuracy) && state.coords.accuracy > 100) {
+      return false;
+    }
+    return true;
+  }
+
+  function syncGpsIndicator() {
+    if (!gpsDot) return;
+    const ok = isGpsActiveAndOk();
+    gpsDot.classList.toggle('ok', ok);
+    gpsDot.title = ok ? 'GPS ativo e OK' : 'GPS sem sinal ou aguardando fixação';
+  }
+
   function renderHud() {
     hudKm.textContent = getKmText();
     hudDt.textContent = formatDateTime();
     hudCoord.textContent = getCoordText();
+    syncGpsIndicator();
   }
 
   function syncMemoryUi() {
@@ -881,23 +923,33 @@
   function onGeoPosition(pos) {
     state.coords.lat = pos.coords.latitude;
     state.coords.lon = pos.coords.longitude;
+    state.coords.accuracy = typeof pos.coords.accuracy === 'number' ? pos.coords.accuracy : null;
+    state.coords.updatedAt = Date.now();
     updateNearestKm();
     renderHud();
   }
 
+  function onGeoError() {
+    state.coords.updatedAt = 0;
+    syncGpsIndicator();
+  }
+
   function initGeolocation() {
-    if (!('geolocation' in navigator)) return;
+    if (!('geolocation' in navigator)) {
+      syncGpsIndicator();
+      return;
+    }
     if (state.geoWatchId !== null) {
       navigator.geolocation.clearWatch(state.geoWatchId);
     }
-    navigator.geolocation.getCurrentPosition(onGeoPosition, () => {}, {
+    navigator.geolocation.getCurrentPosition(onGeoPosition, onGeoError, {
       enableHighAccuracy: true,
       maximumAge: 3000,
       timeout: 8000
     });
     state.geoWatchId = navigator.geolocation.watchPosition(
       onGeoPosition,
-      () => {},
+      onGeoError,
       { enableHighAccuracy: true, maximumAge: 1500, timeout: 12000 }
     );
   }
