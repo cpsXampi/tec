@@ -6,19 +6,38 @@
 <meta name="theme-color" content="#07090c">
 <title>KM Report</title>
 <style>
-:root{--bg:#07090c;--s1:#10141a;--s2:#171c24;--line:rgba(255,255,255,.12);--acc:#ffd600;--wa:#25d366;--ok:#34d399;--warn:#fbbf24;--bad:#ef4444;--tx:#f2f2f4;--mu:#9ca3af;--sb:max(env(safe-area-inset-bottom),16px);--st:env(safe-area-inset-top,0px)}
+:root{
+  --bg:#07090c;
+  --s1:#10141a;
+  --s2:#171c24;
+  --line:rgba(255,255,255,.13);
+  --acc:#ffd600;
+  --wa:#25d366;
+  --ok:#34d399;
+  --warn:#fbbf24;
+  --bad:#ef4444;
+  --tx:#f2f2f4;
+  --mu:#9ca3af;
+  --sb:max(env(safe-area-inset-bottom),16px);
+  --st:env(safe-area-inset-top,0px);
+}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#000;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none}
 button,input,select{font:inherit;color:inherit}
 button{border:0;background:none;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
 .screen{position:fixed;inset:0;display:none}
 .screen.on{display:flex}
-
 #cam{flex-direction:column;background:#000}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
-.hud{position:absolute;z-index:5;max-width:min(76vw,345px);background:rgba(4,90,64,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:13px;padding:7px 12px;top:calc(12px + var(--st));left:12px}
+.hud{
+  position:absolute;z-index:5;max-width:min(76vw,345px);
+  background:rgba(4,90,64,.82);backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.15);border-radius:13px;
+  padding:8px 12px;top:calc(12px + var(--st));left:12px;
+}
 .hud small{display:block;font-size:10px;color:#bbf7d0;letter-spacing:.02em}
 .hud b{display:block;font-size:24px;line-height:1.12;overflow-wrap:anywhere}
 .hud .acc{font-size:11px;color:#bbf7d0;margin-top:3px;line-height:1.25}
@@ -26,46 +45,78 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hud .addr{font-size:11px;color:#fef08a;margin-top:3px;line-height:1.25;overflow-wrap:anywhere}
 .hud .addr.off{display:none}
 
-.top-right{position:absolute;z-index:5;top:calc(12px + var(--st));right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.mem-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:rgba(16,20,26,.84);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);font-size:12px;font-weight:800;color:#e5e7eb}
+.top-right{
+  position:absolute;z-index:5;top:calc(12px + var(--st));right:12px;
+  display:flex;flex-direction:column;align-items:flex-end;gap:8px;
+}
+.mem-pill{
+  display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;
+  border-radius:18px;background:rgba(16,20,26,.85);border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(10px);font-size:12px;font-weight:800;color:#e5e7eb;
+}
 .mem-pill.has{background:rgba(255,214,0,.22);border-color:rgba(255,214,0,.72);color:#fef08a}
 .mem-pill.full{background:rgba(239,68,68,.24);border-color:rgba(239,68,68,.75);color:#fecaca}
 
-.addr-quick{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:17px;background:rgba(16,20,26,.8);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:11.5px;font-weight:800;color:#e5e7eb}
+.addr-quick{
+  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;
+  border-radius:17px;background:rgba(16,20,26,.82);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(10px);font-size:11.5px;font-weight:800;color:#e5e7eb;
+}
 .addr-quick.on{background:rgba(52,211,153,.2);border-color:rgba(52,211,153,.65);color:#d1fae5}
 
 .cam-strip{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
 .cam-strip:empty{display:none}
-.cam-ico{min-width:30px;height:28px;padding:0 7px;border-radius:9px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:700;color:rgba(255,255,255,.82);opacity:.78;transition:all .1s ease}
+.cam-ico{
+  min-width:30px;height:28px;padding:0 7px;border-radius:9px;
+  background:rgba(0,0,0,.48);border:1px solid rgba(255,255,255,.14);
+  backdrop-filter:blur(8px);display:inline-flex;align-items:center;justify-content:center;
+  gap:3px;font-size:10.5px;font-weight:700;color:rgba(255,255,255,.84);opacity:.8;
+}
 .cam-ico svg{width:12px;height:12px;flex:none}
-.cam-ico[aria-pressed="true"]{background:rgba(255,214,0,.88);color:#000;border-color:rgba(255,214,0,.95);opacity:1}
+.cam-ico[aria-pressed="true"]{background:rgba(255,214,0,.9);color:#000;border-color:rgba(255,214,0,.95);opacity:1}
 
-.bar{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:18px 16px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;flex-direction:column;gap:10px;align-items:center}
-.done-btn{width:100%;max-width:360px;min-height:48px;border-radius:13px;background:var(--wa);color:#052e16;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.bar{
+  position:absolute;z-index:6;left:0;right:0;bottom:0;
+  padding:18px 16px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.92));
+  display:flex;flex-direction:column;gap:10px;align-items:center;
+}
+.done-btn{
+  width:100%;max-width:360px;min-height:48px;border-radius:13px;
+  background:var(--wa);color:#052e16;font-weight:900;font-size:13.5px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 6px 20px rgba(0,0,0,.45);
+}
 .done-btn[disabled]{opacity:.45;background:var(--s2);color:var(--mu);border:1px solid var(--line)}
 .row{display:flex;align-items:center;justify-content:center;gap:28px;width:100%}
-.rb{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid var(--line);display:grid;place-items:center}
+.rb{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.64);border:1px solid var(--line);display:grid;place-items:center}
 .rb svg{width:20px;height:20px}
 #shut{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;box-shadow:0 4px 20px rgba(0,0,0,.5)}
 #shut i{width:60px;height:60px;border-radius:50%;background:#fff;transition:transform .08s ease}
 #shut:active i{transform:scale(.88)}
 
-.modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:14px}
+.modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:14px}
 .modal.on{display:flex}
 .card{width:100%;max-width:480px;max-height:90vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:20px 16px}
 .card h1{font-size:19px;letter-spacing:-.02em}
 .card p.sub{color:var(--mu);font-size:12.5px;line-height:1.4;margin-top:5px}
+
 .fld{margin-top:12px}
 .fld label{display:block;font-size:12px;color:var(--mu);margin-bottom:5px}
 .inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px}
-.chk-row{margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
+
+.chk-row{
+  margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px;
+}
 .chk-row label{font-size:13px;font-weight:700;cursor:pointer}
 .chk-row input{width:20px;height:20px;accent-color:var(--acc);cursor:pointer;flex:none}
+
 .btn{width:100%;min-height:42px;border-radius:12px;font-weight:800;font-size:13px;margin-top:9px;background:var(--s2);border:1px solid var(--line)}
 .btn.pri{background:var(--acc);color:#000;border-color:var(--acc)}
 .btn.wa{background:var(--wa);color:#052e16;border-color:var(--wa)}
 .btn.bad{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.4)}
 .btn:active{transform:scale(.98)}
+
 .status-box{margin-top:12px;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .st{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mu)}
 .dot{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
@@ -86,13 +137,22 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .rev-meta{flex:1;min-width:0}
 .rev-meta b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rev-meta small{display:block;font-size:10.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rev-opt{margin-top:4px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#fde047;cursor:pointer}
+.rev-opt input{width:15px;height:15px;accent-color:var(--acc);cursor:pointer}
 .rev-actions{display:flex;flex-direction:column;gap:4px;flex:none}
 .mini-act{min-width:30px;height:24px;padding:0 6px;border-radius:7px;background:var(--s2);border:1px solid var(--line);font-size:11px;font-weight:800}
 .mini-act.del{color:#fca5a5;border-color:rgba(239,68,68,.35)}
 
 .empty-box{margin-top:12px;padding:16px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);text-align:center;font-size:12.5px;color:var(--mu)}
 
-#toast{position:fixed;z-index:40;left:50%;top:calc(64px + var(--st));transform:translate(-50%,-10px);background:rgba(16,20,26,.94);border:1px solid var(--line);border-radius:11px;padding:8px 14px;font-size:12px;font-weight:600;opacity:0;transition:all .14s ease;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 28px);overflow:hidden;text-overflow:ellipsis}
+#toast{
+  position:fixed;z-index:40;left:50%;top:calc(64px + var(--st));
+  transform:translate(-50%,-10px);background:rgba(16,20,26,.94);
+  border:1px solid var(--line);border-radius:11px;padding:8px 14px;
+  font-size:12px;font-weight:600;opacity:0;transition:all .14s ease;
+  pointer-events:none;white-space:nowrap;max-width:calc(100vw - 28px);
+  overflow:hidden;text-overflow:ellipsis;
+}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.err{color:#fca5a5;border-color:rgba(239,68,68,.5)}
 
@@ -166,13 +226,14 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <div class="modal" id="finishModal">
   <div class="card">
     <h1>Revisar Lote Antes de Enviar</h1>
-    <p class="sub" id="finishSub">Marque/desmarque fotos, altere a ordem ou exclua antes de enviar para o contato que você selecionar.</p>
+    <p class="sub" id="finishSub">Marque/desmarque fotos, altere a ordem, escolha legenda ou exclua antes de enviar para o contato.</p>
 
     <div class="toolbar-mini">
       <button type="button" class="chip-btn" id="selAllBtn">Marcar todas</button>
       <button type="button" class="chip-btn" id="unselAllBtn">Desmarcar todas</button>
       <button type="button" class="chip-btn" id="reverseOrderBtn">Inverter ordem</button>
       <button type="button" class="chip-btn" id="delUncheckedBtn">Excluir desmarcadas</button>
+      <button type="button" class="chip-btn" id="toggleAllStampBtn">Legenda: ESCOLHA</button>
     </div>
 
     <div id="reviewList" class="review-list"></div>
@@ -193,7 +254,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <div class="modal" id="set">
   <div class="card">
     <h1>Ajustes</h1>
-    <p class="sub">Guarda até 100 fotos na memória, permite escolher/ordenar/excluir antes e envia ao contato selecionado.</p>
+    <p class="sub">Guarda até 100 fotos na memória, permite escolher/ordenar/excluir/legendar antes e envia ao contato selecionado.</p>
     <div class="status-box">
       <div class="st"><span class="dot warn" id="dKm"></span><span id="tKm">Carregando base de KM…</span></div>
       <div class="st"><span class="dot warn" id="dMem"></span><span id="tMem">0 / 100 fotos na memória</span></div>
@@ -228,6 +289,8 @@ const MAX_PHOTOS = 100;
 const CFG_KEY = 'kmr_offroad_batch_v2';
 const DB_NAME = 'kmr_batch_100_v2';
 const STORE_NAME = 'batch_photos';
+const GRID_DEG = 0.01;
+const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>';
 
 const S = {
   db: [],
@@ -248,14 +311,14 @@ const S = {
   lastGeocodeKey: '',
   geocoding: false,
   idb: null,
-  opChain: Promise.resolve()
+  opChain: Promise.resolve(),
+  thumbUrls: []
 };
 
 const cv = $('c');
 const cx = cv.getContext('2d', { alpha: false });
-const GRID_DEG = 0.01;
-const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>';
 
+/* Utilitários gerais */
 function toast(m, err = false) {
   const t = $('toast');
   t.textContent = m;
@@ -285,6 +348,14 @@ const safeName = (s = '') =>
     .replace(/[<>:"/\\|?*,]+/g, '-')
     .replace(/_+/g, '_') || 'foto';
 
+const sanitizePhone = raw => String(raw || '').replace(/\D+/g, '');
+
+function revokeThumbUrls() {
+  S.thumbUrls.forEach(u => URL.revokeObjectURL(u));
+  S.thumbUrls = [];
+}
+
+/* Persistência de configuração e endereço fora da rodovia */
 function loadConfig() {
   try {
     const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
@@ -307,8 +378,7 @@ function saveConfig() {
 }
 
 function getActiveAddressText() {
-  if (!S.offRoadEnabled) return '';
-  return (S.offRoadAddress || '').trim();
+  return S.offRoadEnabled ? (S.offRoadAddress || '').trim() : '';
 }
 
 function updateAddressUi() {
@@ -318,31 +388,27 @@ function updateAddressUi() {
   const hudAddr = $('addrHud');
 
   quick.classList.toggle('on', S.offRoadEnabled);
-  if (!S.offRoadEnabled) {
-    lbl.textContent = 'End. fora: OFF';
-  } else {
-    lbl.textContent = activeAddr ? `End.: ${activeAddr}` : 'End. fora: ON';
-  }
+  lbl.textContent = !S.offRoadEnabled
+    ? 'End. fora: OFF'
+    : (activeAddr ? `End.: ${activeAddr}` : 'End. fora: ON');
 
-  if (S.offRoadEnabled && activeAddr) {
-    hudAddr.textContent = `End.: ${activeAddr}`;
-    hudAddr.classList.remove('off');
-  } else if (S.offRoadEnabled) {
-    hudAddr.textContent = 'End.: aguardando…';
-    hudAddr.classList.remove('off');
-  } else {
+  if (!S.offRoadEnabled) {
     hudAddr.textContent = '';
     hudAddr.classList.add('off');
+  } else {
+    hudAddr.textContent = activeAddr ? `End.: ${activeAddr}` : 'End.: aguardando…';
+    hudAddr.classList.remove('off');
   }
 }
 
 function formatNominatimAddress(data) {
-  if (!data) return '';
-  if (data.display_name) {
-    const parts = String(data.display_name).split(',').map(s => s.trim()).filter(Boolean);
-    return parts.slice(0, 4).join(', ');
-  }
-  return '';
+  if (!data?.display_name) return '';
+  return String(data.display_name)
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
+    .slice(0, 4)
+    .join(', ');
 }
 
 async function fetchRealAddressFromGps(showFeedback = true) {
@@ -378,364 +444,7 @@ async function fetchRealAddressFromGps(showFeedback = true) {
   }
 }
 
-loadConfig();
-updateAddressUi();
-
-/* Memória de até 100 fotos (IndexedDB) */
-function openBatchDb() {
-  return new Promise((resolve, reject) => {
-    if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        const st = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
-        st.createIndex('orderIndex', 'orderIndex');
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error || new Error('Falha ao abrir IndexedDB'));
-  });
-}
-
-async function ensureDb() {
-  if (!S.idb) S.idb = await openBatchDb();
-  return S.idb;
-}
-
-function persistOrderAndSet(newList, newSelectedSet) {
-  S.opChain = S.opChain.then(async () => {
-    const db = await ensureDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      newList.forEach((rec, idx) => {
-        rec.orderIndex = idx;
-        store.put(rec);
-      });
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    S.photos = newList;
-    if (newSelectedSet) S.selectedIds = newSelectedSet;
-    updateBatchUi();
-    if ($('finishModal').classList.contains('on')) renderFinishModal();
-  });
-  return S.opChain;
-}
-
-function addPhotoToBatch(rec) {
-  S.opChain = S.opChain.then(async () => {
-    if (S.photos.length >= MAX_PHOTOS) return { full: true };
-    rec.orderIndex = S.photos.length;
-    const db = await ensureDb();
-    const insertedId = await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const req = tx.objectStore(STORE_NAME).add(rec);
-      req.onsuccess = () => resolve(req.result);
-      tx.onerror = () => reject(tx.error);
-    });
-    await reloadBatchPhotos([insertedId]);
-    return { full: false };
-  });
-  return S.opChain;
-}
-
-function deletePhotoById(photoId) {
-  S.opChain = S.opChain.then(async () => {
-    const db = await ensureDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(photoId);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    S.selectedIds.delete(photoId);
-    await reloadBatchPhotos();
-  });
-  return S.opChain;
-}
-
-function deletePhotosByIds(idsToDelete) {
-  if (!idsToDelete.length) return Promise.resolve();
-  S.opChain = S.opChain.then(async () => {
-    const db = await ensureDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      idsToDelete.forEach(id => store.delete(id));
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    idsToDelete.forEach(id => S.selectedIds.delete(id));
-    await reloadBatchPhotos();
-  });
-  return S.opChain;
-}
-
-function clearBatchMemory() {
-  S.opChain = S.opChain.then(async () => {
-    const db = await ensureDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).clear();
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    S.selectedIds.clear();
-    await reloadBatchPhotos();
-  });
-  return S.opChain;
-}
-
-async function reloadBatchPhotos(autoSelectIds = []) {
-  try {
-    const db = await ensureDb();
-    const list = await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).getAll();
-      req.onsuccess = () => resolve(req.result || []);
-      req.onerror = () => reject(req.error);
-    });
-    list.sort((a, b) => {
-      const oa = typeof a.orderIndex === 'number' ? a.orderIndex : Infinity;
-      const ob = typeof b.orderIndex === 'number' ? b.orderIndex : Infinity;
-      if (oa !== ob) return oa - ob;
-      return (a.createdAt || 0) - (b.createdAt || 0);
-    });
-    S.photos = list.slice(0, MAX_PHOTOS);
-    const validIds = new Set(S.photos.map(p => p.id));
-    const nextSel = new Set([...S.selectedIds].filter(id => validIds.has(id)));
-    if (!nextSel.size && S.photos.length) {
-      S.photos.forEach(p => nextSel.add(p.id));
-    }
-    autoSelectIds.forEach(id => {
-      if (validIds.has(id)) nextSel.add(id);
-    });
-    S.selectedIds = nextSel;
-  } catch (_) {
-    S.photos = [];
-    S.selectedIds.clear();
-  }
-  updateBatchUi();
-  if ($('finishModal').classList.contains('on')) renderFinishModal();
-}
-
-function getSelectedPhotosInOrder() {
-  return S.photos.filter(p => S.selectedIds.has(p.id));
-}
-
-function updateBatchUi() {
-  const total = S.photos.length;
-  const selCount = getSelectedPhotosInOrder().length;
-  const isFull = total >= MAX_PHOTOS;
-  const pill = $('memPill');
-  const lbl = $('memLabel');
-  const fin = $('finishBtn');
-  const dot = $('dMem');
-  const txt = $('tMem');
-
-  lbl.textContent = `${total} / ${MAX_PHOTOS} na memória`;
-  pill.classList.toggle('has', total > 0 && !isFull);
-  pill.classList.toggle('full', isFull);
-
-  fin.disabled = total === 0;
-  fin.textContent = total === 0
-    ? `Concluir e revisar lote (0/${MAX_PHOTOS})`
-    : `Concluir e revisar (${selCount} de ${total})`;
-
-  if (dot) dot.className = isFull ? 'dot err' : (total > 0 ? 'dot ok' : 'dot warn');
-  if (txt) txt.textContent = `${total} / ${MAX_PHOTOS} fotos (${selCount} selecionadas)`;
-}
-
-let activeThumbUrls = [];
-function renderFinishModal() {
-  activeThumbUrls.forEach(u => URL.revokeObjectURL(u));
-  activeThumbUrls = [];
-
-  const total = S.photos.length;
-  const selected = getSelectedPhotosInOrder();
-  const selCount = selected.length;
-
-  $('finishSub').textContent = total
-    ? `${selCount} de ${total} foto(s) selecionada(s) para envio na ordem exibida.`
-    : `Nenhuma foto memorizada no lote (limite: ${MAX_PHOTOS} fotos).`;
-
-  if (!$('waContactPhone').value && S.waContactPhone) {
-    $('waContactPhone').value = S.waContactPhone;
-  }
-
-  $('toggleAutoClearBtn').textContent = `Limpar enviadas após envio: ${S.autoClearAfterSend ? 'ON' : 'OFF'}`;
-  $('sendSelectedWaBtn').disabled = selCount === 0;
-  $('sendSelectedWaBtn').textContent = `Enviar ${selCount} selecionada(s) para o contato`;
-
-  const listEl = $('reviewList');
-  const emptyEl = $('emptyMem');
-  if (!total) {
-    listEl.innerHTML = '';
-    emptyEl.style.display = 'block';
-    return;
-  }
-
-  emptyEl.style.display = 'none';
-  listEl.innerHTML = S.photos.map((p, idx) => {
-    const isSel = S.selectedIds.has(p.id);
-    const url = p.blob ? URL.createObjectURL(p.blob) : '';
-    if (url) activeThumbUrls.push(url);
-    const addrInfo = p.addressText ? ` · ${p.addressText}` : '';
-    return `
-      <div class="rev-item ${isSel ? 'selected' : 'excluded'}" data-id="${p.id}">
-        <input type="checkbox" class="rev-chk" data-act="chk" data-id="${p.id}" ${isSel ? 'checked' : ''} aria-label="Selecionar foto ${idx + 1}">
-        ${url ? `<img class="rev-thumb" src="${url}" alt="Foto ${idx + 1}">` : '<div class="rev-thumb"></div>'}
-        <div class="rev-meta">
-          <b>#${idx + 1} · ${escapeHtml(p.kmText || 'KM ---')}</b>
-          <small>${escapeHtml(p.nowStr || '')}${escapeHtml(addrInfo)}</small>
-        </div>
-        <div class="rev-actions">
-          <button type="button" class="mini-act" data-act="up" data-id="${p.id}" ${idx === 0 ? 'disabled' : ''} title="Subir ordem">↑</button>
-          <button type="button" class="mini-act" data-act="down" data-id="${p.id}" ${idx === total - 1 ? 'disabled' : ''} title="Descer ordem">↓</button>
-          <button type="button" class="mini-act del" data-act="del" data-id="${p.id}" title="Excluir foto">✕</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  listEl.querySelectorAll('.rev-chk').forEach(chk => {
-    chk.onchange = () => {
-      const id = Number(chk.dataset.id);
-      if (chk.checked) S.selectedIds.add(id);
-      else S.selectedIds.delete(id);
-      updateBatchUi();
-      renderFinishModal();
-    };
-  });
-
-  listEl.querySelectorAll('.mini-act').forEach(btn => {
-    btn.onclick = async () => {
-      const id = Number(btn.dataset.id);
-      const act = btn.dataset.act;
-      const idx = S.photos.findIndex(p => p.id === id);
-      if (idx < 0) return;
-
-      if (act === 'del') {
-        await deletePhotoById(id);
-        toast('Foto excluída');
-        return;
-      }
-
-      const targetIdx = act === 'up' ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= S.photos.length) return;
-      const copy = [...S.photos];
-      const [moved] = copy.splice(idx, 1);
-      copy.splice(targetIdx, 0, moved);
-      await persistOrderAndSet(copy);
-    };
-  });
-}
-
-function downloadAllFiles(files) {
-  files.forEach((file, idx) => {
-    setTimeout(() => {
-      const url = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.name;
-      a.style.display = 'none';
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-    }, idx * 220);
-  });
-}
-
-function sanitizePhone(raw = '') {
-  return String(raw).replace(/\D+/g, '');
-}
-
-function openWhatsAppForContact(summary, phoneDigits) {
-  const encodedText = encodeURIComponent(summary);
-  if (phoneDigits) {
-    window.open(`https://wa.me/${phoneDigits}?text=${encodedText}`, '_blank', 'noopener');
-    return;
-  }
-  const isAndroid = /android/i.test(navigator.userAgent || '');
-  if (isAndroid) {
-    window.location.href = `intent://send?text=${encodedText}#Intent;scheme=whatsapp;package=com.whatsapp;end`;
-    return;
-  }
-  const a = document.createElement('a');
-  a.href = `whatsapp://send?text=${encodedText}`;
-  a.style.display = 'none';
-  document.body.append(a);
-  a.click();
-  a.remove();
-}
-
-async function sendSelectedToWhatsApp() {
-  const chosen = getSelectedPhotosInOrder();
-  if (!chosen.length) return toast('Marque ao menos 1 foto para enviar', 1);
-
-  const typedPhone = sanitizePhone($('waContactPhone').value);
-  if (typedPhone !== sanitizePhone(S.waContactPhone)) {
-    S.waContactPhone = typedPhone;
-    saveConfig();
-  }
-
-  const files = chosen.map((p, i) => {
-    const blob = p.blob;
-    const prefix = String(i + 1).padStart(3, '0');
-    const baseName = p.fileName || `FOTO_${prefix}.jpg`;
-    const orderedName = safeName(`${prefix}_${baseName}`);
-    return new File([blob], orderedName, { type: blob?.type || 'image/jpeg' });
-  });
-
-  const summary = chosen
-    .map((p, i) => {
-      const endPart = p.addressText ? ` | ${p.addressText}` : '';
-      return `${i + 1}. ${p.kmText || 'KM ---'}${endPart} (${p.nowStr || ''})`;
-    })
-    .join('\n');
-
-  let sharedFiles = false;
-  if (!typedPhone && navigator.share) {
-    try {
-      if (navigator.canShare && navigator.canShare({ files })) {
-        await navigator.share({
-          files,
-          title: 'KM Report',
-          text: summary
-        });
-        sharedFiles = true;
-      }
-    } catch (err) {
-      if (err?.name === 'AbortError') {
-        return toast('Envio cancelado');
-      }
-    }
-  }
-
-  if (!sharedFiles) {
-    downloadAllFiles(files);
-    try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(summary);
-    } catch (_) {}
-    openWhatsAppForContact(summary, typedPhone);
-    toast(typedPhone
-      ? `Abrindo conversa ${typedPhone} com resumo e fotos baixadas`
-      : 'Abrindo WhatsApp com resumo e fotos baixadas');
-  } else {
-    toast(`${files.length} foto(s) enviadas na ordem escolhida`);
-  }
-
-  if (S.autoClearAfterSend) {
-    const sentIds = chosen.map(p => p.id);
-    await deletePhotosByIds(sentIds);
-    if (!S.photos.length) $('finishModal').classList.remove('on');
-  }
-}
-
-/* Base de KM */
+/* Cálculo de KM a partir do CSV + GPS */
 function cellKey(lat, lon) {
   return `${Math.floor(lat / GRID_DEG)}_${Math.floor(lon / GRID_DEG)}`;
 }
@@ -768,6 +477,7 @@ const num = v => {
   if (!s) return NaN;
   return /,\d+$/.test(s) ? Number(s.replace(/\./g, '').replace(',', '.')) : Number(s);
 };
+
 const col = (h, c) => {
   const m = h.map(s => String(s).trim().toLowerCase());
   for (const x of c) { const i = m.indexOf(x); if (i >= 0) return i; }
@@ -837,42 +547,170 @@ function refreshNearest() {
   updateHud();
 }
 
-fetch('SNVBR116SPRJ.csv?v=' + Date.now(), { cache: 'no-store' })
-  .then(r => { if (!r.ok) throw new Error(); return r.text(); })
-  .then(t => {
-    S.db = parseCsv(t);
-    buildGrid(S.db, S.kmGrid);
-    $('dKm').className = S.db.length ? 'dot ok' : 'dot err';
-    $('tKm').textContent = S.db.length ? `Base de KM pronta (${S.db.length.toLocaleString('pt-BR')} pontos)` : 'Base de KM vazia';
-    refreshNearest();
-  })
-  .catch(() => {
-    $('dKm').className = 'dot err';
-    $('tKm').textContent = 'Falha ao carregar SNVBR116SPRJ.csv';
-  });
-
-if ('geolocation' in navigator) {
-  navigator.geolocation.watchPosition(
-    p => {
-      S.lat = p.coords.latitude;
-      S.lon = p.coords.longitude;
-      S.acc = p.coords.accuracy;
-      refreshNearest();
-
-      if (S.offRoadEnabled && !S.offRoadAddress) {
-        const key = `${S.lat.toFixed(3)}_${S.lon.toFixed(3)}`;
-        if (key !== S.lastGeocodeKey) {
-          S.lastGeocodeKey = key;
-          fetchRealAddressFromGps(false);
-        }
+/* Memória local serializada em IndexedDB (até 100 fotos) */
+function openBatchDb() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        const st = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+        st.createIndex('orderIndex', 'orderIndex');
       }
-    },
-    () => { $('gps').textContent = 'GPS: indisponível'; },
-    { enableHighAccuracy: true, maximumAge: 500, timeout: 15000 }
-  );
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('Falha ao abrir IndexedDB'));
+  });
 }
 
-/* Preferência por câmera traseira normal */
+async function ensureDb() {
+  if (!S.idb) S.idb = await openBatchDb();
+  return S.idb;
+}
+
+function enqueueDb(fn) {
+  S.opChain = S.opChain.then(fn, fn);
+  return S.opChain;
+}
+
+function persistOrderAndSet(newList, newSelectedSet) {
+  return enqueueDb(async () => {
+    const db = await ensureDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      newList.forEach((rec, idx) => {
+        rec.orderIndex = idx;
+        store.put(rec);
+      });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    S.photos = newList;
+    if (newSelectedSet) S.selectedIds = newSelectedSet;
+    updateBatchUi();
+    if ($('finishModal').classList.contains('on')) renderFinishModal();
+  });
+}
+
+function addPhotoToBatch(rec) {
+  return enqueueDb(async () => {
+    if (S.photos.length >= MAX_PHOTOS) return { full: true };
+    rec.orderIndex = S.photos.length;
+    const db = await ensureDb();
+    const insertedId = await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const req = tx.objectStore(STORE_NAME).add(rec);
+      req.onsuccess = () => resolve(req.result);
+      tx.onerror = () => reject(tx.error);
+    });
+    await reloadBatchPhotos([insertedId]);
+    return { full: false };
+  });
+}
+
+function deletePhotoById(photoId) {
+  return enqueueDb(async () => {
+    const db = await ensureDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).delete(photoId);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    S.selectedIds.delete(photoId);
+    await reloadBatchPhotos();
+  });
+}
+
+function deletePhotosByIds(idsToDelete) {
+  if (!idsToDelete.length) return Promise.resolve();
+  return enqueueDb(async () => {
+    const db = await ensureDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      idsToDelete.forEach(id => store.delete(id));
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    idsToDelete.forEach(id => S.selectedIds.delete(id));
+    await reloadBatchPhotos();
+  });
+}
+
+function clearBatchMemory() {
+  return enqueueDb(async () => {
+    const db = await ensureDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    S.selectedIds.clear();
+    await reloadBatchPhotos();
+  });
+}
+
+async function reloadBatchPhotos(autoSelectIds = []) {
+  try {
+    const db = await ensureDb();
+    const list = await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+    list.sort((a, b) => {
+      const oa = typeof a.orderIndex === 'number' ? a.orderIndex : Infinity;
+      const ob = typeof b.orderIndex === 'number' ? b.orderIndex : Infinity;
+      if (oa !== ob) return oa - ob;
+      return (a.createdAt || 0) - (b.createdAt || 0);
+    });
+    S.photos = list.slice(0, MAX_PHOTOS);
+    const validIds = new Set(S.photos.map(p => p.id));
+    const nextSel = new Set([...S.selectedIds].filter(id => validIds.has(id)));
+    if (!nextSel.size && S.photos.length) {
+      S.photos.forEach(p => nextSel.add(p.id));
+    }
+    autoSelectIds.forEach(id => {
+      if (validIds.has(id)) nextSel.add(id);
+    });
+    S.selectedIds = nextSel;
+  } catch (_) {
+    S.photos = [];
+    S.selectedIds.clear();
+  }
+  updateBatchUi();
+  if ($('finishModal').classList.contains('on')) renderFinishModal();
+}
+
+function getSelectedPhotosInOrder() {
+  return S.photos.filter(p => S.selectedIds.has(p.id));
+}
+
+function updateBatchUi() {
+  const total = S.photos.length;
+  const selCount = getSelectedPhotosInOrder().length;
+  const isFull = total >= MAX_PHOTOS;
+  const pill = $('memPill');
+
+  $('memLabel').textContent = `${total} / ${MAX_PHOTOS} na memória`;
+  pill.classList.toggle('has', total > 0 && !isFull);
+  pill.classList.toggle('full', isFull);
+
+  $('finishBtn').disabled = total === 0;
+  $('finishBtn').textContent = total === 0
+    ? `Concluir e revisar lote (0/${MAX_PHOTOS})`
+    : `Concluir e revisar (${selCount} de ${total})`;
+
+  if ($('dMem')) $('dMem').className = isFull ? 'dot err' : (total > 0 ? 'dot ok' : 'dot warn');
+  if ($('tMem')) $('tMem').textContent = `${total} / ${MAX_PHOTOS} fotos (${selCount} selecionadas)`;
+}
+
+/* Câmera traseira padrão */
 function scoreNormalRearCamera(label = '', idx = 0) {
   const s = String(label || '').toLowerCase();
   let score = 0;
@@ -998,24 +836,41 @@ async function autoStartCamera() {
   }
 }
 
-$('retryCam').onclick = autoStartCamera;
-$('camSel').onchange = e => openCam(e.target.value).catch(() => toast('Erro ao trocar câmera', 1));
-if (navigator.mediaDevices?.addEventListener) {
-  navigator.mediaDevices.addEventListener('devicechange', () => { refreshCameraList().catch(() => {}); });
-}
-
-/* Grava na foto KM, data/hora, coordenadas, precisão GPS e (opcional) endereço fora da rodovia */
-function frame(maxWidth = 1920) {
+/* Captura limpa + legenda opcional apenas no envio */
+function captureRawFrame(maxWidth = 1920) {
   const v = $('v');
   if (!v || !v.videoWidth || !v.videoHeight) return null;
   const scale = v.videoWidth > maxWidth ? maxWidth / v.videoWidth : 1;
-  const w = cv.width = Math.round(v.videoWidth * scale);
-  const h = cv.height = Math.round(v.videoHeight * scale);
-  cx.drawImage(v, 0, 0, w, h);
+  cv.width = Math.round(v.videoWidth * scale);
+  cv.height = Math.round(v.videoHeight * scale);
+  cx.drawImage(v, 0, 0, cv.width, cv.height);
+  return cv;
+}
 
-  const { kmText, coordsText, addrText } = getHudTexts();
-  const dateText = new Date().toLocaleString('pt-BR');
-  const accText = S.acc === null ? 'Precisão GPS: aguardando…' : `Precisão GPS: ±${Math.round(S.acc)} m`;
+const toBlob = q => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
+
+async function renderPhotoForExport(photo) {
+  const blob = photo?.blob;
+  if (!blob) return null;
+  if (!photo.includeCaption) return blob;
+
+  const img = await new Promise((resolve, reject) => {
+    const im = new Image();
+    const url = URL.createObjectURL(blob);
+    im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Falha ao carregar imagem')); };
+    im.src = url;
+  });
+
+  const w = cv.width = img.naturalWidth || img.width;
+  const h = cv.height = img.naturalHeight || img.height;
+  cx.drawImage(img, 0, 0, w, h);
+
+  const kmText = photo.kmText || 'KM ---';
+  const dateText = photo.nowStr || new Date().toLocaleString('pt-BR');
+  const coordsText = photo.coordsText || 'Coord: ---';
+  const accText = photo.gpsText || 'Precisão GPS: ---';
+  const addrText = photo.addressText ? `End.: ${photo.addressText}` : '';
 
   const lines = [
     { text: kmText, large: true },
@@ -1023,9 +878,7 @@ function frame(maxWidth = 1920) {
     { text: coordsText },
     { text: accText, small: true }
   ];
-  if (addrText) {
-    lines.push({ text: addrText, small: true });
-  }
+  if (addrText) lines.push({ text: addrText, small: true });
 
   const bh = Math.round(h * (addrText ? 0.25 : 0.22));
   const g = cx.createLinearGradient(0, h - bh, 0, h);
@@ -1049,17 +902,15 @@ function frame(maxWidth = 1920) {
     y -= line.large ? Math.round(bh * 0.25) : (line.small ? Math.round(bh * 0.145) : Math.round(bh * 0.17));
   }
 
-  return cv;
+  return await toBlob(0.9) || blob;
 }
-
-const toBlob = q => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
 
 async function takePhoto() {
   if (S.photos.length >= MAX_PHOTOS) {
     toast(`Limite de ${MAX_PHOTOS} fotos atingido. Revise o lote!`, 1);
     return;
   }
-  if (!frame(1920)) return toast('Câmera ainda iniciando…', 1);
+  if (!captureRawFrame(1920)) return toast('Câmera ainda iniciando…', 1);
   navigator.vibrate?.(15);
   flashShutter();
   const b = await toBlob(0.9);
@@ -1080,119 +931,346 @@ async function takePhoto() {
     nowStr,
     coordsText,
     gpsText,
+    includeCaption: false,
     createdAt: Date.now()
   });
 
-  if (res?.full) {
-    toast(`Limite de ${MAX_PHOTOS} fotos atingido`, 1);
+  if (res?.full) toast(`Limite de ${MAX_PHOTOS} fotos atingido`, 1);
+  else toast(`Memorizada ${numOrd}/${MAX_PHOTOS} (${kmText})`);
+}
+
+/* Revisão e envio WhatsApp */
+function renderFinishModal() {
+  revokeThumbUrls();
+
+  const total = S.photos.length;
+  const selected = getSelectedPhotosInOrder();
+  const selCount = selected.length;
+
+  $('finishSub').textContent = total
+    ? `${selCount} de ${total} foto(s) selecionada(s) para envio na ordem exibida.`
+    : `Nenhuma foto memorizada no lote (limite: ${MAX_PHOTOS} fotos).`;
+
+  if (!$('waContactPhone').value && S.waContactPhone) {
+    $('waContactPhone').value = S.waContactPhone;
+  }
+
+  const allStamped = total > 0 && S.photos.every(p => Boolean(p.includeCaption));
+  $('toggleAllStampBtn').textContent = allStamped ? 'Legenda: TODAS' : 'Legenda: ESCOLHA';
+  $('toggleAllStampBtn').classList.toggle('on', S.photos.some(p => Boolean(p.includeCaption)));
+  $('toggleAutoClearBtn').textContent = `Limpar enviadas após envio: ${S.autoClearAfterSend ? 'ON' : 'OFF'}`;
+  $('sendSelectedWaBtn').disabled = selCount === 0;
+  $('sendSelectedWaBtn').textContent = `Enviar ${selCount} selecionada(s) para o contato`;
+
+  const listEl = $('reviewList');
+  const emptyEl = $('emptyMem');
+  if (!total) {
+    listEl.innerHTML = '';
+    emptyEl.style.display = 'block';
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+  listEl.innerHTML = S.photos.map((p, idx) => {
+    const isSel = S.selectedIds.has(p.id);
+    const url = p.blob ? URL.createObjectURL(p.blob) : '';
+    if (url) S.thumbUrls.push(url);
+    const addrInfo = p.addressText ? ` · ${p.addressText}` : '';
+    return `
+      <div class="rev-item ${isSel ? 'selected' : 'excluded'}" data-id="${p.id}">
+        <input type="checkbox" class="rev-chk" data-act="chk" data-id="${p.id}" ${isSel ? 'checked' : ''} aria-label="Selecionar foto ${idx + 1}">
+        ${url ? `<img class="rev-thumb" src="${url}" alt="Foto ${idx + 1}">` : '<div class="rev-thumb"></div>'}
+        <div class="rev-meta">
+          <b>#${idx + 1} · ${escapeHtml(p.kmText || 'KM ---')}</b>
+          <small>${escapeHtml(p.nowStr || '')}${escapeHtml(addrInfo)}</small>
+          <label class="rev-opt"><input type="checkbox" data-act="cap" data-id="${p.id}" ${p.includeCaption ? 'checked' : ''}> Incluir legenda na foto</label>
+        </div>
+        <div class="rev-actions">
+          <button type="button" class="mini-act" data-act="up" data-id="${p.id}" ${idx === 0 ? 'disabled' : ''} title="Subir ordem">↑</button>
+          <button type="button" class="mini-act" data-act="down" data-id="${p.id}" ${idx === total - 1 ? 'disabled' : ''} title="Descer ordem">↓</button>
+          <button type="button" class="mini-act del" data-act="del" data-id="${p.id}" title="Excluir foto">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  listEl.querySelectorAll('.rev-chk').forEach(chk => {
+    chk.onchange = () => {
+      const id = Number(chk.dataset.id);
+      if (chk.checked) S.selectedIds.add(id);
+      else S.selectedIds.delete(id);
+      updateBatchUi();
+      renderFinishModal();
+    };
+  });
+
+  listEl.querySelectorAll('input[data-act="cap"]').forEach(capChk => {
+    capChk.onchange = async () => {
+      const id = Number(capChk.dataset.id);
+      const copy = S.photos.map(item => item.id === id ? { ...item, includeCaption: Boolean(capChk.checked) } : item);
+      await persistOrderAndSet(copy);
+    };
+  });
+
+  listEl.querySelectorAll('.mini-act').forEach(btn => {
+    btn.onclick = async () => {
+      const id = Number(btn.dataset.id);
+      const act = btn.dataset.act;
+      const idx = S.photos.findIndex(p => p.id === id);
+      if (idx < 0) return;
+
+      if (act === 'del') {
+        await deletePhotoById(id);
+        toast('Foto excluída');
+        return;
+      }
+
+      const targetIdx = act === 'up' ? idx - 1 : idx + 1;
+      if (targetIdx < 0 || targetIdx >= S.photos.length) return;
+      const copy = [...S.photos];
+      const [moved] = copy.splice(idx, 1);
+      copy.splice(targetIdx, 0, moved);
+      await persistOrderAndSet(copy);
+    };
+  });
+}
+
+function downloadAllFiles(files) {
+  files.forEach((file, idx) => {
+    setTimeout(() => {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name;
+      a.style.display = 'none';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }, idx * 220);
+  });
+}
+
+function openWhatsAppForContact(summary, phoneDigits) {
+  const encodedText = encodeURIComponent(summary);
+  if (phoneDigits) {
+    window.open(`https://wa.me/${phoneDigits}?text=${encodedText}`, '_blank', 'noopener');
+    return;
+  }
+  const isAndroid = /android/i.test(navigator.userAgent || '');
+  if (isAndroid) {
+    window.location.href = `intent://send?text=${encodedText}#Intent;scheme=whatsapp;package=com.whatsapp;end`;
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = `whatsapp://send?text=${encodedText}`;
+  a.style.display = 'none';
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+
+async function sendSelectedToWhatsApp() {
+  const chosen = getSelectedPhotosInOrder();
+  if (!chosen.length) return toast('Marque ao menos 1 foto para enviar', 1);
+
+  const typedPhone = sanitizePhone($('waContactPhone').value);
+  if (typedPhone !== sanitizePhone(S.waContactPhone)) {
+    S.waContactPhone = typedPhone;
+    saveConfig();
+  }
+
+  const files = [];
+  for (let i = 0; i < chosen.length; i++) {
+    const p = chosen[i];
+    const blob = await renderPhotoForExport(p);
+    if (!blob) continue;
+    const prefix = String(i + 1).padStart(3, '0');
+    const baseName = p.fileName || `FOTO_${prefix}.jpg`;
+    files.push(new File([blob], safeName(`${prefix}_${baseName}`), { type: blob.type || 'image/jpeg' }));
+  }
+
+  const summary = chosen
+    .map((p, i) => {
+      const endPart = p.addressText ? ` | ${p.addressText}` : '';
+      return `${i + 1}. ${p.kmText || 'KM ---'}${endPart} (${p.nowStr || ''})`;
+    })
+    .join('\n');
+
+  let sharedFiles = false;
+  if (!typedPhone && navigator.share) {
+    try {
+      if (navigator.canShare && navigator.canShare({ files })) {
+        await navigator.share({ files, title: 'KM Report', text: summary });
+        sharedFiles = true;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return toast('Envio cancelado');
+    }
+  }
+
+  if (!sharedFiles) {
+    downloadAllFiles(files);
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(summary);
+    } catch (_) {}
+    openWhatsAppForContact(summary, typedPhone);
+    toast(typedPhone
+      ? `Abrindo conversa ${typedPhone} com resumo e fotos baixadas`
+      : 'Abrindo WhatsApp com resumo e fotos baixadas');
   } else {
-    toast(`Memorizada ${numOrd}/${MAX_PHOTOS} (${kmText})`);
+    toast(`${files.length} foto(s) enviadas na ordem escolhida`);
+  }
+
+  if (S.autoClearAfterSend) {
+    await deletePhotosByIds(chosen.map(p => p.id));
+    if (!S.photos.length) $('finishModal').classList.remove('on');
   }
 }
 
-$('shut').onclick = takePhoto;
+/* Inicialização e eventos */
+function bindEvents() {
+  $('shut').onclick = takePhoto;
+  $('retryCam').onclick = autoStartCamera;
+  $('camSel').onchange = e => openCam(e.target.value).catch(() => toast('Erro ao trocar câmera', 1));
 
-function openAddrModal() {
-  $('offRoadEnabled').checked = S.offRoadEnabled;
-  $('offRoadText').value = S.offRoadAddress;
-  $('addrModal').classList.add('on');
+  if (navigator.mediaDevices?.addEventListener) {
+    navigator.mediaDevices.addEventListener('devicechange', () => { refreshCameraList().catch(() => {}); });
+  }
+
+  $('addrQuickBtn').onclick = () => {
+    $('offRoadEnabled').checked = S.offRoadEnabled;
+    $('offRoadText').value = S.offRoadAddress;
+    $('addrModal').classList.add('on');
+  };
+  $('fetchAddrBtn').onclick = () => fetchRealAddressFromGps(true);
+  $('clearAddrBtn').onclick = () => {
+    S.offRoadAddress = '';
+    $('offRoadText').value = '';
+    saveConfig();
+    updateAddressUi();
+    toast('Endereço limpo');
+  };
+  $('saveAddrBtn').onclick = () => {
+    S.offRoadEnabled = Boolean($('offRoadEnabled').checked);
+    S.offRoadAddress = $('offRoadText').value.trim();
+    saveConfig();
+    updateAddressUi();
+    $('addrModal').classList.remove('on');
+    toast(S.offRoadEnabled ? 'Endereço fora da rodovia ativo' : 'Endereço fora da rodovia desligado');
+    if (S.offRoadEnabled && !S.offRoadAddress) fetchRealAddressFromGps(false);
+  };
+
+  const openReview = () => {
+    renderFinishModal();
+    $('finishModal').classList.add('on');
+  };
+  $('finishBtn').onclick = openReview;
+  $('memPill').onclick = openReview;
+  $('closeFinishModal').onclick = () => $('finishModal').classList.remove('on');
+
+  $('selAllBtn').onclick = () => {
+    S.selectedIds = new Set(S.photos.map(p => p.id));
+    updateBatchUi();
+    renderFinishModal();
+    toast('Todas marcadas');
+  };
+  $('unselAllBtn').onclick = () => {
+    S.selectedIds.clear();
+    updateBatchUi();
+    renderFinishModal();
+    toast('Todas desmarcadas');
+  };
+  $('reverseOrderBtn').onclick = async () => {
+    if (S.photos.length < 2) return;
+    await persistOrderAndSet([...S.photos].reverse());
+    toast('Ordem invertida');
+  };
+  $('delUncheckedBtn').onclick = async () => {
+    const unchecked = S.photos.filter(p => !S.selectedIds.has(p.id)).map(p => p.id);
+    if (!unchecked.length) return toast('Nenhuma foto desmarcada');
+    await deletePhotosByIds(unchecked);
+    toast(`${unchecked.length} desmarcada(s) excluída(s)`);
+  };
+  $('toggleAllStampBtn').onclick = async () => {
+    if (!S.photos.length) return;
+    const enableAll = !S.photos.every(p => Boolean(p.includeCaption));
+    await persistOrderAndSet(S.photos.map(item => ({ ...item, includeCaption: enableAll })));
+    toast(enableAll ? 'Legenda ativada em todas' : 'Legenda removida de todas');
+  };
+  $('sendSelectedWaBtn').onclick = sendSelectedToWhatsApp;
+  $('toggleAutoClearBtn').onclick = () => {
+    S.autoClearAfterSend = !S.autoClearAfterSend;
+    saveConfig();
+    renderFinishModal();
+  };
+  $('discardBatchBtn').onclick = async () => {
+    if (!S.photos.length) return;
+    await clearBatchMemory();
+    toast('Todas as fotos apagadas');
+  };
+
+  $('gear').onclick = () => {
+    $('setOffRoad').checked = S.offRoadEnabled;
+    $('setOffRoadText').value = S.offRoadAddress;
+    $('setWaPhone').value = S.waContactPhone;
+    updateBatchUi();
+    $('set').classList.add('on');
+  };
+  $('openFinishFromSet').onclick = () => {
+    $('set').classList.remove('on');
+    openReview();
+  };
+  $('closeSet').onclick = () => {
+    S.offRoadEnabled = Boolean($('setOffRoad').checked);
+    S.offRoadAddress = $('setOffRoadText').value.trim();
+    S.waContactPhone = sanitizePhone($('setWaPhone').value);
+    saveConfig();
+    updateAddressUi();
+    $('set').classList.remove('on');
+    toast('Ajustes salvos');
+  };
+
+  fetch('SNVBR116SPRJ.csv?v=' + Date.now(), { cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error(); return r.text(); })
+    .then(t => {
+      S.db = parseCsv(t);
+      buildGrid(S.db, S.kmGrid);
+      $('dKm').className = S.db.length ? 'dot ok' : 'dot err';
+      $('tKm').textContent = S.db.length ? `Base de KM pronta (${S.db.length.toLocaleString('pt-BR')} pontos)` : 'Base de KM vazia';
+      refreshNearest();
+    })
+    .catch(() => {
+      $('dKm').className = 'dot err';
+      $('tKm').textContent = 'Falha ao carregar SNVBR116SPRJ.csv';
+    });
+
+  if ('geolocation' in navigator) {
+    navigator.geolocation.watchPosition(
+      p => {
+        S.lat = p.coords.latitude;
+        S.lon = p.coords.longitude;
+        S.acc = p.coords.accuracy;
+        refreshNearest();
+
+        if (S.offRoadEnabled && !S.offRoadAddress) {
+          const key = `${S.lat.toFixed(3)}_${S.lon.toFixed(3)}`;
+          if (key !== S.lastGeocodeKey) {
+            S.lastGeocodeKey = key;
+            fetchRealAddressFromGps(false);
+          }
+        }
+      },
+      () => { $('gps').textContent = 'GPS: indisponível'; },
+      { enableHighAccuracy: true, maximumAge: 500, timeout: 15000 }
+    );
+  }
 }
 
-$('addrQuickBtn').onclick = openAddrModal;
-$('fetchAddrBtn').onclick = () => fetchRealAddressFromGps(true);
-$('clearAddrBtn').onclick = () => {
-  S.offRoadAddress = '';
-  $('offRoadText').value = '';
-  saveConfig();
-  updateAddressUi();
-  toast('Endereço limpo');
-};
-$('saveAddrBtn').onclick = () => {
-  S.offRoadEnabled = Boolean($('offRoadEnabled').checked);
-  S.offRoadAddress = $('offRoadText').value.trim();
-  saveConfig();
-  updateAddressUi();
-  $('addrModal').classList.remove('on');
-  toast(S.offRoadEnabled ? 'Endereço fora da rodovia ativo' : 'Endereço fora da rodovia desligado');
-  if (S.offRoadEnabled && !S.offRoadAddress) fetchRealAddressFromGps(false);
-};
-
-function openReviewModal() {
-  renderFinishModal();
-  $('finishModal').classList.add('on');
-}
-
-$('finishBtn').onclick = openReviewModal;
-$('memPill').onclick = openReviewModal;
-$('closeFinishModal').onclick = () => $('finishModal').classList.remove('on');
-
-$('selAllBtn').onclick = () => {
-  S.selectedIds = new Set(S.photos.map(p => p.id));
-  updateBatchUi();
-  renderFinishModal();
-  toast('Todas marcadas');
-};
-
-$('unselAllBtn').onclick = () => {
-  S.selectedIds.clear();
-  updateBatchUi();
-  renderFinishModal();
-  toast('Todas desmarcadas');
-};
-
-$('reverseOrderBtn').onclick = async () => {
-  if (S.photos.length < 2) return;
-  const rev = [...S.photos].reverse();
-  await persistOrderAndSet(rev);
-  toast('Ordem invertida');
-};
-
-$('delUncheckedBtn').onclick = async () => {
-  const unchecked = S.photos.filter(p => !S.selectedIds.has(p.id)).map(p => p.id);
-  if (!unchecked.length) return toast('Nenhuma foto desmarcada');
-  await deletePhotosByIds(unchecked);
-  toast(`${unchecked.length} desmarcada(s) excluída(s)`);
-};
-
-$('sendSelectedWaBtn').onclick = sendSelectedToWhatsApp;
-
-$('toggleAutoClearBtn').onclick = () => {
-  S.autoClearAfterSend = !S.autoClearAfterSend;
-  saveConfig();
-  renderFinishModal();
-};
-
-$('discardBatchBtn').onclick = async () => {
-  if (!S.photos.length) return;
-  await clearBatchMemory();
-  toast('Todas as fotos apagadas');
-};
-
-$('gear').onclick = () => {
-  $('setOffRoad').checked = S.offRoadEnabled;
-  $('setOffRoadText').value = S.offRoadAddress;
-  $('setWaPhone').value = S.waContactPhone;
-  updateBatchUi();
-  $('set').classList.add('on');
-};
-
-$('openFinishFromSet').onclick = () => {
-  $('set').classList.remove('on');
-  openReviewModal();
-};
-
-$('closeSet').onclick = () => {
-  S.offRoadEnabled = Boolean($('setOffRoad').checked);
-  S.offRoadAddress = $('setOffRoadText').value.trim();
-  S.waContactPhone = sanitizePhone($('setWaPhone').value);
-  saveConfig();
-  updateAddressUi();
-  $('set').classList.remove('on');
-  toast('Ajustes salvos');
-};
-
-reloadBatchPhotos();
+loadConfig();
 updateHud();
+bindEvents();
+reloadBatchPhotos();
 autoStartCamera();
 </script>
 </body>
