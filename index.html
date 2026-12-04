@@ -25,10 +25,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hud .coords{font-size:11px;color:#dcfce7;margin-top:2px;line-height:1.25}
 
 .top-right{position:absolute;z-index:5;top:calc(12px + var(--st));right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.idx-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:17px;background:rgba(16,20,26,.78);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:11.5px;font-weight:800;color:#e5e7eb;max-width:240px}
-.idx-pill.on{background:rgba(37,211,102,.22);border-color:rgba(37,211,102,.65);color:#dcfce7}
-.idx-pill.err{border-color:rgba(239,68,68,.75);color:#fca5a5}
-.idx-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:rgba(16,20,26,.82);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);font-size:12px;font-weight:800;color:#e5e7eb}
+.mem-pill.has{background:rgba(255,214,0,.2);border-color:rgba(255,214,0,.7);color:#fef08a}
 
 .cam-strip{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
 .cam-strip:empty{display:none}
@@ -36,27 +34,29 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cam-ico svg{width:12px;height:12px;flex:none}
 .cam-ico[aria-pressed="true"]{background:rgba(255,214,0,.88);color:#000;border-color:rgba(255,214,0,.95);opacity:1}
 
-.bar{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:20px 16px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.86));display:flex;flex-direction:column;gap:8px;align-items:center}
-.row{display:flex;align-items:center;justify-content:center;gap:30px;width:100%}
-.rb{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.58);border:1px solid var(--line);display:grid;place-items:center}
+.bar{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:18px 16px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;flex-direction:column;gap:10px;align-items:center}
+.row{display:flex;align-items:center;justify-content:center;gap:28px;width:100%}
+.rb{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid var(--line);display:grid;place-items:center}
 .rb svg{width:20px;height:20px}
 #shut{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;box-shadow:0 4px 20px rgba(0,0,0,.5)}
 #shut i{width:60px;height:60px;border-radius:50%;background:#fff;transition:transform .08s ease}
 #shut:active i{transform:scale(.88)}
 
-.modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.74);display:none;align-items:center;justify-content:center;padding:18px}
+.done-btn{width:100%;max-width:360px;min-height:46px;border-radius:13px;background:var(--wa);color:#052e16;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.done-btn[disabled]{opacity:.45;background:var(--s2);color:var(--mu);border:1px solid var(--line)}
+
+.modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.76);display:none;align-items:center;justify-content:center;padding:18px}
 .modal.on{display:flex}
-.card{width:100%;max-width:450px;max-height:88vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:22px 18px}
+.card{width:100%;max-width:460px;max-height:88vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:22px 18px}
 .card h1{font-size:19px;letter-spacing:-.02em}
 .card p.sub{color:var(--mu);font-size:13px;line-height:1.4;margin-top:6px}
 .fld{margin-top:12px}
 .fld label{display:block;font-size:12px;color:var(--mu);margin-bottom:5px}
 .inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px}
-.chk-row{margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
-.chk-row label{font-size:13px;font-weight:700;cursor:pointer}
-.chk-row input{width:20px;height:20px;accent-color:var(--acc);cursor:pointer;flex:none}
 .btn{width:100%;min-height:44px;border-radius:12px;font-weight:800;font-size:13.5px;margin-top:10px;background:var(--s2);border:1px solid var(--line)}
 .btn.pri{background:var(--acc);color:#000;border-color:var(--acc)}
+.btn.wa{background:var(--wa);color:#052e16;border-color:var(--wa)}
+.btn.bad{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.4)}
 .btn:active{transform:scale(.98)}
 .status-box{margin-top:12px;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .st{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mu)}
@@ -64,8 +64,12 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .dot.ok{background:var(--ok)}
 .dot.warn{background:var(--warn)}
 .dot.err{background:var(--bad)}
-.hint{margin-top:8px;font-size:11.5px;color:var(--mu);line-height:1.35}
-.hint code{color:#e5e7eb}
+
+.thumbs{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.th{position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--bg)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th span{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.78);color:#fff;font-size:10px;font-weight:800;padding:2px 6px;border-radius:6px}
+.empty-box{margin-top:12px;padding:16px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);text-align:center;font-size:12.5px;color:var(--mu)}
 
 #toast{position:fixed;z-index:40;left:50%;top:calc(64px + var(--st));transform:translate(-50%,-10px);background:rgba(16,20,26,.94);border:1px solid var(--line);border-radius:11px;padding:8px 14px;font-size:12px;font-weight:600;opacity:0;transition:all .14s ease;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 28px);overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -90,13 +94,14 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   </div>
 
   <div class="top-right">
-    <button type="button" class="idx-pill" id="idxPill" aria-label="Configurar teste de envio ao grupo WhatsApp">
-      <span id="idxLabel">Teste OFF</span>
+    <button type="button" class="mem-pill" id="memPill" aria-label="Ver fotos memorizadas">
+      <span id="memLabel">0 fotos na memória</span>
     </button>
     <div class="cam-strip" id="camStrip" aria-label="Câmeras disponíveis"></div>
   </div>
 
   <div class="bar">
+    <button type="button" class="done-btn" id="finishBtn" disabled>Concluir e mandar no WhatsApp (0)</button>
     <div class="row">
       <button type="button" class="rb" id="gear" aria-label="Ajustes">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
@@ -115,37 +120,32 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   </div>
 </div>
 
+<div class="modal" id="finishModal">
+  <div class="card">
+    <h1>Concluir e Enviar ao WhatsApp</h1>
+    <p class="sub" id="finishSub">Todas as fotos memorizadas serão enviadas juntas para você escolher o chat/grupo no WhatsApp.</p>
+    <div id="thumbs" class="thumbs"></div>
+    <div id="emptyMem" class="empty-box" style="display:none">Nenhuma foto memorizada no momento.</div>
+    <button type="button" class="btn wa" id="sendAllWaBtn">Mandar todas no WhatsApp agora</button>
+    <button type="button" class="btn" id="clearMemAfterBtn">Limpar memória após envio</button>
+    <button type="button" class="btn bad" id="discardMemBtn">Apagar fotos memorizadas</button>
+    <button type="button" class="btn pri" id="closeFinishModal">Voltar para câmera</button>
+  </div>
+</div>
+
 <div class="modal" id="set">
   <div class="card">
-    <h1>Teste: Envio Direto ao Grupo</h1>
-    <p class="sub">Modo de teste com ponte HTTP/Webhook (ex.: n8n / Evolution API / servidor) para enviar a foto indexada ao grupo sem confirmação.</p>
+    <h1>Ajustes</h1>
+    <p class="sub">As fotos ficam memorizadas no aparelho e vão todas de uma vez quando você tocar em Concluir.</p>
     <div class="status-box">
       <div class="st"><span class="dot warn" id="dKm"></span><span id="tKm">Carregando base de KM…</span></div>
-      <div class="st"><span class="dot warn" id="dBridge"></span><span id="tBridge">Teste desativado</span></div>
-    </div>
-    <div class="chk-row">
-      <label for="testEnabled">Indexar e enviar direto no teste</label>
-      <input id="testEnabled" type="checkbox">
-    </div>
-    <div class="fld">
-      <label for="webhookUrl">URL do Webhook / Ponte WhatsApp (POST)</label>
-      <input id="webhookUrl" class="inp" maxlength="300" placeholder="https://seu-n8n-ou-api/webhook/grupo" autocomplete="off">
-    </div>
-    <div class="fld">
-      <label for="groupJid">ID / Endereço do grupo WhatsApp</label>
-      <input id="groupJid" class="inp" maxlength="160" placeholder="Ex.: 120363000000000000@g.us" autocomplete="off">
-    </div>
-    <div class="fld">
-      <label for="apiKey">Token / API Key (opcional, enviado em x-api-key)</label>
-      <input id="apiKey" class="inp" type="password" maxlength="200" placeholder="Opcional" autocomplete="off">
+      <div class="st"><span class="dot warn" id="dMem"></span><span id="tMem">0 fotos na memória</span></div>
     </div>
     <div class="fld">
       <label for="camSel">Câmera</label>
       <select id="camSel" class="inp"></select>
     </div>
-    <p class="hint">Envia <code>file</code> (JPEG carimbado), <code>indice</code>, <code>indiceFormatado</code>, <code>grupoId</code>, <code>km</code>, <code>dataHora</code>, <code>coordenadas</code> e <code>precisaoGps</code>.</p>
-    <button type="button" class="btn" id="sendSampleTest">Testar envio com foto atual</button>
-    <button type="button" class="btn" id="resetSeq">Zerar índice (próxima = #001)</button>
+    <button type="button" class="btn" id="openFinishFromSet">Ver fotos memorizadas e concluir</button>
     <button type="button" class="btn pri" id="closeSet">Salvar e fechar</button>
   </div>
 </div>
@@ -155,9 +155,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <script>
 const $ = id => document.getElementById(id);
-const CFG_KEY = 'kmr_test_bridge_v1';
-const DB_NAME = 'kmr_test_outbox_v1';
-const STORE_NAME = 'test_photos';
+const DB_NAME = 'kmr_session_memory_v1';
+const STORE_NAME = 'session_photos';
 
 const S = {
   db: [],
@@ -169,14 +168,7 @@ const S = {
   stream: null,
   activeCamId: '',
   tt: 0,
-  testEnabled: false,
-  seq: 0,
-  webhookUrl: '',
-  groupJid: '',
-  apiKey: '',
-  pendingCount: 0,
-  flushing: false,
-  lastStatus: '',
+  photos: [],
   idb: null,
   opChain: Promise.resolve()
 };
@@ -186,207 +178,12 @@ const cx = cv.getContext('2d', { alpha: false });
 const GRID_DEG = 0.01;
 const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>';
 
-function loadConfig() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
-    S.testEnabled = Boolean(raw.testEnabled);
-    S.seq = Number.isFinite(Number(raw.seq)) && Number(raw.seq) >= 0 ? Math.floor(Number(raw.seq)) : 0;
-    if (typeof raw.webhookUrl === 'string') S.webhookUrl = raw.webhookUrl.trim();
-    if (typeof raw.groupJid === 'string') S.groupJid = raw.groupJid.trim();
-    if (typeof raw.apiKey === 'string') S.apiKey = raw.apiKey.trim();
-  } catch (_) {}
-}
-
-function saveConfig() {
-  try {
-    localStorage.setItem(CFG_KEY, JSON.stringify({
-      testEnabled: S.testEnabled,
-      seq: S.seq,
-      webhookUrl: S.webhookUrl,
-      groupJid: S.groupJid,
-      apiKey: S.apiKey
-    }));
-  } catch (_) {}
-}
-
-function applyFormToConfig() {
-  S.testEnabled = Boolean($('testEnabled').checked);
-  S.webhookUrl = $('webhookUrl').value.trim();
-  S.groupJid = $('groupJid').value.trim();
-  S.apiKey = $('apiKey').value.trim();
-  saveConfig();
-  updateTestUi();
-}
-
-function updateTestUi() {
-  const pill = $('idxPill');
-  const lbl = $('idxLabel');
-  const dot = $('dBridge');
-  const txt = $('tBridge');
-  const nextCode = '#' + String(S.seq + 1).padStart(3, '0');
-
-  pill.classList.remove('on', 'err');
-  if (!S.testEnabled) {
-    lbl.textContent = `Teste OFF (${nextCode})`;
-    dot.className = 'dot warn';
-    txt.textContent = `Teste desligado · Próximo: ${nextCode}`;
-    return;
-  }
-
-  if (!S.webhookUrl) {
-    pill.classList.add('err');
-    lbl.textContent = `${nextCode} · Sem URL`;
-    dot.className = 'dot err';
-    txt.textContent = 'Informe a URL do Webhook/Ponte para testar';
-    return;
-  }
-
-  pill.classList.add('on');
-  const qPart = S.pendingCount ? ` (${S.pendingCount})` : '';
-  const stPart = S.lastStatus ? ` · ${S.lastStatus}` : '';
-  lbl.textContent = `${nextCode} · Auto${qPart}`;
-  dot.className = S.pendingCount ? 'dot warn' : 'dot ok';
-  txt.textContent = `Ativo ${nextCode}${qPart}${stPart}`;
-}
-
-function syncFormUi() {
-  $('testEnabled').checked = S.testEnabled;
-  $('webhookUrl').value = S.webhookUrl;
-  $('groupJid').value = S.groupJid;
-  $('apiKey').value = S.apiKey;
-  updateTestUi();
-}
-
-loadConfig();
-syncFormUi();
-
-function openTestDb() {
-  return new Promise((resolve, reject) => {
-    if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        const st = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
-        st.createIndex('createdAt', 'createdAt');
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error || new Error('Falha ao abrir IndexedDB'));
-  });
-}
-
-async function ensureDb() {
-  if (!S.idb) S.idb = await openTestDb();
-  return S.idb;
-}
-
-function enqueueTestPhoto(rec) {
-  S.opChain = S.opChain.then(async () => {
-    const db = await ensureDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).add(rec);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    await refreshPendingCount();
-  });
-  return S.opChain;
-}
-
-function readAllTestPhotos() {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const db = await ensureDb();
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).getAll();
-      req.onsuccess = () => resolve(req.result || []);
-      req.onerror = () => reject(req.error);
-    } catch (e) {
-      reject(e);
-    }
-  });
-}
-
-function deleteTestPhoto(id) {
-  return new Promise(async (resolve, reject) => {
-    try {
-      const db = await ensureDb();
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(id);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    } catch (e) {
-      reject(e);
-    }
-  });
-}
-
-async function refreshPendingCount() {
-  try {
-    const items = await readAllTestPhotos();
-    S.pendingCount = items.length;
-  } catch (_) {}
-  updateTestUi();
-}
-
-async function postToBridge(rec) {
-  const url = rec.webhookUrl || S.webhookUrl;
-  if (!url) throw new Error('Sem URL de webhook');
-
-  const fd = new FormData();
-  fd.append('file', rec.blob, rec.fileName);
-  fd.append('fileName', rec.fileName);
-  fd.append('indice', String(rec.indexNumber));
-  fd.append('indiceFormatado', rec.indexTag);
-  fd.append('grupoId', rec.groupJid || '');
-  fd.append('km', rec.kmText || '');
-  fd.append('dataHora', rec.nowStr || '');
-  fd.append('coordenadas', rec.coordsText || '');
-  fd.append('precisaoGps', rec.gpsText || '');
-
-  const headers = {};
-  if (rec.apiKey || S.apiKey) headers['x-api-key'] = rec.apiKey || S.apiKey;
-
-  const resp = await fetch(url, {
-    method: 'POST',
-    body: fd,
-    headers,
-    keepalive: true
-  });
-  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-}
-
-async function flushTestQueue() {
-  if (S.flushing) return;
-  S.flushing = true;
-  try {
-    const items = await readAllTestPhotos();
-    items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-    for (const item of items) {
-      try {
-        await postToBridge(item);
-        await deleteTestPhoto(item.id);
-        S.lastStatus = `${item.indexTag} enviado`;
-      } catch (err) {
-        S.lastStatus = err?.message || 'falha envio';
-        break;
-      }
-      await refreshPendingCount();
-    }
-  } finally {
-    S.flushing = false;
-    await refreshPendingCount();
-  }
-}
-
 function toast(m, err = false) {
   const t = $('toast');
   t.textContent = m;
   t.className = err ? 'err show' : 'show';
   clearTimeout(S.tt);
-  S.tt = setTimeout(() => { t.className = ''; }, 1300);
+  S.tt = setTimeout(() => { t.className = ''; }, 1400);
 }
 
 function flashShutter() {
@@ -409,6 +206,190 @@ const safeName = (s = '') =>
     .replace(/\s+/g, '_')
     .replace(/[<>:"/\\|?*,]+/g, '-')
     .replace(/_+/g, '_') || 'foto';
+
+/* Memória persistente das fotos (IndexedDB) */
+function openMemoryDb() {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        const st = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+        st.createIndex('createdAt', 'createdAt');
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('Falha ao abrir IndexedDB'));
+  });
+}
+
+async function ensureDb() {
+  if (!S.idb) S.idb = await openMemoryDb();
+  return S.idb;
+}
+
+function addPhotoToMemory(rec) {
+  S.opChain = S.opChain.then(async () => {
+    const db = await ensureDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).add(rec);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    await reloadMemoryPhotos();
+  });
+  return S.opChain;
+}
+
+function clearPhotoMemory() {
+  S.opChain = S.opChain.then(async () => {
+    const db = await ensureDb();
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+    await reloadMemoryPhotos();
+  });
+  return S.opChain;
+}
+
+async function reloadMemoryPhotos() {
+  try {
+    const db = await ensureDb();
+    const list = await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const req = tx.objectStore(STORE_NAME).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+    list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    S.photos = list;
+  } catch (_) {
+    S.photos = [];
+  }
+  updateMemoryUi();
+  if ($('finishModal').classList.contains('on')) renderFinishModal();
+}
+
+function updateMemoryUi() {
+  const count = S.photos.length;
+  const pill = $('memPill');
+  const lbl = $('memLabel');
+  const fin = $('finishBtn');
+  const dot = $('dMem');
+  const txt = $('tMem');
+
+  lbl.textContent = count === 1 ? '1 foto na memória' : `${count} fotos na memória`;
+  pill.classList.toggle('has', count > 0);
+  fin.disabled = count === 0;
+  fin.textContent = `Concluir e mandar no WhatsApp (${count})`;
+
+  if (dot) dot.className = count > 0 ? 'dot ok' : 'dot warn';
+  if (txt) txt.textContent = count === 1 ? '1 foto memorizada' : `${count} fotos memorizadas`;
+}
+
+let activeThumbUrls = [];
+function renderFinishModal() {
+  activeThumbUrls.forEach(u => URL.revokeObjectURL(u));
+  activeThumbUrls = [];
+
+  const count = S.photos.length;
+  $('finishSub').textContent = count
+    ? `${count} foto(s) memorizada(s) prontas para ir todas juntas ao WhatsApp.`
+    : 'Nenhuma foto memorizada no momento.';
+
+  const box = $('thumbs');
+  const empty = $('emptyMem');
+  $('sendAllWaBtn').disabled = count === 0;
+
+  if (!count) {
+    box.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+  box.innerHTML = S.photos.map((p, i) => {
+    const url = p.blob ? URL.createObjectURL(p.blob) : '';
+    if (url) activeThumbUrls.push(url);
+    return `<div class="th">${url ? `<img src="${url}" alt="Foto ${i + 1}">` : ''}<span>#${i + 1} · ${escapeHtml(p.kmText || 'KM')}</span></div>`;
+  }).join('');
+}
+
+function downloadAllFiles(files) {
+  files.forEach((file, idx) => {
+    setTimeout(() => {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = file.name;
+      a.style.display = 'none';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }, idx * 220);
+  });
+}
+
+async function sendAllPhotosToWhatsApp() {
+  if (!S.photos.length) return toast('Nenhuma foto na memória', 1);
+
+  const files = S.photos.map((p, i) => {
+    const blob = p.blob;
+    const name = p.fileName || `KM_${i + 1}.jpg`;
+    return new File([blob], name, { type: blob?.type || 'image/jpeg' });
+  });
+
+  const summary = S.photos
+    .map((p, i) => `${i + 1}. ${p.kmText || 'KM ---'} (${p.nowStr || ''})`)
+    .join('\n');
+
+  let shared = false;
+  if (navigator.share) {
+    try {
+      if (navigator.canShare && navigator.canShare({ files })) {
+        await navigator.share({
+          files,
+          title: 'KM Report',
+          text: summary
+        });
+        shared = true;
+      } else {
+        await navigator.share({
+          title: 'KM Report',
+          text: summary
+        });
+        downloadAllFiles(files);
+        shared = true;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') {
+        return toast('Envio cancelado');
+      }
+    }
+  }
+
+  if (!shared) {
+    downloadAllFiles(files);
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(summary);
+    } catch (_) {}
+    window.open('https://wa.me/?text=' + encodeURIComponent(summary), '_blank', 'noopener');
+    toast('Fotos baixadas para anexar no WhatsApp');
+  } else {
+    toast(`${files.length} foto(s) enviada(s) ao compartilhamento`);
+  }
+
+  if ($('clearMemAfterBtn').dataset.autoClear !== 'false') {
+    await clearPhotoMemory();
+    $('finishModal').classList.remove('on');
+  }
+}
 
 /* Base de KM */
 function cellKey(lat, lon) {
@@ -537,7 +518,7 @@ if ('geolocation' in navigator) {
   );
 }
 
-/* Preferência por câmera traseira normal (não ultra-wide / wide) */
+/* Preferência por câmera traseira normal */
 function scoreNormalRearCamera(label = '', idx = 0) {
   const s = String(label || '').toLowerCase();
   let score = 0;
@@ -669,34 +650,6 @@ if (navigator.mediaDevices?.addEventListener) {
   navigator.mediaDevices.addEventListener('devicechange', () => { refreshCameraList().catch(() => {}); });
 }
 
-$('gear').onclick = () => {
-  syncFormUi();
-  $('set').classList.add('on');
-};
-$('idxPill').onclick = () => {
-  syncFormUi();
-  $('set').classList.add('on');
-};
-$('resetSeq').onclick = () => {
-  S.seq = 0;
-  saveConfig();
-  updateTestUi();
-  toast('Índice zerado (#001)');
-};
-$('sendSampleTest').onclick = async () => {
-  applyFormToConfig();
-  if (!S.webhookUrl) return toast('Informe a URL do Webhook', 1);
-  await triggerCapture({ forceSend: true });
-  await flushTestQueue();
-  toast(S.lastStatus || 'Teste enviado');
-};
-$('closeSet').onclick = () => {
-  applyFormToConfig();
-  $('set').classList.remove('on');
-  toast(S.testEnabled ? 'Teste direto ativado' : 'Configuração salva');
-  if (S.testEnabled) flushTestQueue();
-};
-
 /* Grava na foto apenas KM, data/hora, coordenadas e precisão GPS */
 function frame(maxWidth = 1920) {
   const v = $('v');
@@ -744,19 +697,7 @@ function frame(maxWidth = 1920) {
 
 const toBlob = q => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
 
-function saveLocalFile(blob, fileName) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = fileName;
-  a.style.display = 'none';
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
-}
-
-async function triggerCapture({ forceSend = false } = {}) {
+async function takePhoto() {
   if (!frame(1920)) return toast('Câmera ainda iniciando…', 1);
   navigator.vibrate?.(15);
   flashShutter();
@@ -766,48 +707,61 @@ async function triggerCapture({ forceSend = false } = {}) {
   const { kmText, gpsText, coordsText } = getHudTexts();
   const nowStr = new Date().toLocaleString('pt-BR');
   const fileKm = kmText.replace(/\s+/g, '_');
+  const numOrd = S.photos.length + 1;
+  const fileName = safeName(`FOTO_${numOrd}_${fileKm}_${stamp()}.jpg`);
 
-  S.seq += 1;
-  const indexNumber = S.seq;
-  const indexTag = '#' + String(indexNumber).padStart(3, '0');
-  saveConfig();
+  await addPhotoToMemory({
+    blob: b,
+    fileName,
+    kmText,
+    nowStr,
+    coordsText,
+    gpsText,
+    createdAt: Date.now()
+  });
 
-  const fileName = safeName(`TEST_${String(indexNumber).padStart(3, '0')}_${fileKm}_${stamp()}.jpg`);
-  saveLocalFile(b, fileName);
-
-  const shouldSend = (S.testEnabled || forceSend) && Boolean(S.webhookUrl);
-  if (shouldSend) {
-    await enqueueTestPhoto({
-      blob: b,
-      fileName,
-      indexNumber,
-      indexTag,
-      webhookUrl: S.webhookUrl,
-      groupJid: S.groupJid,
-      apiKey: S.apiKey,
-      kmText,
-      nowStr,
-      coordsText,
-      gpsText,
-      createdAt: Date.now()
-    });
-    updateTestUi();
-    toast(`${indexTag} → enviando`);
-    flushTestQueue();
-  } else {
-    updateTestUi();
-    toast(`Salvo ${indexTag}: ${fileName}`);
-  }
+  toast(`Memorizada #${numOrd} (${kmText})`);
 }
 
-$('shut').onclick = () => triggerCapture({ forceSend: false });
+$('shut').onclick = takePhoto;
 
-window.addEventListener('online', () => { flushTestQueue(); });
-setInterval(() => {
-  if (S.pendingCount > 0 && navigator.onLine !== false) flushTestQueue();
-}, 15000);
+function openFinishModal() {
+  renderFinishModal();
+  $('finishModal').classList.add('on');
+}
 
-refreshPendingCount().then(() => { flushTestQueue(); });
+$('finishBtn').onclick = openFinishModal;
+$('memPill').onclick = openFinishModal;
+$('closeFinishModal').onclick = () => $('finishModal').classList.remove('on');
+$('sendAllWaBtn').onclick = sendAllPhotosToWhatsApp;
+
+$('clearMemAfterBtn').onclick = () => {
+  const btn = $('clearMemAfterBtn');
+  const next = btn.dataset.autoClear === 'false' ? 'true' : 'false';
+  btn.dataset.autoClear = next;
+  btn.textContent = next === 'false'
+    ? 'Manter memória após envio (OFF)'
+    : 'Limpar memória após envio (ON)';
+  toast(next === 'false' ? 'Fotos serão mantidas após envio' : 'Memória será limpa após envio');
+};
+
+$('discardMemBtn').onclick = async () => {
+  if (!S.photos.length) return;
+  await clearPhotoMemory();
+  toast('Memória de fotos apagada');
+};
+
+$('gear').onclick = () => {
+  updateMemoryUi();
+  $('set').classList.add('on');
+};
+$('openFinishFromSet').onclick = () => {
+  $('set').classList.remove('on');
+  openFinishModal();
+};
+$('closeSet').onclick = () => $('set').classList.remove('on');
+
+reloadMemoryPhotos();
 updateHud();
 autoStartCamera();
 </script>
