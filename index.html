@@ -986,15 +986,21 @@ tr:hover td{background:rgba(59,130,246,.06)}
   // =========================================================================
   function mountIndependentSystem(sys, body) {
     const id = sys.id;
-    const banner = `<div class="exec-banner">⚡ Execução Independente #${String(id).padStart(3, '0')} (${esc(sys.name)}): ${esc(sys.sub)}</div>`;
+    const banner = `<div class="exec-banner">⚡ Sistema #${String(id).padStart(3, '0')} · ${esc(sys.name)}: ${esc(sys.sub)}</div>`;
 
-    // #001..#004 e #029: Buscas específicas
+    const renderPostList = (list, limit = 25) => {
+      if (!list || !list.length) {
+        return '<div class="card" style="color:var(--warn);font-weight:900;">Nenhum registro encontrado para este filtro.</div>';
+      }
+      return list.slice(0, limit).map((p, i) => buildPostHTML(p, i, hav(pos.lat, pos.lon, p.lat, p.lon))).join('');
+    };
+
     if ([1, 2, 3, 4, 29].includes(id)) {
       const defaults = { 1: posts[0]?.id || '1001', 2: '10', 3: posts[0]?.plaqueta || 'PLQ', 4: 'PLQ', 29: 'DUTRA' };
       body.innerHTML = `${banner}<div class="section-block">
         <div class="row">
-          <input class="inp" id="qS" value="${esc(defaults[id] || '')}" placeholder="TERMO DE BUSCA...">
-          <button class="btn-act" id="btnS" type="button">Executar Busca</button>
+          <input class="inp" id="qS" value="${esc(defaults[id] || '')}" placeholder="DIGITE O TERMO...">
+          <button class="btn-act" id="btnS" type="button">Buscar</button>
         </div>
         <div id="outS"></div>
       </div>`;
@@ -1007,9 +1013,8 @@ tr:hover td{background:rgba(59,130,246,.06)}
           if (id === 4) return norm(p.plaqueta).includes(q);
           return norm(p.endereco).includes(q);
         });
-        document.getElementById('outS').innerHTML = list.length
-          ? list.slice(0, 20).map((p, i) => buildPostHTML(p, i, hav(pos.lat, pos.lon, p.lat, p.lon))).join('')
-          : '<div class="card" style="color:var(--warn);font-weight:900;">Nenhum poste corresponde ao filtro.</div>';
+        document.getElementById('outS').innerHTML = renderPostList(list, 25);
+        saveLog(sys.name, q || 'ALL', `${list.length} resultado(s)`);
       };
       document.getElementById('btnS').onclick = run;
       document.getElementById('qS').oninput = run;
@@ -1017,19 +1022,19 @@ tr:hover td{background:rgba(59,130,246,.06)}
       return;
     }
 
-    // #005..#009, #011, #012, #040, #041: KM SNV & GPS
     if ([5, 6, 7, 8, 9, 11, 12, 40, 41].includes(id)) {
       const curR = resolveKM(pos.lat, pos.lon);
       body.innerHTML = `${banner}<div class="section-block">
         <div class="kpi-grid">
           <div class="kpi-card"><div class="kpi-lbl">KM Real Atual</div><div class="kpi-val">${curR ? curR.km.toFixed(3).replace('.', ',') : '---'}</div></div>
           <div class="kpi-card"><div class="kpi-lbl">Rodovia / Base</div><div class="kpi-val">${curR ? curR.rod : '---'}</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Precisão GPS</div><div class="kpi-val">${Math.round(pos.acc)}m (${gpsRealOk ? 'REAL' : 'REF'})</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">GPS (${gpsRealOk ? 'REAL' : 'REF'})</div><div class="kpi-val">${pos.lat.toFixed(4)}, ${pos.lon.toFixed(4)} (±${Math.round(pos.acc)}m)</div></div>
         </div>
         <div class="row">
           <input class="inp" id="kA" value="${id === 41 ? pos.lat.toFixed(5) : (curR ? curR.km.toFixed(1) : '210')}" placeholder="KM OU LATITUDE">
-          <input class="inp" id="kB" value="${pos.lon.toFixed(5)}" placeholder="LONGITUDE (SE COORD)">
+          <input class="inp" id="kB" value="${pos.lon.toFixed(5)}" placeholder="LONGITUDE">
           <button class="btn-act green" id="btnK" type="button">Calcular</button>
+          <button class="btn-act ghost" id="btnKRefresh" type="button">Atualizar GPS</button>
         </div>
         <div id="kOut"></div>
       </div>`;
@@ -1038,52 +1043,60 @@ tr:hover td{background:rgba(59,130,246,.06)}
         const b = document.getElementById('kB').value;
         const out = document.getElementById('kOut');
         if (id === 41) {
-          const r = resolveKM(parsePt(a), parsePt(b));
-          out.innerHTML = `<div class="card" style="color:var(--green2);font-weight:900;">KM Calculado: ${r ? kmPlainText(parsePt(a), parsePt(b)) : 'Fora do trecho'}</div>`;
+          const latV = parsePt(a), lonV = parsePt(b);
+          const r = resolveKM(latV, lonV);
+          out.innerHTML = `<div class="card" style="color:var(--green2);font-weight:900;">KM Calculado: ${r ? kmPlainText(latV, lonV) : 'Fora do trecho SNV'}</div>`;
           return;
         }
         if (id === 9) {
           const minSP = kmDB_SP.length ? kmDB_SP[0].km : 0, maxSP = kmDB_SP.length ? kmDB_SP[kmDB_SP.length - 1].km : 0;
           const minRJ = kmDB_RJ.length ? kmDB_RJ[0].km : 0, maxRJ = kmDB_RJ.length ? kmDB_RJ[kmDB_RJ.length - 1].km : 0;
-          out.innerHTML = `<div class="card">SP: KM ${minSP} até KM ${maxSP} (${kmDB_SP.length} marcos) · RJ: KM ${minRJ} até KM ${maxRJ} (${kmDB_RJ.length} marcos)</div>`;
+          out.innerHTML = `<div class="card"><b>SP:</b> KM ${minSP} até KM ${maxSP} (${kmDB_SP.length} marcos) · <b>RJ:</b> KM ${minRJ} até KM ${maxRJ} (${kmDB_RJ.length} marcos)</div>`;
           return;
         }
         const target = parsePt(a);
-        const pools = id === 6 ? [{ name: 'BR116/SP', db: kmDB_SP }] : id === 7 ? [{ name: 'BR116/RJ', db: kmDB_RJ }] : [{ name: 'BR116/SP', db: kmDB_SP }, { name: 'BR116/RJ', db: kmDB_RJ }];
+        if (Number.isNaN(target)) {
+          out.innerHTML = '<div class="card" style="color:var(--warn)">Informe um valor numérico de KM.</div>';
+          return;
+        }
+        const pools = id === 6
+          ? [{ name: 'BR116/SP', db: kmDB_SP }]
+          : id === 7
+            ? [{ name: 'BR116/RJ', db: kmDB_RJ }]
+            : [{ name: 'BR116/SP', db: kmDB_SP }, { name: 'BR116/RJ', db: kmDB_RJ }];
         let html = '';
         for (const pObj of pools) {
           if (!pObj.db.length) continue;
           const m = [...pObj.db].sort((x, y) => Math.abs(x.km - target) - Math.abs(y.km - target))[0];
           const near = posts.map(p => ({ ...p, d: hav(m.lat, m.lon, p.lat, p.lon) })).sort((x, y) => x.d - y.d).slice(0, 3);
-          html += `<div class="card"><div style="font-weight:900;color:var(--accent2);">${pObj.name} · Marco KM ${m.km.toFixed(3)}</div><div style="margin-top:6px;">${near.map((np, i) => buildPostHTML(np, i, np.d)).join('')}</div></div>`;
+          html += `<div class="card"><div style="font-weight:900;color:var(--accent2);">${pObj.name} · Marco mais próximo: KM ${m.km.toFixed(3)}</div><div style="margin-top:6px;">${near.map((np, i) => buildPostHTML(np, i, np.d)).join('')}</div></div>`;
         }
-        out.innerHTML = html || '<div class="card">Sem dados SNV.</div>';
+        out.innerHTML = html || '<div class="card">Sem dados SNV disponíveis.</div>';
       };
       document.getElementById('btnK').onclick = runK;
+      document.getElementById('btnKRefresh').onclick = () => { syncGPS(true); setTimeout(() => mountIndependentSystem(sys, body), 400); };
       runK();
       return;
     }
 
-    // #016..#021: Top N próximos
     if ([16, 17, 18, 19, 20, 21].includes(id)) {
       const limits = { 16: 1, 17: 5, 18: 10, 19: 20, 20: 50, 21: 100 };
       const lim = limits[id];
       const sorted = posts.map(p => ({ ...p, d: hav(pos.lat, pos.lon, p.lat, p.lon) })).sort((a, b) => a.d - b.d).slice(0, lim);
-      body.innerHTML = `${banner}<div class="section-block">${sorted.map((p, i) => buildPostHTML(p, i, p.d)).join('')}</div>`;
+      body.innerHTML = `${banner}<div class="section-block">${renderPostList(sorted, lim)}</div>`;
       return;
     }
 
-    // #052: Checklist Inspeção interativo
     if (id === 52) {
       const items = ['Luminária acesa/correta', 'Braço metálico firme', 'Plaqueta legível', 'Porta de inspeção fechada', 'Aterramento / sem fuga', 'Sem risco viário'];
       body.innerHTML = `${banner}<div class="section-block">
         <div class="chk-grid">${items.map((it, idx) => `<label class="chk-item"><input type="checkbox" class="chkItem" data-idx="${idx}"><span>${esc(it)}</span></label>`).join('')}</div>
         <button class="btn-act green" id="btnChkSave" type="button">Registrar Vistoria</button>
-        <div id="chkOut" class="card" style="font-weight:900;color:var(--green2);">Marque os itens inspecionados e registre.</div>
+        <div id="chkOut" class="card" style="font-weight:900;color:var(--green2);">Marque os itens inspecionados e clique em Registrar Vistoria.</div>
       </div>`;
       document.getElementById('btnChkSave').onclick = () => {
         const done = [...document.querySelectorAll('.chkItem:checked')].map(el => items[Number(el.dataset.idx)]);
-        const txt = `Vistoria concluída (${done.length}/${items.length}): ${done.join(', ') || 'nenhum item marcado'} · ${kmPlainText(pos.lat, pos.lon)}`;
+        const txt = `Vistoria concluída (${done.length}/${items.length}): ${done.join(', ') || 'nenhum item marcado'} · KM ${kmPlainText(pos.lat, pos.lon)}`;
         saveLog('CHECKLIST', posts[0]?.id || 'GERAL', txt);
         document.getElementById('chkOut').textContent = txt;
         toast('Checklist registrado!');
@@ -1091,15 +1104,10 @@ tr:hover td{background:rgba(59,130,246,.06)}
       return;
     }
 
-    // #071..#076: Exportações reais de arquivos
     if ([71, 72, 73, 74, 75, 76].includes(id)) {
       const actions = {
-        71: ['postes_br116.csv', 'ID;PLAQUETA;LATITUDE;LONGITUDE;ENDERECO
-' + posts.map(p => `${p.id};${p.plaqueta};${p.lat};${p.lon};${p.endereco}`).join('
-'), 'text/csv;charset=utf-8'],
-        72: ['ativos_br116.csv', 'ID;DESCRICAO;STATUS
-' + ativosData.map(a => `${a.id};${a.descricao};${a.status}`).join('
-'), 'text/csv;charset=utf-8'],
+        71: ['postes_br116.csv', 'ID;PLAQUETA;LATITUDE;LONGITUDE;ENDERECO\n' + posts.map(p => `${p.id};${p.plaqueta};${p.lat};${p.lon};${p.endereco}`).join('\n'), 'text/csv;charset=utf-8'],
+        72: ['ativos_br116.csv', 'ID;DESCRICAO;STATUS\n' + ativosData.map(a => `${a.id};${a.descricao};${a.status}`).join('\n'), 'text/csv;charset=utf-8'],
         73: ['postes_br116.kml', `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>${posts.map(p => `<Placemark><name>${esc(p.id)}</name><Point><coordinates>${p.lon},${p.lat},0</coordinates></Point></Placemark>`).join('')}</Document></kml>`, 'application/vnd.google-earth.kml+xml'],
         74: ['postes_br116.geojson', JSON.stringify({ type: 'FeatureCollection', features: posts.map(p => ({ type: 'Feature', properties: { id: p.id, plaqueta: p.plaqueta, endereco: p.endereco }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } })) }, null, 2), 'application/geo+json'],
         75: ['postes_br116.gpx', `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1"><metadata><name>BR116</name></metadata>${posts.map(p => `<wpt lat="${p.lat}" lon="${p.lon}"><name>${esc(p.id)}</name></wpt>`).join('')}</gpx>`, 'application/gpx+xml'],
@@ -1114,27 +1122,36 @@ tr:hover td{background:rgba(59,130,246,.06)}
       return;
     }
 
-    // Mapas (#013..#015, #039, #048, #084..#087, #111)
     if ([13, 14, 15, 39, 48, 84, 85, 86, 87, 111].includes(id)) {
       body.innerHTML = `${banner}<div class="section-block">
         <div class="map-box" style="height:${id === 15 ? '68vh' : '320px'}"><div id="mapC" style="width:100%;height:100%;"></div></div>
         <div id="mapInfo" class="card">Clique no mapa para calcular o KM SNV exato e o poste mais próximo.</div>
       </div>`;
       setTimeout(() => {
-        if (!window.L || !document.getElementById('mapC')) return;
-        wsMap = L.map('mapC').setView([pos.lat, pos.lon], 14);
-        wsLayer = (id === 14 ? L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }) : L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })).addTo(wsMap);
-        L.marker([pos.lat, pos.lon]).addTo(wsMap).bindPopup(`Atual · ${kmPlainText(pos.lat, pos.lon)}`);
-        posts.forEach(p => L.circleMarker([p.lat, p.lon], { radius: 6, color: '#3b82f6', fillColor: '#10b981', fillOpacity: 0.85 }).addTo(wsMap).bindPopup(`ID ${p.id} · KM ${kmPlainText(p.lat, p.lon)}`));
-        wsMap.on('click', e => {
-          const near = posts.map(p => ({ ...p, d: hav(e.latlng.lat, e.latlng.lng, p.lat, p.lon) })).sort((a, b) => a.d - b.d)[0];
-          document.getElementById('mapInfo').innerHTML = `${formatKmBadge(e.latlng.lat, e.latlng.lng)} · Mais próximo: <b>ID ${near ? near.id : '---'}</b> (${near ? formatDist(near.d) : '---'})`;
-        });
+        const container = document.getElementById('mapC');
+        if (!container) return;
+        if (window.L && typeof window.L.map === 'function') {
+          try {
+            wsMap = L.map('mapC').setView([pos.lat, pos.lon], 14);
+            wsLayer = (id === 14
+              ? L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 })
+              : L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })
+            ).addTo(wsMap);
+            L.marker([pos.lat, pos.lon]).addTo(wsMap).bindPopup(`Atual · KM ${kmPlainText(pos.lat, pos.lon)}`);
+            posts.forEach(p => L.circleMarker([p.lat, p.lon], { radius: 6, color: '#3b82f6', fillColor: '#10b981', fillOpacity: 0.85 })
+              .addTo(wsMap).bindPopup(`ID ${p.id} · KM ${kmPlainText(p.lat, p.lon)}`));
+            wsMap.on('click', e => {
+              const near = posts.map(p => ({ ...p, d: hav(e.latlng.lat, e.latlng.lng, p.lat, p.lon) })).sort((a, b) => a.d - b.d)[0];
+              document.getElementById('mapInfo').innerHTML = `${formatKmBadge(e.latlng.lat, e.latlng.lng)} · Mais próximo: <b>ID ${near ? near.id : '---'}</b> (${near ? formatDist(near.d) : '---'})`;
+            });
+            return;
+          } catch (e) {}
+        }
+        container.innerHTML = `<iframe style="width:100%;height:100%;border:0;" src="https://maps.google.com/maps?q=${pos.lat},${pos.lon}&t=${id === 14 ? 'm' : 'k'}&z=16&output=embed"></iframe>`;
       }, 40);
       return;
     }
 
-    // Execução especializada independente para qualquer outro sistema (#001..#200)
     body.innerHTML = `${banner}<div class="section-block">
       <div class="row">
         <input class="inp" id="sysParamA" value="${esc(posts[0]?.id || '1001')}" placeholder="ID / KM / VALOR A">
@@ -1165,95 +1182,93 @@ tr:hover td{background:rgba(59,130,246,.06)}
       const nA = parsePt(a), nB = parsePt(b);
       let resumo = '';
 
-
-    // Tratamento específico e distinto para os sistemas especializados #104..#200
-    const specificLogicMap = {
-      104: () => {
-        const lux = !isNaN(nA) ? nA : 15;
-        const hora = !isNaN(nB) ? nB : 18.5;
-        const estado = lux <= 20 || hora >= 18 || hora < 6 ? 'ACIONADA (NOITE / BAIXA ILUMINÂNCIA)' : 'DESLIGADA (DIA / ILUMINADO)';
-        return `[#104 Fotocélula / Lux] Luminância ${lux} lx · Horário ${hora}h → Relé: ${estado}.`;
-      },
-      105: () => {
-        const lumens = !isNaN(nA) ? nA : 28000;
-        const watts = !isNaN(nB) && nB > 0 ? nB : 200;
-        return `[#105 Eficiência Luminosa] Fluxo ${lumens} lm / Potência ${watts} W = ${(lumens / watts).toFixed(1)} lm/W.`;
-      },
-      106: () => {
-        const alvoKm = !isNaN(nA) ? nA : 98.0;
-        const pool = [...kmDB_SP.map(x => ({...x, rod:'BR116/SP'})), ...kmDB_RJ.map(x => ({...x, rod:'BR116/RJ'}))];
-        if (!pool.length) return '[#106 Marco SNV Exato] Sem marcos SNV carregados.';
-        const best = pool.sort((x,y) => Math.abs(x.km - alvoKm) - Math.abs(y.km - alvoKm))[0];
-        return `[#106 Marco SNV Exato] Mais próximo de KM ${alvoKm}: KM ${best.km.toFixed(3)} (${best.rod}) · Lat ${best.lat.toFixed(5)}, Lon ${best.lon.toFixed(5)}.`;
-      },
-      107: () => {
-        const km1 = !isNaN(nA) ? nA : 97.5;
-        const km2 = !isNaN(nB) ? nB : 98.5;
-        const mid = (km1 + km2) / 2;
-        return `[#107 Interpolação Trecho] Entre KM ${km1.toFixed(3)} e KM ${km2.toFixed(3)} → Ponto médio / interpolado: KM ${mid.toFixed(3)} (extensão ${Math.abs(km2 - km1).toFixed(3)} km).`;
-      },
-      108: () => {
-        const r = resolveKM(pos.lat, pos.lon);
-        const sent = pos.heading > 0 ? (pos.heading < 180 ? 'SENTIDO CRESCENTE / LESTE-NORTE' : 'SENTIDO DECRESCENTE / OESTE-SUL') : 'PISTA / TRECHO ' + (r ? r.rod : 'BR-116');
-        return `[#108 Sentido Rodovia] Rumos/trecho atual: ${sent} · KM ${r ? r.km.toFixed(3) : '---'}.`;
-      },
-      109: () => {
-        const hits = posts.filter(p => /PRACA|POSTO|BASE|ACESSO|TREVO|RETORNO/i.test(norm(p.endereco)));
-        return `[#109 Praças e Postos] Encontrados ${hits.length} pontos em praças/postos/acessos: ${hits.slice(0,5).map(p => 'ID ' + p.id).join(', ') || 'nenhum na base atual'}.`;
-      },
-      110: () => {
-        const oaes = posts.filter(p => /VIADUTO|PONTE|PASSARELA|OAE/i.test(norm(p.endereco)));
-        return `[#110 Obras de Arte (OAE)] Encontradas ${oaes.length} OAEs/passarelas: ${oaes.slice(0,5).map(p => 'ID ' + p.id).join(', ') || 'nenhuma na base atual'}.`;
-      },
-      112: () => {
-        if (!posts.length) return '[#112 Centroide de Trecho] Base vazia.';
-        const avgLat = posts.reduce((s,p) => s + p.lat, 0) / posts.length;
-        const avgLon = posts.reduce((s,p) => s + p.lon, 0) / posts.length;
-        return `[#112 Centroide de Trecho] Centro de ${posts.length} postes: ${avgLat.toFixed(5)}, ${avgLon.toFixed(5)} · KM ${kmPlainText(avgLat, avgLon)}.`;
-      },
-      113: () => {
-        let totalM = 0;
-        for (let i = 1; i < posts.length; i++) totalM += hav(posts[i-1].lat, posts[i-1].lon, posts[i].lat, posts[i].lon);
-        return `[#113 Perímetro de Área] Extensão acumulada entre os ${posts.length} postes cadastrados: ${formatDist(totalM)}.`;
-      },
-      114: () => {
-        const distM = !isNaN(nA) ? nA : 250;
-        const azDeg = !isNaN(nB) ? nB : 90;
-        const R = 6378137, br = azDeg * Math.PI / 180;
-        const lat1 = pos.lat * Math.PI / 180, lon1 = pos.lon * Math.PI / 180;
-        const lat2 = Math.asin(Math.sin(lat1)*Math.cos(distM/R) + Math.cos(lat1)*Math.sin(distM/R)*Math.cos(br));
-        const lon2 = lon1 + Math.atan2(Math.sin(br)*Math.sin(distM/R)*Math.cos(lat1), Math.cos(distM/R) - Math.sin(lat1)*Math.sin(lat2));
-        const nLat = lat2 * 180 / Math.PI, nLon = lon2 * 180 / Math.PI;
-        return `[#114 Projeção de Ponto] A ${distM}m no azimute ${azDeg}° → ${nLat.toFixed(5)}, ${nLon.toFixed(5)} · KM ${kmPlainText(nLat, nLon)}.`;
-      },
-      115: () => {
-        const p = targetPost || posts[0];
-        if (!p) return '[#115 Link Waze / Maps] Sem ponto.';
-        return `[#115 Link Waze / Maps] ID ${p.id}: https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes | https://maps.google.com/?q=${p.lat},${p.lon}`;
-      },
-      116: () => {
-        const crit = ativosData.filter(x => !/OPERANTE/i.test(norm(x.status)));
-        return `[#116 Relatório de Falhas] ${crit.length} ativos fora de OPERANTE: ${crit.map(x => `${x.id}(${x.status})`).join(', ') || 'nenhum'}.`;
-      },
-      117: () => {
-        const cnt = ativosData.reduce((acc, x) => { const k = norm(x.status) || 'OUTRO'; acc[k] = (acc[k]||0)+1; return acc; }, {});
-        return `[#117 Resumo de Status] Total ${ativosData.length} ativos → ${Object.entries(cnt).map(([k,v]) => `${k}: ${v}`).join(' | ')}.`;
-      },
-      118: () => {
-        const city = norm(a) || 'SP';
-        const m = posts.filter(p => norm(p.endereco).includes(city));
-        return `[#118 Filtro por Município] Filtro "${city}" retornou ${m.length} postes: ${m.slice(0,6).map(p => p.id).join(', ')}.`;
-      },
-      119: () => {
-        const invalid = posts.filter(p => !p.plaqueta || String(p.plaqueta).trim().length < 4);
-        return `[#119 Validador de Plaqueta] ${posts.length - invalid.length} válidas / ${invalid.length} incompletas ou ausentes (${invalid.map(p => p.id).join(', ') || 'nenhuma'}).`;
-      },
-      120: () => {
-        posts = posts.map(p => ({ ...p, id: String(p.id).trim().toUpperCase(), plaqueta: String(p.plaqueta || '').trim().toUpperCase(), endereco: String(p.endereco || '').replace(/\s+/g, ' ').trim() }));
-        postIndex = new Map(posts.map(p => [p.id, p]));
-        return `[#120 Limpeza de Base] ${posts.length} registros padronizados e reindexados com sucesso.`;
-      }
-    };
+      const specificLogicMap = {
+        104: () => {
+          const lux = !isNaN(nA) ? nA : 15;
+          const hora = !isNaN(nB) ? nB : 18.5;
+          const estado = lux <= 20 || hora >= 18 || hora < 6 ? 'ACIONADA (NOITE / BAIXA ILUMINÂNCIA)' : 'DESLIGADA (DIA / ILUMINADO)';
+          return `[#104 Fotocélula / Lux] Luminância ${lux} lx · Horário ${hora}h → Relé: ${estado}.`;
+        },
+        105: () => {
+          const lumens = !isNaN(nA) ? nA : 28000;
+          const watts = !isNaN(nB) && nB > 0 ? nB : 200;
+          return `[#105 Eficiência Luminosa] Fluxo ${lumens} lm / Potência ${watts} W = ${(lumens / watts).toFixed(1)} lm/W.`;
+        },
+        106: () => {
+          const alvoKm = !isNaN(nA) ? nA : 98.0;
+          const pool = [...kmDB_SP.map(x => ({...x, rod:'BR116/SP'})), ...kmDB_RJ.map(x => ({...x, rod:'BR116/RJ'}))];
+          if (!pool.length) return '[#106 Marco SNV Exato] Sem marcos SNV carregados.';
+          const best = pool.sort((x,y) => Math.abs(x.km - alvoKm) - Math.abs(y.km - alvoKm))[0];
+          return `[#106 Marco SNV Exato] Mais próximo de KM ${alvoKm}: KM ${best.km.toFixed(3)} (${best.rod}) · Lat ${best.lat.toFixed(5)}, Lon ${best.lon.toFixed(5)}.`;
+        },
+        107: () => {
+          const km1 = !isNaN(nA) ? nA : 97.5;
+          const km2 = !isNaN(nB) ? nB : 98.5;
+          const mid = (km1 + km2) / 2;
+          return `[#107 Interpolação Trecho] Entre KM ${km1.toFixed(3)} e KM ${km2.toFixed(3)} → Ponto médio / interpolado: KM ${mid.toFixed(3)} (extensão ${Math.abs(km2 - km1).toFixed(3)} km).`;
+        },
+        108: () => {
+          const r = resolveKM(pos.lat, pos.lon);
+          const sent = pos.heading > 0 ? (pos.heading < 180 ? 'SENTIDO CRESCENTE / LESTE-NORTE' : 'SENTIDO DECRESCENTE / OESTE-SUL') : 'PISTA / TRECHO ' + (r ? r.rod : 'BR-116');
+          return `[#108 Sentido Rodovia] Rumos/trecho atual: ${sent} · KM ${r ? r.km.toFixed(3) : '---'}.`;
+        },
+        109: () => {
+          const hits = posts.filter(p => /PRACA|POSTO|BASE|ACESSO|TREVO|RETORNO/i.test(norm(p.endereco)));
+          return `[#109 Praças e Postos] Encontrados ${hits.length} pontos em praças/postos/acessos: ${hits.slice(0,5).map(p => 'ID ' + p.id).join(', ') || 'nenhum na base atual'}.`;
+        },
+        110: () => {
+          const oaes = posts.filter(p => /VIADUTO|PONTE|PASSARELA|OAE/i.test(norm(p.endereco)));
+          return `[#110 Obras de Arte (OAE)] Encontradas ${oaes.length} OAEs/passarelas: ${oaes.slice(0,5).map(p => 'ID ' + p.id).join(', ') || 'nenhuma na base atual'}.`;
+        },
+        112: () => {
+          if (!posts.length) return '[#112 Centroide de Trecho] Base vazia.';
+          const avgLat = posts.reduce((s,p) => s + p.lat, 0) / posts.length;
+          const avgLon = posts.reduce((s,p) => s + p.lon, 0) / posts.length;
+          return `[#112 Centroide de Trecho] Centro de ${posts.length} postes: ${avgLat.toFixed(5)}, ${avgLon.toFixed(5)} · KM ${kmPlainText(avgLat, avgLon)}.`;
+        },
+        113: () => {
+          let totalM = 0;
+          for (let i = 1; i < posts.length; i++) totalM += hav(posts[i-1].lat, posts[i-1].lon, posts[i].lat, posts[i].lon);
+          return `[#113 Perímetro de Área] Extensão acumulada entre os ${posts.length} postes cadastrados: ${formatDist(totalM)}.`;
+        },
+        114: () => {
+          const distM = !isNaN(nA) ? nA : 250;
+          const azDeg = !isNaN(nB) ? nB : 90;
+          const R = 6378137, br = azDeg * Math.PI / 180;
+          const lat1 = pos.lat * Math.PI / 180, lon1 = pos.lon * Math.PI / 180;
+          const lat2 = Math.asin(Math.sin(lat1)*Math.cos(distM/R) + Math.cos(lat1)*Math.sin(distM/R)*Math.cos(br));
+          const lon2 = lon1 + Math.atan2(Math.sin(br)*Math.sin(distM/R)*Math.cos(lat1), Math.cos(distM/R) - Math.sin(lat1)*Math.sin(lat2));
+          const nLat = lat2 * 180 / Math.PI, nLon = lon2 * 180 / Math.PI;
+          return `[#114 Projeção de Ponto] A ${distM}m no azimute ${azDeg}° → ${nLat.toFixed(5)}, ${nLon.toFixed(5)} · KM ${kmPlainText(nLat, nLon)}.`;
+        },
+        115: () => {
+          const p = targetPost || posts[0];
+          if (!p) return '[#115 Link Waze / Maps] Sem ponto.';
+          return `[#115 Link Waze / Maps] ID ${p.id}: https://waze.com/ul?ll=${p.lat},${p.lon}&navigate=yes | https://maps.google.com/?q=${p.lat},${p.lon}`;
+        },
+        116: () => {
+          const crit = ativosData.filter(x => !/OPERANTE/i.test(norm(x.status)));
+          return `[#116 Relatório de Falhas] ${crit.length} ativos fora de OPERANTE: ${crit.map(x => `${x.id}(${x.status})`).join(', ') || 'nenhum'}.`;
+        },
+        117: () => {
+          const cnt = ativosData.reduce((acc, x) => { const k = norm(x.status) || 'OUTRO'; acc[k] = (acc[k]||0)+1; return acc; }, {});
+          return `[#117 Resumo de Status] Total ${ativosData.length} ativos → ${Object.entries(cnt).map(([k,v]) => `${k}: ${v}`).join(' | ')}.`;
+        },
+        118: () => {
+          const city = norm(a) || 'SP';
+          const m = posts.filter(p => norm(p.endereco).includes(city));
+          return `[#118 Filtro por Município] Filtro "${city}" retornou ${m.length} postes: ${m.slice(0,6).map(p => p.id).join(', ')}.`;
+        },
+        119: () => {
+          const invalid = posts.filter(p => !p.plaqueta || String(p.plaqueta).trim().length < 4);
+          return `[#119 Validador de Plaqueta] ${posts.length - invalid.length} válidas / ${invalid.length} incompletas ou ausentes (${invalid.map(p => p.id).join(', ') || 'nenhuma'}).`;
+        },
+        120: () => {
+          posts = posts.map(p => ({ ...p, id: String(p.id).trim().toUpperCase(), plaqueta: String(p.plaqueta || '').trim().toUpperCase(), endereco: String(p.endereco || '').replace(/\s+/g, ' ').trim() }));
+          postIndex = new Map(posts.map(p => [p.id, p]));
+          return `[#120 Limpeza de Base] ${posts.length} registros padronizados e reindexados com sucesso.`;
+        }
+      };
 
       if (typeof specificLogicMap[id] === 'function') {
         resumo = specificLogicMap[id]();
@@ -1275,9 +1290,8 @@ tr:hover td{background:rgba(59,130,246,.06)}
           resumo = `[#${id} ${sys.name}] Auditoria base: ${posts.length} postes, ${ativosData.length} ativos, ${semPlq} sem plaqueta, ${semAt} sem ativo vinculado.`;
         }
       } else if (id === 101) {
-        // Queda de tensão aproximada monofásica/trifásica
         const corrente = !isNaN(nA) ? nA : 12.5;
-        const tensao = !isNaN(nB) ? nB : 220;
+        const tensao = !isNaN(nB) && nB > 0 ? nB : 220;
         const quedaV = (corrente * 0.45).toFixed(2);
         resumo = `[#101 Queda de Tensão] Corrente ${corrente}A em ${tensao}V → Queda estimada ${quedaV}V (${((quedaV / tensao) * 100).toFixed(2)}%).`;
       } else if (id === 102) {
