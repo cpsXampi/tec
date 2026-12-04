@@ -694,7 +694,7 @@
     <span id="gps-dot" aria-label="Status do GPS"></span>
     <div id="hud-km">KM --</div>
   </div>
-  <div id="hud-city">Cidade: --</div>
+  <div id="hud-city">--</div>
   <div id="hud-dt">--/--/---- --:--:--</div>
   <div id="hud-coord">Coord: --</div>
 </section>
@@ -853,7 +853,7 @@
   }
 
   function getCityText() {
-    return state.cityName ? `Cidade: ${state.cityName}` : 'Cidade: --';
+    return state.cityName || '--';
   }
 
   function getCoordText() {
