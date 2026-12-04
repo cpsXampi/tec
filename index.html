@@ -800,9 +800,7 @@
     focusTimer: 0,
     coords: { lat: null, lon: null, accuracy: null, updatedAt: 0 },
     gpsKm: null,
-    offHighway: false,
     cityName: '',
-    streetAddress: '',
     lastCityFetchKey: '',
     lastCityFetchAt: 0,
     cityCache: new Map(),
@@ -858,9 +856,6 @@
   }
 
   function getCityText() {
-    if (state.offHighway && state.streetAddress) {
-      return state.cityName ? `${state.streetAddress} • ${state.cityName}` : state.streetAddress;
-    }
     return state.cityName || '--';
   }
 
@@ -1103,14 +1098,11 @@
       }
     }
     if (best && bestDist > MAX_HIGHWAY_DIST_METERS) {
-      state.offHighway = true;
       state.gpsKm = 'Fora da rodovia';
       renderHud();
-      updateCityFromApi(state.coords.lat, state.coords.lon, true);
       return;
     }
     if (best) {
-      state.offHighway = false;
       state.gpsKm = best.km;
       renderHud();
     }
@@ -1150,48 +1142,27 @@
     return UF_MAP[norm] || s;
   }
 
-  function formatStreetAddress(addr = {}) {
-    const road = addr.road || addr.pedestrian || addr.footway || addr.path || addr.cycleway || addr.suburb || addr.neighbourhood || '';
-    const houseNum = addr.house_number || '';
-    if (road && houseNum) return `${road}, ${houseNum}`;
-    return road || '';
-  }
-
-  async function updateCityFromApi(lat, lon, forceDetail = false) {
+  async function updateCityFromApi(lat, lon) {
     if (typeof lat !== 'number' || typeof lon !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lon)) return;
-    const needAddr = Boolean(forceDetail || state.offHighway);
-    const prec = needAddr ? 4 : 3;
-    const key = `${lat.toFixed(prec)}_${lon.toFixed(prec)}_${needAddr ? 'addr' : 'city'}`;
-
+    const key = `${lat.toFixed(3)}_${lon.toFixed(3)}`;
     if (state.cityCache.has(key)) {
       const cached = state.cityCache.get(key);
-      if (cached) {
-        let changed = false;
-        if (cached.city && cached.city !== state.cityName) {
-          state.cityName = cached.city;
-          changed = true;
-        }
-        if (needAddr && cached.street && cached.street !== state.streetAddress) {
-          state.streetAddress = cached.street;
-          changed = true;
-        }
-        if (changed) renderHud();
+      if (cached && cached !== state.cityName) {
+        state.cityName = cached;
+        renderHud();
       }
       return;
     }
 
     const now = Date.now();
-    if (!forceDetail && key === state.lastCityFetchKey && now - state.lastCityFetchAt < 10000) return;
-    if (forceDetail && key === state.lastCityFetchKey && now - state.lastCityFetchAt < 4000) return;
+    if (key === state.lastCityFetchKey && now - state.lastCityFetchAt < 10000) return;
     state.lastCityFetchKey = key;
     state.lastCityFetchAt = now;
 
     let resolvedCity = '';
-    let resolvedStreet = '';
 
     try {
-      const zoom = needAddr ? 18 : 10;
-      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=${zoom}&addressdetails=1&accept-language=pt-BR`;
+      const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=10&addressdetails=1&accept-language=pt-BR`;
       const resp = await fetch(url, { headers: { Accept: 'application/json' } });
       if (resp.ok) {
         const data = await resp.json();
@@ -1200,10 +1171,6 @@
         const uf = normalizeStateUf(addr.state, addr['ISO3166-2-lvl4']);
         if (city) {
           resolvedCity = uf ? `${city} - ${uf}` : city;
-        }
-        resolvedStreet = formatStreetAddress(addr);
-        if (!resolvedStreet && needAddr && data?.display_name) {
-          resolvedStreet = String(data.display_name).split(',').slice(0, 2).map((s) => s.trim()).filter(Boolean).join(', ');
         }
       }
     } catch (_) {}
@@ -1223,10 +1190,9 @@
       } catch (_) {}
     }
 
-    if (resolvedCity || resolvedStreet) {
-      state.cityCache.set(key, { city: resolvedCity || state.cityName, street: resolvedStreet });
-      if (resolvedCity) state.cityName = resolvedCity;
-      if (needAddr && resolvedStreet) state.streetAddress = resolvedStreet;
+    if (resolvedCity) {
+      state.cityCache.set(key, resolvedCity);
+      state.cityName = resolvedCity;
       renderHud();
     }
   }
