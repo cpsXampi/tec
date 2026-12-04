@@ -324,11 +324,20 @@ tr:hover td{background:rgba(59,130,246,.06)}
 .toast.err{color:#fecaca;border-color:var(--red)}
 </style>
 <style>
+  /* Ajustes de velocidade e precisão visual */
   #homeView { display: flex; flex-direction: column; gap: 12px; }
   #homeView.is-hidden { display: none !important; }
   #workspaceView { display: none; flex-direction: column; gap: 12px; }
   #workspaceView.is-active { display: flex !important; }
-  .sys-tile, .round-launch-btn { cursor: pointer; pointer-events: auto; }
+  .sys-tile, .round-launch-btn { cursor: pointer; }
+  .km-badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 7px; border-radius: 99px; font-size: 8px; font-weight: 900;
+    background: rgba(16,185,129,.16); border: 1px solid rgba(16,185,129,.42); color: var(--green2);
+  }
+  .km-badge.approx {
+    background: rgba(245,158,11,.16); border-color: rgba(245,158,11,.42); color: var(--warn);
+  }
 </style>
 </head>
 <body>
@@ -349,9 +358,12 @@ tr:hover td{background:rgba(59,130,246,.06)}
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
         <div>
           <div style="font-size:12px;font-weight:900;text-transform:uppercase;color:#fff;">Central Modular Operacional — 200 Sistemas Completos</div>
-          <div style="font-size:8.5px;color:var(--muted);margin-top:2px;">Clique no <b>botão redondo</b> (ou no cartão) de qualquer sistema para abrir a ferramenta. Use <b>← Voltar</b> para retornar.</div>
+          <div style="font-size:8.5px;color:var(--muted);margin-top:2px;">Clique no <b>botão redondo</b> (ou no cartão) de qualquer sistema para abrir. Use <b>← Voltar</b> para retornar.</div>
         </div>
-        <button class="btn-act ghost" id="btnResetDemo" type="button" style="padding:6px 10px;font-size:8px;">Restaurar Base Demo</button>
+        <div class="row" style="gap:5px;">
+          <button class="btn-act ghost" id="btnSyncNow" type="button" style="padding:6px 10px;font-size:8px;">GPS Agora</button>
+          <button class="btn-act ghost" id="btnResetDemo" type="button" style="padding:6px 10px;font-size:8px;">Restaurar Base Demo</button>
+        </div>
       </div>
 
       <div class="hub-stats">
@@ -407,7 +419,7 @@ tr:hover td{background:rgba(59,130,246,.06)}
 <script>
 (function() {
   const norm = s => String(s ?? '').trim().toUpperCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
     .replace(/[^A-Z0-9_ ]+/g, ' ').replace(/\s+/g, ' ');
 
   const parsePt = v => {
@@ -423,7 +435,7 @@ tr:hover td{background:rgba(59,130,246,.06)}
   };
 
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const escAttr = s => String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  const escAttr = s => String(s ?? '').replace(/\/g, '\\').replace(/'/g, "\'").replace(/"/g, '&quot;');
   const formatDist = dist => {
     const m = Math.max(0, Math.round(Number(dist) || 0));
     return m < 1000 ? `${m}m` : `${(m / 1000).toFixed(2).replace('.', ',')} km`;
@@ -435,7 +447,8 @@ tr:hover td{background:rgba(59,130,246,.06)}
   let ativosData = [];
   let kmDB_SP = [];
   let kmDB_RJ = [];
-  let pos = { lat: -22.8512, lon: -43.7744, acc: 500 };
+  let pos = { lat: -22.9245, lon: -45.4612, acc: 25, speed: 0, heading: 0 };
+  let gpsRealOk = false;
   let wsMap = null;
   let wsLayer = null;
   let activeCat = 'ALL';
@@ -456,10 +469,116 @@ tr:hover td{background:rgba(59,130,246,.06)}
     if (!el) return;
     el.className = 'toast ' + type + ' show';
     el.textContent = msg;
-    setTimeout(() => el.classList.remove('show'), 2200);
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2000);
   }
 
-  function loadDemo(notify = false) {
+  // =========================================================================
+  // CÁLCULO REAL DE KM SNV (PROJEÇÃO / INTERPOLAÇÃO ENTRE MARCOS ADJACENTES)
+  // =========================================================================
+  function calcRealKMFromDB(lat, lon, db, rodName) {
+    if (!Array.isArray(db) || !db.length || !Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+
+    // Filtra pontos dentro de ~15km para performance instantânea e ordena por distância
+    const nearby = db
+      .filter(p => Math.abs(p.lat - lat) < 0.16 && Math.abs(p.lon - lon) < 0.16)
+      .map(p => ({ ...p, d: hav(lat, lon, p.lat, p.lon) }))
+      .sort((a, b) => a.d - b.d);
+
+    const pool = nearby.length ? nearby : db.map(p => ({ ...p, d: hav(lat, lon, p.lat, p.lon) })).sort((a, b) => a.d - b.d);
+    const p1 = pool[0];
+    if (!p1) return null;
+
+    // Procura o segundo marco mais próximo com KM diferente para interpolar ao longo do segmento
+    const p2 = pool.find(item => item !== p1 && Math.abs(item.km - p1.km) > 0.001 && item.d < 4500);
+
+    if (p2) {
+      const segLen = hav(p1.lat, p1.lon, p2.lat, p2.lon);
+      const d1 = p1.d;
+      const d2 = p2.d;
+      if (segLen > 1) {
+        // Projeção aproximada ao longo da reta entre p1 e p2
+        let t = (d1 * d1 - d2 * d2 + segLen * segLen) / (2 * segLen * segLen);
+        t = Math.max(-0.25, Math.min(1.25, t));
+        const kmInterp = p1.km + t * (p2.km - p1.km);
+        const perpDist = Math.sqrt(Math.max(0, d1 * d1 - (t * segLen) * (t * segLen)));
+        return {
+          km: kmInterp,
+          rod: rodName,
+          distMarco: d1,
+          distEixo: perpDist,
+          interpolado: true,
+          marcoRef: p1.km,
+          marcoPar: p2.km
+        };
+      }
+    }
+
+    return {
+      km: p1.km,
+      rod: rodName,
+      distMarco: p1.d,
+      distEixo: p1.d,
+      interpolado: false,
+      marcoRef: p1.km,
+      marcoPar: null
+    };
+  }
+
+  function resolveKM(lat, lon, preferRod = null) {
+    const rSP = preferRod === 'RJ' ? null : calcRealKMFromDB(lat, lon, kmDB_SP, 'BR116/SP');
+    const rRJ = preferRod === 'SP' ? null : calcRealKMFromDB(lat, lon, kmDB_RJ, 'BR116/RJ');
+    if (rSP && rRJ) {
+      return rSP.distEixo <= rRJ.distEixo ? rSP : rRJ;
+    }
+    return rSP || rRJ || null;
+  }
+
+  function formatKmBadge(lat, lon, preferRod = null) {
+    const r = resolveKM(lat, lon, preferRod);
+    if (!r) return '<span class="km-badge approx">KM ---</span>';
+    const kmStr = r.km.toFixed(3).replace('.', ',');
+    const cls = r.interpolado ? 'km-badge' : 'km-badge approx';
+    const tag = r.interpolado ? 'SNV' : 'MARCO';
+    return `<span class="${cls}">KM ${kmStr} · ${r.rod} (${tag} · ${Math.round(r.distMarco)}m)</span>`;
+  }
+
+  function kmPlainText(lat, lon, preferRod = null) {
+    const r = resolveKM(lat, lon, preferRod);
+    if (!r) return '---';
+    return `${r.km.toFixed(3).replace('.', ',')} (${r.rod} · ${r.interpolado ? 'SNV' : 'Marco ' + r.marcoRef})`;
+  }
+
+  // =========================================================================
+  // CARGA DE DADOS REAIS (CSV) + DEMO
+  // =========================================================================
+  function findCol(headers, candidates) {
+    const normH = headers.map(h => norm(h));
+    for (const c of candidates) {
+      const idx = normH.indexOf(norm(c));
+      if (idx >= 0) return idx;
+    }
+    for (const c of candidates) {
+      const idx = normH.findIndex(h => h.includes(norm(c)));
+      if (idx >= 0) return idx;
+    }
+    return -1;
+  }
+
+  async function fetchCSV(names) {
+    for (const name of names) {
+      try {
+        const res = await fetch(name, { cache: 'no-store' });
+        if (res.ok) {
+          const txt = await res.text();
+          if (txt && txt.trim().length > 5) return txt;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function loadDemoData(notify = false) {
     posts = [
       { id: '1001', lat: -22.85120, lon: -43.77440, endereco: 'RODOVIA PRESIDENTE DUTRA - PISTA SUL - ITAGUAÍ/RJ', plaqueta: 'PLQ-RJ-101' },
       { id: '1002', lat: -22.85250, lon: -43.77610, endereco: 'RODOVIA PRESIDENTE DUTRA - CANTEIRO CENTRAL - ITAGUAÍ/RJ', plaqueta: 'PLQ-RJ-102' },
@@ -500,32 +619,138 @@ tr:hover td{background:rgba(59,130,246,.06)}
     if (notify) toast('Base demo restaurada!');
   }
 
-  function findNearestKM(lat, lon) {
-    const list = [
-      ...kmDB_SP.map(p => ({ ...p, rod: 'BR116/SP', d: hav(lat, lon, p.lat, p.lon) })),
-      ...kmDB_RJ.map(p => ({ ...p, rod: 'BR116/RJ', d: hav(lat, lon, p.lat, p.lon) }))
-    ].sort((a, b) => a.d - b.d);
-    return list[0] || null;
-  }
+  async function loadRealCSVs() {
+    try {
+      const tPosts = await fetchCSV(['dados.csv', 'Dados_Completos_Grupo_2_all.csv']);
+      if (tPosts) {
+        const sep = tPosts.includes(';') ? ';' : ',';
+        const lines = tPosts.split(/
+?
+/).filter(l => l.trim());
+        const h = lines.shift().split(sep);
+        const iId = findCol(h, ['id do nox', 'idnox', 'id']);
+        const iLat = findCol(h, ['latitude', 'lat']);
+        const iLon = findCol(h, ['longitude', 'lon', 'long']);
+        const iEnd = findCol(h, ['endereco', 'end']);
+        const iPlq = findCol(h, ['plaqueta', 'placa']);
+        const parsed = lines.map(l => {
+          const r = l.split(sep);
+          return {
+            id: String(r[iId] ?? '').trim().toUpperCase(),
+            lat: parsePt(r[iLat]),
+            lon: parsePt(r[iLon]),
+            endereco: String(r[iEnd] ?? '').trim(),
+            plaqueta: String(r[iPlq] ?? '').trim().toUpperCase()
+          };
+        }).filter(p => p.id && Number.isFinite(p.lat) && Number.isFinite(p.lon));
+        if (parsed.length) {
+          posts = parsed;
+          postIndex = new Map(posts.map(p => [p.id, p]));
+        }
+      }
 
-  function kmLabelFor(lat, lon) {
-    const n = findNearestKM(lat, lon);
-    return n ? `${n.km.toFixed(2).replace('.', ',')} (${n.rod})` : '---';
+      const tAtivos = await fetchCSV(['ativos116.csv', 'ativos 116.csv']);
+      if (tAtivos) {
+        const sep = tAtivos.includes(';') ? ';' : ',';
+        const lines = tAtivos.split(/
+?
+/).filter(l => l.trim());
+        const h = lines.shift().split(sep);
+        const iId = findCol(h, ['id', 'ativo', 'codigo']);
+        const iDesc = findCol(h, ['descricao', 'desc', 'equipamento']);
+        const iStatus = findCol(h, ['status', 'estado']);
+        const parsed = lines.map(l => {
+          const r = l.split(sep);
+          return {
+            id: String(r[iId] ?? '').trim().toUpperCase(),
+            descricao: String(r[iDesc] ?? '').trim().toUpperCase(),
+            status: String(r[iStatus] ?? '').trim().toUpperCase()
+          };
+        }).filter(a => a.id);
+        if (parsed.length) ativosData = parsed;
+      }
+
+      const [tSP, tRJ] = await Promise.all([
+        fetchCSV(['SNVBR116SPRJ.csv', 'br116sp.csv', 'BR116_SP.csv']),
+        fetchCSV(['SNVBR116RJ.csv', 'br116rj.csv', 'BR116_RJ.csv'])
+      ]);
+      const parseKm = txt => {
+        if (!txt) return [];
+        const sep = txt.includes(';') ? ';' : ',';
+        const lines = txt.split(/
+?
+/).filter(l => l.trim());
+        const h = lines.shift().split(sep);
+        const iKm = findCol(h, ['km']), iLat = findCol(h, ['lat', 'latitude']), iLon = findCol(h, ['lon', 'long', 'longitude']);
+        return lines.map(l => {
+          const r = l.split(sep);
+          return { km: parsePt(r[iKm]), lat: parsePt(r[iLat]), lon: parsePt(r[iLon]) };
+        }).filter(p => Number.isFinite(p.km) && Number.isFinite(p.lat) && Number.isFinite(p.lon)).sort((a, b) => a.km - b.km);
+      };
+      const pSP = parseKm(tSP), pRJ = parseKm(tRJ);
+      if (pSP.length) kmDB_SP = pSP;
+      if (pRJ.length) kmDB_RJ = pRJ;
+    } catch (e) {}
+    updateStats();
   }
 
   function updateStats() {
     document.getElementById('statPosts').textContent = posts.length;
     document.getElementById('statAtivos').textContent = ativosData.length;
     document.getElementById('statKmPts').textContent = kmDB_SP.length + kmDB_RJ.length;
-    const n = findNearestKM(pos.lat, pos.lon);
-    document.getElementById('topKmLive').textContent = n
-      ? `KM ${n.km.toFixed(2).replace('.', ',')} · ${n.rod}`
-      : `${pos.lat.toFixed(4)}, ${pos.lon.toFixed(4)}`;
+    const r = resolveKM(pos.lat, pos.lon);
+    const pill = document.getElementById('topKmLive');
+    if (pill) {
+      if (r) {
+        const src = gpsRealOk ? 'GPS' : 'REF';
+        pill.textContent = `${src} · KM ${r.km.toFixed(3).replace('.', ',')} · ${r.rod}`;
+      } else {
+        pill.textContent = `${pos.lat.toFixed(4)}, ${pos.lon.toFixed(4)}`;
+      }
+    }
+  }
+
+  function syncGPS(notify = false) {
+    if (!('geolocation' in navigator)) {
+      if (notify) toast('GPS indisponível no navegador', 'err');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(p => {
+      gpsRealOk = true;
+      pos = {
+        lat: p.coords.latitude,
+        lon: p.coords.longitude,
+        acc: p.coords.accuracy || 15,
+        speed: p.coords.speed || 0,
+        heading: p.coords.heading || 0
+      };
+      updateStats();
+      if (notify) toast(`GPS atualizado (±${Math.round(pos.acc)}m)`);
+    }, () => {
+      gpsRealOk = false;
+      updateStats();
+      if (notify) toast('Sem permissão/sinal GPS — usando referência', 'err');
+    }, { enableHighAccuracy: true, maximumAge: 1500, timeout: 6000 });
+
+    if (!syncGPS._watching) {
+      syncGPS._watching = true;
+      navigator.geolocation.watchPosition(p => {
+        gpsRealOk = true;
+        pos = {
+          lat: p.coords.latitude,
+          lon: p.coords.longitude,
+          acc: p.coords.accuracy || 15,
+          speed: p.coords.speed || 0,
+          heading: p.coords.heading || 0
+        };
+        updateStats();
+      }, () => {}, { enableHighAccuracy: true, maximumAge: 2000, timeout: 8000 });
+    }
   }
 
   function buildPostHTML(p, idx = null, dist = null) {
     const at = ativosData.find(a => a.id === p.id);
-    const kmTxt = kmLabelFor(p.lat, p.lon);
+    const kmBadge = formatKmBadge(p.lat, p.lon);
     return `<div class="post searched">
       <div class="post-top">
         <div style="flex:1;">
@@ -537,8 +762,8 @@ tr:hover td{background:rgba(59,130,246,.06)}
             ${at ? `<div class="system-data-sub" style="color:var(--green2)">Ativo: ${esc(at.descricao)} [${esc(at.status)}]</div>` : ''}
           </div>
           <div class="dynamic-data-box">
-            <div class="dynamic-data-header">Dados de Localização</div>
-            <div class="dynamic-data-content">KM (SNV): ${esc(kmTxt)}</div>
+            <div class="dynamic-data-header">Localização & KM Real</div>
+            <div class="dynamic-data-content">${kmBadge}</div>
             ${dist !== null ? `<div class="dynamic-data-sub">Distância: ${formatDist(dist)}</div>` : ''}
           </div>
           <p class="post-coords">${Number(p.lat).toFixed(5)}, ${Number(p.lon).toFixed(5)}</p>
@@ -556,14 +781,14 @@ tr:hover td{background:rgba(59,130,246,.06)}
     [2,'CORE','BUSCA','🔢','Busca Parcial de ID','Filtra IDs contendo dígitos'],
     [3,'CORE','BUSCA','🏷️','Busca Exata Plaqueta','Localiza pelo código exato'],
     [4,'CORE','BUSCA','🔤','Busca Parcial Plaqueta','Filtra plaquetas por trecho'],
-    [5,'CORE','GPS_KM','🛣️','Busca KM Geral','Busca KM em SP e RJ'],
-    [6,'CORE','GPS_KM','🟦','Busca KM Exclusiva SP','Consulta base SNV SP'],
-    [7,'CORE','GPS_KM','🟩','Busca KM Exclusiva RJ','Consulta base SNV RJ'],
+    [5,'CORE','GPS_KM','🛣️','Busca KM Geral','Busca KM em SP e RJ com interpolação SNV'],
+    [6,'CORE','GPS_KM','🟦','Busca KM Exclusiva SP','Consulta base SNV SP com precisão'],
+    [7,'CORE','GPS_KM','🟩','Busca KM Exclusiva RJ','Consulta base SNV RJ com precisão'],
     [8,'CORE','GPS_KM','⚖️','Comparador KM SP vs RJ','Compara marco nos 2 estados'],
     [9,'CORE','GPS_KM','📏','Validador Range SNV','Limites mínimo e máximo KM'],
-    [10,'CORE','MAPA','🧭','Coordenada Manual','Insere Lat/Lon e lista próximos'],
-    [11,'CORE','GPS_KM','📡','Monitor GPS Tempo Real','Posição e precisão GPS'],
-    [12,'CORE','GPS_KM','📍','KM Vivo pelo GPS','KM atual pela posição GPS'],
+    [10,'CORE','MAPA','🧭','Coordenada Manual','Insere Lat/Lon, vê KM real e lista próximos'],
+    [11,'CORE','GPS_KM','📡','Monitor GPS Tempo Real','Posição, precisão e KM real'],
+    [12,'CORE','GPS_KM','📍','KM Vivo pelo GPS','KM real atual pela posição GPS'],
     [13,'CORE','MAPA','🛰️','Mapa Satélite','Visão satélite interativa'],
     [14,'CORE','MAPA','🗺️','Mapa Urbano','Mapa de ruas OSM'],
     [15,'CORE','MAPA','⛶','Mapa Tela Cheia','Mapa expandido'],
@@ -591,8 +816,8 @@ tr:hover td{background:rgba(59,130,246,.06)}
     [37,'CORE','DADOS','📥','Importar CSV KM SP','Carrega base KM SP'],
     [38,'CORE','DADOS','📥','Importar CSV KM RJ','Carrega base KM RJ'],
     [39,'CORE','MAPA','📌','Marcador GPS Mapa','Centraliza posição atual'],
-    [40,'CORE','GPS_KM','🎯','KM Exato por Poste','Calcula KM SNV do ID'],
-    [41,'CORE','GPS_KM','🎯','KM Exato por Coord','Calcula KM SNV de Lat/Lon'],
+    [40,'CORE','GPS_KM','🎯','KM Exato por Poste','Calcula KM SNV real do ID'],
+    [41,'CORE','GPS_KM','🎯','KM Exato por Coord','Calcula KM SNV real de Lat/Lon'],
     [42,'CORE','CAMPO','⭕','Filtro por Raio (m)','Postes dentro do raio'],
     [43,'CORE','DADOS','📑','Tabela Geral Postes','Tabela completa de postes'],
     [44,'CORE','DADOS','📑','Tabela Geral Ativos','Tabela completa de ativos'],
@@ -600,7 +825,7 @@ tr:hover td{background:rgba(59,130,246,.06)}
     [46,'CORE','BUSCA','📍','Auditoria Sem Endereço','Postes sem endereço'],
     [47,'CORE','DADOS','📋','Ficha Técnica','Copia ficha do poste'],
     [48,'CORE','MAPA','🗺️','Mapa Multi-Postes','Plota postes no mapa'],
-    [49,'CORE','GPS_KM','🧭','Simulador GPS','Simula posição GPS'],
+    [49,'CORE','GPS_KM','🧭','Simulador GPS','Simula posição GPS e KM real'],
     [50,'CORE','DADOS','🧾','Relatório Técnico','Texto completo de ocorrência'],
     [51,'NEW','CAMPO','📝','Ordem de Serviço','Abre OS e envia WhatsApp'],
     [52,'NEW','CAMPO','✅','Checklist Inspeção','Vistoria técnica de poste'],
@@ -737,6 +962,7 @@ tr:hover td{background:rgba(59,130,246,.06)}
   function mountWorkspace(sys, body) {
     const id = sys.id;
 
+    // 1..4 e 29: Buscas rápidas
     if ([1, 2, 3, 4, 29].includes(id)) {
       body.innerHTML = `<div class="section-block">
         <div class="row">
@@ -762,10 +988,94 @@ tr:hover td{background:rgba(59,130,246,.06)}
         out.innerHTML = matches.slice(0, 20).map((p, i) => buildPostHTML(p, i, hav(pos.lat, pos.lon, p.lat, p.lon))).join('');
       };
       document.getElementById('btnRunSearch').onclick = run;
+      document.getElementById('qSearch').oninput = () => { if (document.getElementById('qSearch').value.length >= 2) run(); };
       document.getElementById('qSearch').onkeydown = e => { if (e.key === 'Enter') run(); };
       return;
     }
 
+    // 5..9, 11, 12, 40, 41: KM Real SNV e GPS
+    if ([5, 6, 7, 8, 9, 11, 12, 40, 41].includes(id)) {
+      const curR = resolveKM(pos.lat, pos.lon);
+      body.innerHTML = `<div class="section-block">
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">KM Atual (GPS/Ref)</div><div class="kpi-val">${curR ? curR.km.toFixed(3).replace('.', ',') : '---'}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Rodovia / Modo</div><div class="kpi-val">${curR ? `${curR.rod} · ${curR.interpolado ? 'SNV' : 'MARCO'}` : '---'}</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Lat / Lon</div><div class="kpi-val" style="font-size:11px;">${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)}</div></div>
+        </div>
+        <div class="row">
+          <input class="inp" id="kmInpA" value="${curR ? curR.km.toFixed(1) : '210'}" placeholder="KM ALVO OU LAT (EX: 210.5 OU -22.9245)">
+          <input class="inp" id="kmInpB" value="${pos.lon.toFixed(5)}" placeholder="LON (SE FOR COORDENADA)">
+          <button class="btn-act green" id="btnKmExec" type="button">Calcular KM Real</button>
+        </div>
+        <div id="kmOut"></div>
+      </div>`;
+
+      const calcAction = () => {
+        const a = document.getElementById('kmInpA').value;
+        const b = document.getElementById('kmInpB').value;
+        const latV = parsePt(a), lonV = parsePt(b);
+        const out = document.getElementById('kmOut');
+
+        if (id === 41 || (Math.abs(latV) <= 90 && Math.abs(lonV) <= 180 && a.includes('.'))) {
+          const r = resolveKM(latV, lonV, id === 6 ? 'SP' : id === 7 ? 'RJ' : null);
+          out.innerHTML = r
+            ? `<div class="card" style="color:var(--green2);font-weight:900;">KM REAL CALCULADO: ${r.km.toFixed(3).replace('.', ',')} (${r.rod}) · ${r.interpolado ? `Interpolado entre KM ${r.marcoRef} e ${r.marcoPar}` : `Marco mais próximo: KM ${r.marcoRef} (${Math.round(r.distMarco)}m)`}</div>`
+            : `<div class="card" style="color:var(--warn);font-weight:900;">Sem marcos SNV próximos para essas coordenadas.</div>`;
+          return;
+        }
+
+        const targetKm = parsePt(a);
+        if (isNaN(targetKm)) { toast('Informe um KM ou coordenada válida', 'err'); return; }
+        const pools = id === 6 ? [{ name: 'BR116/SP', db: kmDB_SP }]
+          : id === 7 ? [{ name: 'BR116/RJ', db: kmDB_RJ }]
+          : [{ name: 'BR116/SP', db: kmDB_SP }, { name: 'BR116/RJ', db: kmDB_RJ }];
+
+        let html = '';
+        for (const pObj of pools) {
+          if (!pObj.db.length) continue;
+          const sorted = [...pObj.db].sort((x, y) => Math.abs(x.km - targetKm) - Math.abs(y.km - targetKm));
+          const m = sorted[0];
+          const nearPosts = posts.map(p => ({ ...p, d: hav(m.lat, m.lon, p.lat, p.lon) })).sort((x, y) => x.d - y.d).slice(0, 3);
+          html += `<div class="card">
+            <div style="font-size:10px;font-weight:900;color:var(--accent2);">${pObj.name} · Marco mais próximo: KM ${m.km.toFixed(3).replace('.', ',')} (diff ${(targetKm - m.km).toFixed(3)} km)</div>
+            <div style="font-size:8.5px;color:var(--muted);margin-top:2px;">Coord Marco: ${m.lat.toFixed(5)}, ${m.lon.toFixed(5)}</div>
+            <div style="margin-top:8px;">${nearPosts.map((np, i) => buildPostHTML(np, i, np.d)).join('')}</div>
+          </div>`;
+        }
+        out.innerHTML = html || '<div class="card" style="color:var(--warn);font-weight:900;">Base SNV vazia para o trecho.</div>';
+      };
+
+      document.getElementById('btnKmExec').onclick = calcAction;
+      calcAction();
+      return;
+    }
+
+    // 10: Coordenada Manual com KM Real
+    if (id === 10) {
+      body.innerHTML = `<div class="section-block">
+        <div class="row">
+          <input class="inp" id="manLat" value="${pos.lat.toFixed(5)}" placeholder="LATITUDE (EX: -22.9245)">
+          <input class="inp" id="manLon" value="${pos.lon.toFixed(5)}" placeholder="LONGITUDE (EX: -45.4612)">
+          <button class="btn-act" id="btnManGo" type="button">Localizar & Ver KM</button>
+        </div>
+        <div id="manRes"></div>
+      </div>`;
+      const goMan = () => {
+        const la = parsePt(document.getElementById('manLat').value);
+        const lo = parsePt(document.getElementById('manLon').value);
+        if (isNaN(la) || isNaN(lo)) { toast('Coordenadas inválidas', 'err'); return; }
+        const near = posts.map(p => ({ ...p, d: hav(la, lo, p.lat, p.lon) })).sort((a, b) => a.d - b.d).slice(0, 5);
+        document.getElementById('manRes').innerHTML = `
+          <div class="card" style="margin-bottom:8px;">${formatKmBadge(la, lo)}</div>
+          ${near.map((p, i) => buildPostHTML(p, i, p.d)).join('')}
+        `;
+      };
+      document.getElementById('btnManGo').onclick = goMan;
+      goMan();
+      return;
+    }
+
+    // Mapas (13, 14, 15, 39, 48, 84, 85, 86, 87)
     if ([13, 14, 15, 39, 48, 84, 85, 86, 87].includes(id)) {
       body.innerHTML = `<div class="section-block">
         <div class="row">
@@ -788,19 +1098,23 @@ tr:hover td{background:rgba(59,130,246,.06)}
         setLyr(id === 14 ? 'osm' : 'sat');
         document.getElementById('btnLayerSat').onclick = () => setLyr('sat');
         document.getElementById('btnLayerOsm').onclick = () => setLyr('osm');
-        L.marker([pos.lat, pos.lon]).addTo(wsMap).bindPopup('Posição Atual');
+        L.marker([pos.lat, pos.lon]).addTo(wsMap).bindPopup(`Posição Atual · ${kmPlainText(pos.lat, pos.lon)}`);
         posts.forEach(p => {
           L.circleMarker([p.lat, p.lon], { radius: 6, color: '#3b82f6', fillColor: '#10b981', fillOpacity: 0.85 })
-            .addTo(wsMap).bindPopup(`ID ${p.id} · ${p.plaqueta}`);
+            .addTo(wsMap).bindPopup(`ID ${p.id} · KM ${kmPlainText(p.lat, p.lon)}`);
         });
         wsMap.on('click', e => {
           const near = posts.map(p => ({ ...p, d: hav(e.latlng.lat, e.latlng.lng, p.lat, p.lon) })).sort((a, b) => a.d - b.d)[0];
-          if (near) document.getElementById('mapDetail').innerHTML = buildPostHTML(near, null, near.d);
+          document.getElementById('mapDetail').innerHTML = `
+            <div class="card" style="margin-bottom:8px;">Clique: ${formatKmBadge(e.latlng.lat, e.latlng.lng)}</div>
+            ${near ? buildPostHTML(near, null, near.d) : ''}
+          `;
         });
-      }, 60);
+      }, 40);
       return;
     }
 
+    // Demais módulos com KM real calculado por linha e ação instantânea
     body.innerHTML = `<div class="section-block">
       <div class="row">
         <input class="inp" id="modInputA" value="100" placeholder="PARÂMETRO / VALOR / KM / ID">
@@ -810,12 +1124,12 @@ tr:hover td{background:rgba(59,130,246,.06)}
       <div id="modResult" class="card" style="font-size:11px;font-weight:900;color:var(--green2);">Pronto para executar.</div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>ID</th><th>Plaqueta</th><th>KM</th><th>Distância</th><th>Endereço</th></tr></thead>
+          <thead><tr><th>ID</th><th>Plaqueta</th><th>KM Real (SNV)</th><th>Distância</th><th>Endereço</th></tr></thead>
           <tbody>
-            ${posts.slice(0, 8).map(p => `<tr>
+            ${posts.slice(0, 10).map(p => `<tr>
               <td>${esc(p.id)}</td>
               <td>${esc(p.plaqueta)}</td>
-              <td>${esc(kmLabelFor(p.lat, p.lon))}</td>
+              <td>${formatKmBadge(p.lat, p.lon)}</td>
               <td>${formatDist(hav(pos.lat, pos.lon, p.lat, p.lon))}</td>
               <td>${esc(p.endereco)}</td>
             </tr>`).join('')}
@@ -847,9 +1161,15 @@ tr:hover td{background:rgba(59,130,246,.06)}
       return;
     }
 
+    if (t.closest('#btnSyncNow')) {
+      ev.preventDefault();
+      syncGPS(true);
+      return;
+    }
+
     if (t.closest('#btnResetDemo')) {
       ev.preventDefault();
-      loadDemo(true);
+      loadDemoData(true);
       renderGrid();
       return;
     }
@@ -869,7 +1189,12 @@ tr:hover td{background:rgba(59,130,246,.06)}
       ev.preventDefault();
       const p = postIndex.get(waBtn.getAttribute('data-wa-id'));
       if (p) {
-        const tx = `*RELATÓRIO TÉCNICO - APOIO CAMPO*\nID: ${p.id}\nPlaqueta: ${p.plaqueta}\nKM: ${kmLabelFor(p.lat, p.lon)}\nEndereço: ${p.endereco}\nMaps: https://maps.google.com/?q=${p.lat},${p.lon}`;
+        const tx = `*RELATÓRIO TÉCNICO - APOIO CAMPO*
+ID: ${p.id}
+Plaqueta: ${p.plaqueta}
+KM Real: ${kmPlainText(p.lat, p.lon)}
+Endereço: ${p.endereco}
+Maps: https://maps.google.com/?q=${p.lat},${p.lon}`;
         window.open('https://wa.me/?text=' + encodeURIComponent(tx), '_blank', 'noopener');
       }
       return;
@@ -886,8 +1211,11 @@ tr:hover td{background:rgba(59,130,246,.06)}
   const searchEl = document.getElementById('hubFilterInput');
   if (searchEl) searchEl.addEventListener('input', renderGrid);
 
-  loadDemo(false);
+  // Inicialização imediata + carga de CSVs reais + GPS
+  loadDemoData(false);
   renderGrid();
+  syncGPS(false);
+  loadRealCSVs().then(() => renderGrid());
   window.openSystem = openSystem;
   window.goHome = goHome;
 })();
