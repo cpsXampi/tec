@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07090c">
 <title>KM Report</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <style>
 :root{--bg:#07090c;--s1:#10141a;--s2:#171c24;--line:rgba(255,255,255,.12);--acc:#ffd600;--ok:#34d399;--warn:#fbbf24;--bad:#ef4444;--tx:#f2f2f4;--mu:#9ca3af;--sb:max(env(safe-area-inset-bottom),16px);--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -19,10 +18,11 @@ button{border:0;background:none;cursor:pointer}
 #cam{flex-direction:column;background:#000}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
-.hud{position:absolute;z-index:5;max-width:min(76vw,360px);background:rgba(4,90,64,.84);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 13px;top:calc(12px + var(--st));left:12px}
+.hud{position:absolute;z-index:5;max-width:min(78vw,370px);background:rgba(4,90,64,.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 13px;top:calc(12px + var(--st));left:12px}
 .hud small{display:block;font-size:10.5px;color:#bbf7d0;letter-spacing:.02em}
 .hud b{display:block;font-size:25px;line-height:1.12;overflow-wrap:anywhere}
 .hud .acc{font-size:11px;color:#bbf7d0;margin-top:3px;line-height:1.3}
+.hud .coords{font-size:11px;color:#dcfce7;margin-top:2px;line-height:1.3}
 .hud .address{font-size:11.5px;color:#fff;margin-top:4px;line-height:1.25}
 .hud .address a{color:#bbf7d0;font-size:9.5px}
 .hud.outside{background:rgba(30,41,59,.88)}
@@ -30,29 +30,15 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 .chip{position:absolute;z-index:5;top:calc(12px + var(--st));right:12px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
 .pill{background:rgba(0,0,0,.68);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700}
-.pill.rec{display:none;color:#fff;align-items:center;gap:7px}
-.pill.rec.on{display:flex}
-.pill.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--bad);animation:blink 1s infinite}
-@keyframes blink{50%{opacity:.15}}
 .lbl{width:168px;background:rgba(0,0,0,.68);border:1px solid rgba(255,214,0,.45);border-radius:11px;padding:7px 11px;font-size:12.5px}
 
-.bar{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:26px 16px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;flex-direction:column;gap:12px;align-items:center;transition:opacity .18s ease}
-body.clean .bar,body.clean .lbl,body.clean .target-id{opacity:0;pointer-events:none}
-
-.modes{display:flex;background:rgba(0,0,0,.65);border:1px solid var(--line);border-radius:22px;padding:3px}
-.modes button{padding:7px 15px;border-radius:18px;font-size:12.5px;font-weight:700;color:var(--mu)}
-.modes button[aria-pressed=true]{background:var(--acc);color:#000}
-
-.row{display:flex;align-items:center;justify-content:center;gap:24px;width:100%}
-.rb{width:48px;height:48px;border-radius:50%;background:rgba(0,0,0,.6);border:1px solid var(--line);display:grid;place-items:center}
+.bar{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:24px 16px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;flex-direction:column;gap:10px;align-items:center}
+.row{display:flex;align-items:center;justify-content:center;gap:28px;width:100%}
+.rb{width:50px;height:50px;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid var(--line);display:grid;place-items:center}
 .rb svg{width:22px;height:22px}
-.camera-icon{width:23px;height:23px;display:block}
-#shut{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;box-shadow:0 4px 20px rgba(0,0,0,.5)}
-#shut i{width:60px;height:60px;border-radius:50%;background:#fff;transition:all .12s}
-#shut:active i{transform:scale(.9)}
-#shut.rec i{background:var(--bad);border-radius:14px;width:34px;height:34px}
-#snap{visibility:hidden}
-#snap.on{visibility:visible}
+#shut{width:80px;height:80px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+#shut i{width:62px;height:62px;border-radius:50%;background:#fff;transition:transform .1s ease}
+#shut:active i{transform:scale(.88)}
 
 .cam-banner{position:fixed;inset:0;z-index:15;background:rgba(7,9,12,.92);display:none;align-items:center;justify-content:center;padding:20px}
 .cam-banner.on{display:flex}
@@ -113,6 +99,7 @@ body.clean .bar,body.clean .lbl,body.clean .target-id{opacity:0;pointer-events:n
     <small id="locationTitle">KM atual</small>
     <b id="km">KM ---</b>
     <div class="acc" id="gps">Aguardando GPS…</div>
+    <div class="coords" id="coords" hidden></div>
     <div class="address" id="address" hidden></div>
     <div class="asset-hud" id="assetHud" hidden>
       <div class="asset-info">
@@ -129,25 +116,17 @@ body.clean .bar,body.clean .lbl,body.clean .target-id{opacity:0;pointer-events:n
   </div>
 
   <div class="chip">
-    <div class="pill rec" id="rec">Gravando</div>
     <input id="lbl" class="lbl" placeholder="Etiqueta (opcional)" maxlength="80">
     <input id="targetId" class="target-id" placeholder="Buscar ID / Plaqueta" maxlength="40" autocomplete="off" hidden>
   </div>
 
   <div class="bar">
-    <div class="modes" role="group" aria-label="Modo">
-      <button data-m="foto" aria-pressed="true">Foto</button>
-      <button data-m="video" aria-pressed="false">Vídeo</button>
-      <button data-m="pdf" aria-pressed="false">Relatório PDF</button>
-    </div>
     <div class="row">
       <button class="rb" id="gear" aria-label="Ajustes">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
       </button>
-      <button id="shut" aria-label="Capturar"><i></i></button>
-      <button class="rb" id="snap" aria-label="Tirar foto durante o relatório" title="Tirar foto">
-        <svg class="camera-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3.5"/></svg>
-      </button>
+      <button id="shut" aria-label="Tirar foto"><i></i></button>
+      <div style="width:50px;height:50px" aria-hidden="true"></div>
     </div>
   </div>
 </section>
@@ -178,11 +157,12 @@ body.clean .bar,body.clean .lbl,body.clean .target-id{opacity:0;pointer-events:n
     </div>
 
     <div class="checkgroup">
-      <div class="checkgroup-title">Informações na imagem e no vídeo</div>
-      <label class="checkrow" for="showKm"><input id="showKm" type="checkbox" checked><span>Incluir KM</span></label>
-      <label class="checkrow" for="showDate"><input id="showDate" type="checkbox" checked><span>Incluir data e hora</span></label>
-      <label class="checkrow" for="showGps"><input id="showGps" type="checkbox" checked><span>Incluir localização (GPS / endereço)</span></label>
-      <label class="checkrow" for="showLabel"><input id="showLabel" type="checkbox" checked><span>Incluir etiqueta</span></label>
+      <div class="checkgroup-title">Informações na tela e na foto</div>
+      <label class="checkrow" for="showKm"><input id="showKm" type="checkbox" checked><span>Mostrar KM</span></label>
+      <label class="checkrow" for="showDate"><input id="showDate" type="checkbox" checked><span>Mostrar data e hora</span></label>
+      <label class="checkrow" for="showCoords"><input id="showCoords" type="checkbox" checked><span>Mostrar coordenadas GPS</span></label>
+      <label class="checkrow" for="showAddress"><input id="showAddress" type="checkbox" checked><span>Mostrar endereço (fora da rodovia)</span></label>
+      <label class="checkrow" for="showLabel"><input id="showLabel" type="checkbox" checked><span>Mostrar etiqueta</span></label>
     </div>
 
     <div class="checkgroup">
@@ -194,7 +174,7 @@ body.clean .bar,body.clean .lbl,body.clean .target-id{opacity:0;pointer-events:n
       <div class="checkgroup-title">Equipamentos / Postes</div>
       <label class="checkrow" for="showAsset"><input id="showAsset" type="checkbox"><span>Mostrar ID e plaqueta mais próxima em tempo real</span></label>
       <label class="checkrow" for="showCompass"><input id="showCompass" type="checkbox"><span>Mostrar mini seta bússola para o ID</span></label>
-      <label class="checkrow" for="stampAsset"><input id="stampAsset" type="checkbox"><span>Gravar ID e plaqueta na foto / vídeo / PDF</span></label>
+      <label class="checkrow" for="stampAsset"><input id="stampAsset" type="checkbox"><span>Gravar ID e plaqueta na foto</span></label>
       <div class="fld" style="margin-top:10px">
         <label for="targetIdSet">Apontar bússola para ID ou plaqueta (vazio = mais próximo)</label>
         <input id="targetIdSet" class="inp" maxlength="40" placeholder="Ex.: 1045 (opcional)" autocomplete="off">
@@ -202,8 +182,6 @@ body.clean .bar,body.clean .lbl,body.clean .target-id{opacity:0;pointer-events:n
     </div>
 
     <div class="fld"><label for="camSel">Câmera</label><select id="camSel" class="inp"></select></div>
-    <div class="fld"><label for="int">Intervalo entre fotos do relatório (ms)</label><input id="int" class="inp" type="number" min="100" step="50" value="200"></div>
-    <div class="fld"><label for="lote">Fotos por PDF</label><input id="lote" class="inp" type="number" min="1" max="500" value="150"></div>
     <button class="btn pri" id="closeSet">Fechar</button>
   </div>
 </div>
@@ -232,16 +210,6 @@ const S = {
   address: '',
   dir: null,
   stream: null,
-  mode: 'foto',
-  cap: false,
-  rec: null,
-  buf: [],
-  batch: 1,
-  queue: [],
-  busy: false,
-  saved: 0,
-  timer: null,
-  lock: null,
   tt: 0,
   lastGeoRequest: 0,
   lastGeoPoint: null,
@@ -261,7 +229,7 @@ const safeName = (s = '') =>
     .trim()
     .replace(/\s+/g, '_')
     .replace(/[<>:"/\\|?*,]+/g, '-')
-    .replace(/_+/g, '_') || 'arquivo';
+    .replace(/_+/g, '_') || 'foto';
 
 const pad = n => String(n).padStart(2, '0');
 const stamp = (d = new Date()) =>
@@ -272,7 +240,7 @@ function toast(m, err = false) {
   t.textContent = m;
   t.className = err ? 'err show' : 'show';
   clearTimeout(S.tt);
-  S.tt = setTimeout(() => { t.className = ''; }, 1600);
+  S.tt = setTimeout(() => { t.className = ''; }, 1500);
 }
 
 function flashShutter() {
@@ -283,13 +251,12 @@ function flashShutter() {
 
 function persist() {
   try {
-    localStorage.setItem('kmr', JSON.stringify({
+    localStorage.setItem('kmr_foto', JSON.stringify({
       label: $('label').value,
-      int: $('int').value,
-      lote: $('lote').value,
       showKm: $('showKm').checked,
       showDate: $('showDate').checked,
-      showGps: $('showGps').checked,
+      showCoords: $('showCoords').checked,
+      showAddress: $('showAddress').checked,
       showLabel: $('showLabel').checked,
       showKmFar: $('showKmFar').checked,
       showAsset: $('showAsset').checked,
@@ -301,18 +268,18 @@ function persist() {
 }
 
 const cfg = (() => {
-  try { return JSON.parse(localStorage.getItem('kmr') || '{}'); }
+  try { return JSON.parse(localStorage.getItem('kmr_foto') || localStorage.getItem('kmr') || '{}'); }
   catch { return {}; }
 })();
 
-['label', 'int', 'lote'].forEach(k => {
-  if (cfg[k] !== undefined && cfg[k] !== null) $(k).value = cfg[k];
-});
+if (typeof cfg.label === 'string') $('label').value = cfg.label;
 
-const oldMeta = typeof cfg.showMeta === 'boolean' ? cfg.showMeta : true;
-['showKm', 'showDate', 'showGps', 'showLabel'].forEach(k => {
-  $(k).checked = typeof cfg[k] === 'boolean' ? cfg[k] : oldMeta;
+['showKm', 'showDate', 'showCoords', 'showAddress', 'showLabel'].forEach(k => {
+  if (typeof cfg[k] === 'boolean') $(k).checked = cfg[k];
 });
+if (typeof cfg.showCoords !== 'boolean' && typeof cfg.showGps === 'boolean') $('showCoords').checked = cfg.showGps;
+if (typeof cfg.showAddress !== 'boolean' && typeof cfg.showGps === 'boolean') $('showAddress').checked = cfg.showGps;
+
 if (typeof cfg.showKmFar === 'boolean') $('showKmFar').checked = cfg.showKmFar;
 if (typeof cfg.showAsset === 'boolean') $('showAsset').checked = cfg.showAsset;
 if (typeof cfg.showCompass === 'boolean') $('showCompass').checked = cfg.showCompass;
@@ -326,10 +293,12 @@ $('lbl').value = $('label').value;
 $('lbl').oninput = e => { $('label').value = e.target.value; persist(); };
 $('targetId').oninput = e => { $('targetIdSet').value = e.target.value; persist(); refreshAssetState(); };
 $('targetIdSet').oninput = e => { $('targetId').value = e.target.value; persist(); refreshAssetState(); };
-['label', 'int', 'lote'].forEach(k => $(k).addEventListener('input', persist));
-['showKm', 'showDate', 'showGps', 'showLabel', 'showKmFar'].forEach(k =>
+$('label').addEventListener('input', persist);
+
+['showKm', 'showDate', 'showCoords', 'showAddress', 'showLabel', 'showKmFar'].forEach(k =>
   $(k).addEventListener('change', () => { persist(); updateLocationUI(); })
 );
+
 ['showAsset', 'showCompass', 'stampAsset'].forEach(k =>
   $(k).addEventListener('change', () => {
     persist();
@@ -581,6 +550,7 @@ function addressFromResult(data) {
 function geoCacheKey(lat, lon) { return `${lat.toFixed(3)},${lon.toFixed(3)}`; }
 
 function requestAddress() {
+  if (!$('showAddress').checked) return;
   if (S.dist === null || S.dist <= OUTSIDE_LIMIT_M || S.acc === null) return;
   const key = geoCacheKey(S.lat, S.lon);
   const cached = S.geoCache.get(key);
@@ -589,7 +559,7 @@ function requestAddress() {
   clearTimeout(S.geoTimer);
   const wait = Math.max(0, 1200 - (Date.now() - S.lastGeoRequest));
   S.geoTimer = setTimeout(async () => {
-    if (S.dist === null || S.dist <= OUTSIDE_LIMIT_M) return;
+    if (!$('showAddress').checked || S.dist === null || S.dist <= OUTSIDE_LIMIT_M) return;
     const lat = S.lat, lon = S.lon, requestKey = geoCacheKey(lat, lon), seq = ++S.geoSeq;
     S.lastGeoRequest = Date.now();
     S.lastGeoPoint = { lat, lon };
@@ -617,17 +587,34 @@ function refreshNearest() {
   if (S.dist !== null && S.dist > OUTSIDE_LIMIT_M) requestAddress();
 }
 
-function updateLocationUI() {
+function getDisplayState() {
   const outside = S.dist !== null && S.dist > OUTSIDE_LIMIT_M;
   const showFarKm = $('showKmFar').checked;
-  const kmIsShown = !outside || showFarKm;
-  $('hud').classList.toggle('outside', outside && !showFarKm);
-  $('locationTitle').textContent = outside && !showFarKm ? 'Localização atual' : 'KM atual';
-  $('km').textContent = outside && !showFarKm ? 'Fora da rodovia (> 300 m)' : (S.km === '---' ? 'KM ---' : `KM ${S.km}`);
+  const kmIsShown = $('showKm').checked && (!outside || showFarKm);
+  const kmLabel = outside && !showFarKm
+    ? 'Fora da rodovia (> 300 m)'
+    : (S.km === '---' ? 'KM ---' : `KM ${S.km}`);
+  const coordsText = $('showCoords').checked
+    ? (S.acc === null ? 'Coord: aguardando…' : `${S.lat.toFixed(6)}, ${S.lon.toFixed(6)}`)
+    : '';
+  const addressText = ($('showAddress').checked && outside && S.address) ? S.address : '';
+  return { outside, kmIsShown, kmLabel, coordsText, addressText };
+}
+
+function updateLocationUI() {
+  const { outside, kmIsShown, kmLabel, coordsText, addressText } = getDisplayState();
+  $('hud').classList.toggle('outside', outside && !$('showKmFar').checked);
+  $('locationTitle').textContent = (outside && !$('showKmFar').checked) ? 'Localização atual' : 'KM atual';
+  $('km').hidden = !$('showKm').checked;
+  $('km').textContent = kmLabel;
   $('gps').textContent = S.acc === null ? 'Aguardando GPS…' : `Precisão GPS ±${Math.round(S.acc)} m`;
-  $('address').hidden = !(outside && S.address);
-  if (outside && S.address) {
-    $('address').innerHTML = `${escapeHtml(S.address)}<br><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Endereço © OpenStreetMap</a>`;
+
+  $('coords').hidden = !coordsText;
+  if (coordsText) $('coords').textContent = coordsText;
+
+  $('address').hidden = !addressText;
+  if (addressText) {
+    $('address').innerHTML = `${escapeHtml(addressText)}<br><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Endereço © OpenStreetMap</a>`;
   }
   return { outside, kmIsShown };
 }
@@ -700,7 +687,7 @@ $('pick').onclick = async () => {
   }
 };
 
-function save(blob, name, silent = false) {
+function save(blob, name) {
   const cleanName = safeName(name);
   S.saveChain = S.saveChain.then(async () => {
     if (S.dir) {
@@ -709,7 +696,7 @@ function save(blob, name, silent = false) {
         const w = await fh.createWritable();
         await w.write(blob);
         await w.close();
-        if (!silent) toast('Salvo: ' + cleanName);
+        toast('Salvo: ' + cleanName);
         return true;
       } catch (e) {
         console.error(e);
@@ -724,7 +711,7 @@ function save(blob, name, silent = false) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    if (!silent) toast('Salvo: ' + cleanName);
+    toast('Salvo: ' + cleanName);
     return true;
   });
   return S.saveChain;
@@ -754,7 +741,7 @@ async function autoStartCamera() {
     if ($('showCompass').checked) enableCompass();
     refreshAssetState();
   } catch (e) {
-    $('camMsg').textContent = 'Toque abaixo para liberar o acesso à câmera (' + (e?.message || 'permissão necessária') + ').';
+    $('camMsg').textContent = 'Toque abaixo para liberar a câmera (' + (e?.message || 'permissão necessária') + ').';
     $('camBanner').classList.add('on');
   }
 }
@@ -785,19 +772,7 @@ function pinchZoom() {
 $('gear').onclick = () => $('set').classList.add('on');
 $('closeSet').onclick = () => $('set').classList.remove('on');
 
-function updateModeUI() {
-  document.querySelectorAll('.modes button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.m === S.mode)));
-}
-
-document.querySelectorAll('.modes button').forEach(b => {
-  b.onclick = () => {
-    if (S.cap || S.rec) return toast('Finalize a captura antes de trocar o modo', 1);
-    S.mode = b.dataset.m;
-    updateModeUI();
-  };
-});
-
-/* Desenho do quadro e informações na imagem */
+/* Desenho da foto: KM exatamente como exibido na tela */
 function frame(maxWidth = 1920) {
   const v = $('v');
   if (!v || !v.videoWidth || !v.videoHeight) return null;
@@ -806,16 +781,20 @@ function frame(maxWidth = 1920) {
   const h = cv.height = Math.round(v.videoHeight * scale);
   cx.drawImage(v, 0, 0, w, h);
 
-  const { outside, kmIsShown } = updateLocationUI();
+  const { outside, kmIsShown, kmLabel, coordsText, addressText } = getDisplayState();
   const lines = [];
 
-  if ($('showKm').checked && kmIsShown && S.km !== '---') {
-    lines.push({ text: `KM ${S.km}`, large: true });
+  if (kmIsShown) {
+    lines.push({ text: kmLabel, large: true });
+  } else if ($('showKm').checked && outside && !$('showKmFar').checked) {
+    lines.push({ text: 'Fora da rodovia (> 300 m)', large: true });
   }
 
-  if (outside && $('showGps').checked && S.address) {
-    lines.push({ text: S.address });
-  } else if ($('showDate').checked) {
+  if (addressText) {
+    lines.push({ text: addressText });
+  }
+
+  if ($('showDate').checked) {
     lines.push({ text: new Date().toLocaleString('pt-BR') });
   }
 
@@ -824,14 +803,13 @@ function frame(maxWidth = 1920) {
     if (act) lines.push({ text: `Poste ID: ${act.id || '---'} · Plaqueta: ${act.plaqueta || 'S/N'}` });
   }
 
-  if ($('showGps').checked) {
-    const accTxt = S.acc !== null ? `Precisão GPS ±${Math.round(S.acc)} m` : 'Aguardando GPS…';
-    const coordTxt = S.acc !== null ? `${S.lat.toFixed(6)}, ${S.lon.toFixed(6)}` : 'Sem coordenada';
-    lines.push({ text: `${accTxt} · ${coordTxt}`, small: true });
+  if (coordsText) {
+    const accTxt = S.acc !== null ? `±${Math.round(S.acc)} m` : '';
+    lines.push({ text: accTxt ? `Coord: ${coordsText} (${accTxt})` : `Coord: ${coordsText}`, small: true });
   }
 
   if (lines.length) {
-    const bh = h * 0.21;
+    const bh = h * 0.22;
     const g = cx.createLinearGradient(0, h - bh, 0, h);
     g.addColorStop(0, 'rgba(0,0,0,0)');
     g.addColorStop(0.25, 'rgba(0,0,0,.58)');
@@ -844,13 +822,13 @@ function frame(maxWidth = 1920) {
     let y = h - Math.round(h * 0.02);
     for (let i = lines.length - 1; i >= 0; i--) {
       const line = lines[i];
-      cx.fillStyle = line.large ? '#fff' : (line.small ? 'rgba(255,255,255,.72)' : 'rgba(255,255,255,.9)');
-      let fontSize = Math.round(bh * 0.15);
-      if (line.large) fontSize = Math.round(bh * 0.24);
-      if (line.small) fontSize = Math.round(bh * 0.12);
+      cx.fillStyle = line.large ? '#fff' : (line.small ? 'rgba(255,255,255,.74)' : 'rgba(255,255,255,.92)');
+      let fontSize = Math.round(bh * 0.145);
+      if (line.large) fontSize = Math.round(bh * 0.23);
+      if (line.small) fontSize = Math.round(bh * 0.115);
       cx.font = line.large ? `bold ${fontSize}px Arial,sans-serif` : `${fontSize}px Arial,sans-serif`;
       cx.fillText(line.text, 20, y, w - 40);
-      y -= line.large ? Math.round(bh * 0.30) : (line.small ? Math.round(bh * 0.15) : Math.round(bh * 0.20));
+      y -= line.large ? Math.round(bh * 0.28) : (line.small ? Math.round(bh * 0.145) : Math.round(bh * 0.185));
     }
   }
 
@@ -882,175 +860,22 @@ function frame(maxWidth = 1920) {
 
 const toBlob = q => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
 
-$('shut').onclick = () => {
-  navigator.vibrate?.(18);
-  ({ foto: photo, video: toggleVideo, pdf: togglePdf })[S.mode]?.();
-};
-
-async function photo() {
+async function takePhoto() {
   if (!frame(1920)) return toast('Câmera ainda iniciando…', 1);
+  navigator.vibrate?.(18);
   flashShutter();
-  const b = await toBlob(0.9);
-  if (b) save(b, `FOTO_KM_${S.km}_${stamp()}.jpg`);
+  const b = await toBlob(0.92);
+  if (b) save(b, `FOTO_${kmLabelForFile()}_${stamp()}.jpg`);
 }
 
-$('snap').onclick = e => {
-  e.stopPropagation();
-  if (!frame(1920)) return;
-  flashShutter();
-  toBlob(0.9).then(b => b && save(b, `FOTO_EXTRA_KM_${S.km}_${stamp()}.jpg`));
-};
-
-/* Gravação de vídeo */
-let vidLoop = 0;
-function toggleVideo() {
-  if (S.rec) { S.rec.stop(); return; }
-  if (!frame(1280)) return toast('Câmera ainda iniciando…', 1);
-  const cs = cv.captureStream ? cv.captureStream(25) : null;
-  if (!cs) return toast('Gravação não suportada neste navegador', 1);
-  const mt = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
-  let r;
-  try { r = new MediaRecorder(cs, { mimeType: mt || undefined, videoBitsPerSecond: 5e6 }); }
-  catch (_) { return toast('Gravação não suportada neste navegador', 1); }
-  const ini = stamp();
-  const km0 = S.km;
-  const ch = [];
-  r.ondataavailable = e => e.data.size && ch.push(e.data);
-  r.onstop = async () => {
-    cancelAnimationFrame(vidLoop);
-    S.rec = null;
-    setRec(false);
-    await save(new Blob(ch, { type: r.mimeType || 'video/webm' }), `VIDEO_KM_${km0}_${ini}_a_${stamp()}.webm`);
-  };
-  r.start(1000);
-  S.rec = r;
-  setRec(true, 'Gravando vídeo');
-  (function d() { frame(1280); vidLoop = requestAnimationFrame(d); })();
+function kmLabelForFile() {
+  const { outside, kmLabel } = getDisplayState();
+  if (outside && !$('showKmFar').checked) return 'FORA_RODOVIA';
+  return kmLabel.replace(/\s+/g, '_');
 }
 
-function setRec(on, t) {
-  $('rec').classList.toggle('on', on);
-  if (t) $('rec').textContent = t;
-  $('shut').classList.toggle('rec', on);
-  $('snap').classList.toggle('on', on && S.mode === 'pdf');
-  document.body.classList.toggle('clean', !!(on && S.mode === 'pdf'));
-  if (on) navigator.wakeLock?.request('screen').then(l => { S.lock = l; }).catch(() => {});
-  else { S.lock?.release?.(); S.lock = null; }
-}
+$('shut').onclick = takePhoto;
 
-/* Relatório PDF em lotes */
-const lim = () => Math.max(parseInt($('lote').value) || 150, 1);
-const upd = () => { if (S.cap) $('rec').textContent = `Lote ${S.batch} · ${S.buf.length}/${lim()}`; };
-
-function togglePdf() { S.cap ? stopPdf() : startPdf(); }
-
-function startPdf() {
-  if (!window.jspdf) return toast('jsPDF ainda carregando, tente de novo', 1);
-  S.cap = true;
-  S.buf = [];
-  S.queue = [];
-  S.batch = 1;
-  S.saved = 0;
-  setRec(true);
-  upd();
-  loop();
-}
-
-function loop() {
-  if (!S.cap) return;
-  const start = performance.now();
-  if (frame(1280)) {
-    toBlob(0.8).then(async b => {
-      if (!S.cap || !b) return;
-      S.buf.push({ u8: new Uint8Array(await b.arrayBuffer()), km: S.km });
-      if (S.buf.length >= lim()) rotate();
-      upd();
-    }).catch(() => {});
-  }
-  clearTimeout(S.timer);
-  const interval = Math.max(parseInt($('int').value) || 200, 100);
-  S.timer = setTimeout(loop, Math.max(0, interval - (performance.now() - start)));
-}
-
-function rotate() {
-  if (!S.buf.length) return;
-  S.queue.push({ p: S.buf, n: S.batch });
-  S.buf = [];
-  S.batch++;
-  runQueue();
-}
-
-async function stopPdf() {
-  if (!S.cap) return;
-  S.cap = false;
-  clearTimeout(S.timer);
-  $('shut').disabled = true;
-  toast('Salvando lotes pendentes…');
-  rotate();
-  await runQueue();
-  while (S.busy || S.queue.length) await new Promise(r => setTimeout(r, 100));
-  setRec(false);
-  $('shut').disabled = false;
-  toast(`Sessão finalizada: ${S.saved} PDF(s)`);
-}
-
-async function runQueue() {
-  if (S.busy) return;
-  S.busy = true;
-  try {
-    while (S.queue.length) {
-      await makePdf(S.queue.shift());
-      S.saved++;
-      await new Promise(r => setTimeout(r, 0));
-    }
-  } catch (e) {
-    console.error(e);
-    toast('Falha ao gerar PDF', 1);
-  } finally {
-    S.busy = false;
-  }
-}
-
-async function makePdf({ p, n }) {
-  const { jsPDF } = window.jspdf;
-  const probe = new jsPDF();
-  const props = probe.getImageProperties(p[0].u8);
-  const w = props.width || 1280;
-  const h = props.height || 720;
-  const orient = w >= h ? 'landscape' : 'portrait';
-  const doc = new jsPDF({ orientation: orient, unit: 'px', format: [w, h], compress: true, hotfixes: ['px_scaling'] });
-
-  for (let i = 0; i < p.length; i++) {
-    if (i > 0) doc.addPage([w, h], orient);
-    doc.addImage(p[i].u8, 'JPEG', 0, 0, w, h, undefined, 'FAST');
-    p[i].u8 = null;
-  }
-
-  const kmIni = p[0]?.km || '---';
-  const kmFim = p[p.length - 1]?.km || '---';
-  await save(doc.output('blob'), `Relatorio_Lote_${n}_KM_${kmIni}_a_${kmFim}.pdf`);
-}
-
-$('cam').addEventListener('click', e => {
-  if (S.cap && !e.target.closest('button,input,select')) {
-    document.body.classList.toggle('clean');
-  }
-});
-
-window.addEventListener('beforeunload', e => {
-  if (S.cap || S.rec || S.busy || S.queue.length) {
-    e.preventDefault();
-    e.returnValue = '';
-  }
-});
-
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && (S.cap || S.rec)) {
-    navigator.wakeLock?.request('screen').then(l => { S.lock = l; }).catch(() => {});
-  }
-});
-
-updateModeUI();
 updateLocationUI();
 refreshAssetState();
 autoStartCamera();
