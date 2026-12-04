@@ -505,7 +505,7 @@
 
   function formatKmNumber(val) {
     if (!Number.isFinite(val)) return '';
-    return (Math.round(val * 100) / 100).toFixed(2).replace('.', ',');
+    return (Math.round(val * 1000) / 1000).toFixed(3).replace('.', ',');
   }
 
   function getKmText() {
