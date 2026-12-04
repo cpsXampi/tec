@@ -25,7 +25,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hud .coords{font-size:11px;color:#dcfce7;margin-top:2px;line-height:1.25}
 
 .top-right{position:absolute;z-index:5;top:calc(12px + var(--st));right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.wa-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:18px;background:rgba(16,20,26,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:11.5px;font-weight:700;color:#e5e7eb;max-width:210px}
+.wa-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 11px;border-radius:18px;background:rgba(16,20,26,.72);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:11.5px;font-weight:700;color:#e5e7eb;max-width:215px}
 .wa-btn.on{background:rgba(37,211,102,.24);border-color:rgba(37,211,102,.7);color:#dcfce7}
 .wa-btn svg{width:15px;height:15px;flex:none}
 .wa-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -85,9 +85,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   </div>
 
   <div class="top-right">
-    <button type="button" class="wa-btn" id="waBtn" aria-label="Escolher número do WhatsApp para envio automático">
+    <button type="button" class="wa-btn" id="waBtn" aria-label="Configurar endereço do grupo WhatsApp">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2Zm5.82 14.02c-.24.68-1.41 1.3-1.94 1.38-.51.08-1.15.11-1.85-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.76-2.18 1.03-2.48.27-.3.6-.37.8-.37.2 0 .4.01.58.02.19.01.43-.07.68.52.24.58.82 2 .89 2.15.07.15.12.32.02.52-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.2-.29.39-.24.66-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38Z"/></svg>
-      <span id="waLabel">WhatsApp</span>
+      <span id="waLabel">Grupo WhatsApp</span>
     </button>
     <div class="cam-strip" id="camStrip" aria-label="Câmeras disponíveis"></div>
   </div>
@@ -105,14 +105,18 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <div class="modal" id="waModal">
   <div class="card">
-    <h1>Número automático no WhatsApp</h1>
-    <p class="sub">Informe o número com DDD (ex.: 5512999999999). Ao tirar a foto, o sistema salva e dispara o envio direto sem texto ou descrição por cima.</p>
+    <h1>Endereço do grupo WhatsApp</h1>
+    <p class="sub">Informe o endereço do grupo (link/endereço do grupo ou webhook/endpoint do grupo). Quando salvo, o sistema envia direto para esse grupo sem confirmação e sem sair da tela.</p>
     <div class="fld">
-      <label for="waPhone">Número do WhatsApp (com DDI + DDD)</label>
-      <input id="waPhone" class="inp" type="tel" inputmode="numeric" maxlength="25" placeholder="Ex.: 5512999999999" autocomplete="off">
+      <label for="waGroupAddr">Endereço do grupo WhatsApp (URL / link do grupo / endpoint)</label>
+      <input id="waGroupAddr" class="inp" maxlength="300" placeholder="Ex.: https://chat.whatsapp.com/... ou https://seu-endpoint/grupo" autocomplete="off">
     </div>
-    <button type="button" class="btn pri" id="saveWa">Salvar número automático</button>
-    <button type="button" class="btn" id="clearWa">Remover número</button>
+    <div class="fld">
+      <label for="waGroupName">Nome curto para exibir no botão (opcional)</label>
+      <input id="waGroupName" class="inp" maxlength="60" placeholder="Ex.: Grupo Gestão" autocomplete="off">
+    </div>
+    <button type="button" class="btn pri" id="saveWa">Salvar e enviar direto</button>
+    <button type="button" class="btn" id="clearWa">Desativar grupo</button>
     <button type="button" class="btn" id="cancelWa">Fechar</button>
   </div>
 </div>
@@ -132,10 +136,14 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
       <div class="st"><span class="dot warn" id="dKm"></span><span id="tKm">Carregando base de KM…</span></div>
     </div>
     <div class="fld">
+      <label for="waGroupAddrSet">Endereço do grupo WhatsApp (envio direto sem sair da tela)</label>
+      <input id="waGroupAddrSet" class="inp" maxlength="300" placeholder="https://chat.whatsapp.com/... ou endpoint" autocomplete="off">
+    </div>
+    <div class="fld">
       <label for="camSel">Câmera</label>
       <select id="camSel" class="inp"></select>
     </div>
-    <button type="button" class="btn pri" id="closeSet">Fechar</button>
+    <button type="button" class="btn pri" id="closeSet">Salvar e fechar</button>
   </div>
 </div>
 
@@ -144,7 +152,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <script>
 const $ = id => document.getElementById(id);
-const STORAGE_KEY = 'kmr_auto_phone_v1';
+const STORAGE_KEY = 'kmr_direct_group_v1';
 
 const S = {
   db: [],
@@ -156,7 +164,8 @@ const S = {
   stream: null,
   activeCamId: '',
   tt: 0,
-  waPhone: '',
+  waGroupAddr: '',
+  waGroupName: '',
   saveChain: Promise.resolve()
 };
 
@@ -165,60 +174,66 @@ const cx = cv.getContext('2d', { alpha: false });
 const GRID_DEG = 0.01;
 const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>';
 
-function normalizePhone(raw = '') {
-  const digits = String(raw || '').replace(/\D/g, '');
-  if (!digits) return '';
-  if (digits.length === 10 || digits.length === 11) return '55' + digits;
-  return digits;
-}
-
 function loadConfig() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-    if (typeof raw.waPhone === 'string') S.waPhone = normalizePhone(raw.waPhone);
+    if (typeof raw.waGroupAddr === 'string') S.waGroupAddr = raw.waGroupAddr.trim();
+    if (typeof raw.waGroupName === 'string') S.waGroupName = raw.waGroupName.trim();
   } catch (_) {}
 }
 
 function saveConfig() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ waPhone: S.waPhone }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      waGroupAddr: S.waGroupAddr,
+      waGroupName: S.waGroupName
+    }));
   } catch (_) {}
+}
+
+function syncGroupInputs() {
+  $('waGroupAddr').value = S.waGroupAddr;
+  $('waGroupName').value = S.waGroupName;
+  $('waGroupAddrSet').value = S.waGroupAddr;
 }
 
 function updateWaUi() {
   const btn = $('waBtn');
   const lbl = $('waLabel');
-  if (S.waPhone) {
+  if (S.waGroupAddr) {
     btn.classList.add('on');
-    lbl.textContent = S.waPhone;
+    lbl.textContent = S.waGroupName || 'Grupo ativo';
   } else {
     btn.classList.remove('on');
-    lbl.textContent = 'WhatsApp';
+    lbl.textContent = 'Grupo WhatsApp';
   }
 }
 
 loadConfig();
+syncGroupInputs();
 updateWaUi();
 
 $('waBtn').onclick = () => {
-  $('waPhone').value = S.waPhone;
+  syncGroupInputs();
   $('waModal').classList.add('on');
 };
 $('saveWa').onclick = () => {
-  S.waPhone = normalizePhone($('waPhone').value);
-  $('waPhone').value = S.waPhone;
+  S.waGroupAddr = $('waGroupAddr').value.trim();
+  S.waGroupName = $('waGroupName').value.trim();
+  syncGroupInputs();
   saveConfig();
   updateWaUi();
   $('waModal').classList.remove('on');
-  toast(S.waPhone ? `Auto: ${S.waPhone}` : 'Número removido');
+  toast(S.waGroupAddr ? 'Grupo configurado: envio direto' : 'Grupo desativado');
 };
 $('clearWa').onclick = () => {
-  S.waPhone = '';
-  $('waPhone').value = '';
+  S.waGroupAddr = '';
+  S.waGroupName = '';
+  syncGroupInputs();
   saveConfig();
   updateWaUi();
   $('waModal').classList.remove('on');
-  toast('Número removido');
+  toast('Grupo desativado');
 };
 $('cancelWa').onclick = () => $('waModal').classList.remove('on');
 
@@ -510,8 +525,18 @@ if (navigator.mediaDevices?.addEventListener) {
   navigator.mediaDevices.addEventListener('devicechange', () => { refreshCameraList().catch(() => {}); });
 }
 
-$('gear').onclick = () => $('set').classList.add('on');
-$('closeSet').onclick = () => $('set').classList.remove('on');
+$('gear').onclick = () => {
+  syncGroupInputs();
+  $('set').classList.add('on');
+};
+$('closeSet').onclick = () => {
+  S.waGroupAddr = $('waGroupAddrSet').value.trim();
+  syncGroupInputs();
+  saveConfig();
+  updateWaUi();
+  $('set').classList.remove('on');
+  toast(S.waGroupAddr ? 'Grupo salvo: envio direto' : 'Ajustes salvos');
+};
 
 /* Grava na foto apenas KM, data/hora, coordenadas e precisão GPS */
 function frame(maxWidth = 1920) {
@@ -560,21 +585,48 @@ function frame(maxWidth = 1920) {
 
 const toBlob = q => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
 
-function sendPhotoOnly(blob, fileName) {
-  if (!S.waPhone) return;
+function isWebhookEndpoint(addr) {
+  return !/chat\.whatsapp\.com|wa\.me|whatsapp\.com/i.test(addr) && /^https?:\/\//i.test(addr);
+}
+
+function sendDirectToGroup(blob, fileName, meta) {
+  if (!S.waGroupAddr) return;
+
+  if (isWebhookEndpoint(S.waGroupAddr)) {
+    const fd = new FormData();
+    fd.append('file', blob, fileName);
+    fd.append('group', S.waGroupAddr);
+    fd.append('km', meta.kmText);
+    fd.append('dataHora', meta.nowStr);
+    fd.append('coordenadas', meta.coordsText);
+    fd.append('precisaoGps', meta.gpsText);
+    fetch(S.waGroupAddr, {
+      method: 'POST',
+      body: fd,
+      mode: 'no-cors',
+      keepalive: true
+    }).then(() => toast('Enviado ao grupo')).catch(() => toast('Erro ao enviar ao grupo', 1));
+    return;
+  }
+
   try {
     if (navigator.canShare && typeof File === 'function') {
       const f = new File([blob], fileName, { type: 'image/jpeg' });
       if (navigator.canShare({ files: [f] })) {
         navigator.share({ files: [f] }).catch(() => {});
+        return;
       }
     }
   } catch (_) {}
 
-  window.open(`https://wa.me/${S.waPhone}`, '_blank', 'noopener,noreferrer');
+  const iframe = document.createElement('iframe');
+  iframe.style.display = 'none';
+  iframe.src = S.waGroupAddr;
+  document.body.append(iframe);
+  setTimeout(() => iframe.remove(), 4000);
 }
 
-function saveAndSend(blob, name) {
+function saveAndSend(blob, name, meta) {
   const cleanName = safeName(name);
   S.saveChain = S.saveChain.then(async () => {
     const url = URL.createObjectURL(blob);
@@ -587,7 +639,7 @@ function saveAndSend(blob, name) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     toast('Salvo: ' + cleanName);
-    sendPhotoOnly(blob, cleanName);
+    sendDirectToGroup(blob, cleanName, meta);
   });
   return S.saveChain;
 }
@@ -598,9 +650,10 @@ async function takePhoto() {
   flashShutter();
   const b = await toBlob(0.9);
   if (!b) return;
-  const { kmText } = getHudTexts();
+  const { kmText, gpsText, coordsText } = getHudTexts();
+  const nowStr = new Date().toLocaleString('pt-BR');
   const fileKm = kmText.replace(/\s+/g, '_');
-  saveAndSend(b, `FOTO_${fileKm}_${stamp()}.jpg`);
+  saveAndSend(b, `FOTO_${fileKm}_${stamp()}.jpg`, { kmText, nowStr, coordsText, gpsText });
 }
 
 $('shut').onclick = takePhoto;
