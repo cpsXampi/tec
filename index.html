@@ -182,26 +182,25 @@
     gap: 6px;
   }
 
-  #btn-cam-cycle {
-    position: relative;
-    width: 36px;
-    height: 36px;
+  #btn-settings-icon {
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    background: rgba(10, 14, 18, 0.56);
+    background: rgba(10, 14, 18, 0.5);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--panel-border);
-    color: var(--acc);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--muted);
     cursor: pointer;
     display: grid;
     place-items: center;
     flex: none;
-    transition: transform 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    transition: transform 0.14s ease, color 0.12s ease, background-color 0.12s ease;
   }
 
-  #btn-cam-cycle svg {
-    width: 17px;
-    height: 17px;
+  #btn-settings-icon svg {
+    width: 16px;
+    height: 16px;
     stroke: currentColor;
     fill: none;
     stroke-width: 1.85;
@@ -209,26 +208,110 @@
     stroke-linejoin: round;
   }
 
-  #btn-cam-cycle:active {
-    transform: scale(0.92);
-    background: rgba(255, 255, 255, 0.14);
+  #btn-settings-icon:active {
+    transform: scale(0.92) rotate(35deg);
+    color: var(--acc);
+    background: rgba(255, 255, 255, 0.12);
   }
 
-  #cam-idx-dot {
-    position: absolute;
-    bottom: -2px;
-    right: -2px;
-    min-width: 14px;
-    height: 14px;
-    padding: 0 3px;
-    border-radius: 999px;
-    background: var(--acc);
-    color: #06080a;
-    font-size: 9px;
-    font-weight: 900;
-    line-height: 14px;
-    text-align: center;
-    pointer-events: none;
+  #settings-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 24;
+    background: rgba(6, 8, 10, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  #settings-modal.show {
+    display: flex;
+  }
+
+  .settings-box {
+    width: 100%;
+    max-width: 360px;
+    background: #0d1218;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+  }
+
+  .settings-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .settings-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--acc);
+    letter-spacing: 0.02em;
+  }
+
+  #btn-close-settings {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .settings-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .cam-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+
+  .cam-option-btn {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cam-option-btn.active {
+    border-color: var(--acc);
+    background: rgba(255, 214, 0, 0.14);
+    color: var(--acc);
+  }
+
+  .cam-option-sub {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--muted);
   }
 
   #btn-install-icon {
@@ -389,6 +472,49 @@
     gap: 6px;
   }
 
+  .zap-stack {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #btn-clear-batch {
+    display: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    background: rgba(10, 14, 18, 0.82);
+    color: #fca5a5;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease;
+  }
+
+  #btn-clear-batch.show {
+    display: inline-flex;
+  }
+
+  #btn-clear-batch:active {
+    transform: scale(0.9);
+    background: rgba(239, 68, 68, 0.24);
+    color: #fff;
+  }
+
+  #btn-clear-batch svg {
+    width: 13px;
+    height: 13px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
   #btn-zap {
     position: relative;
     min-height: 44px;
@@ -546,12 +672,11 @@
   </div>
 
   <div class="top-right">
-    <button id="btn-cam-cycle" type="button" aria-label="Alternar câmera" title="Alternar câmera">
+    <button id="btn-settings-icon" type="button" aria-label="Configurações" title="Configurações">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-        <circle cx="12" cy="13" r="4"/>
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
       </svg>
-      <span id="cam-idx-dot" aria-hidden="true">1</span>
     </button>
   </div>
 </header>
@@ -569,13 +694,21 @@
   <div class="side-slot"></div>
   <button id="btn-snap" type="button" aria-label="Tirar foto"></button>
   <div class="side-slot">
-    <button id="btn-zap" type="button" disabled aria-label="Enviar por WhatsApp">
+    <div class="zap-stack">
+      <button id="btn-clear-batch" type="button" aria-label="Remover fotos do lote de envio" title="Remover do lote de envio">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6L6 18"/>
+          <path d="M6 6l12 12"/>
+        </svg>
+      </button>
+      <button id="btn-zap" type="button" disabled aria-label="Enviar por WhatsApp">
       <span id="zap-badge" aria-hidden="true"></span>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12.04 2C6.54 2 2.08 6.46 2.08 11.96c0 1.76.46 3.48 1.34 5L2 22l5.18-1.36c1.48.81 3.15 1.24 4.86 1.24 5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2zm5.79 14.17c-.24.68-1.41 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.15-.19-1.18-1.57-1.18-2.99s.74-2.12 1.01-2.41c.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.71-.17 1.39z"/>
       </svg>
       <span>WHATSAPP</span>
     </button>
+    </div>
   </div>
 </footer>
 
@@ -584,6 +717,17 @@
     <div class="perm-title">Ativar Câmera e GPS</div>
     <p id="perm-desc" class="perm-desc">Toque abaixo para liberar a câmera e a localização do aparelho e começar a fotografar.</p>
     <button id="btn-start-now" type="button">ATIVAR AGORA</button>
+  </div>
+</div>
+
+<div id="settings-modal" role="dialog" aria-modal="true" aria-label="Configurações">
+  <div class="settings-box">
+    <div class="settings-head">
+      <div class="settings-title">Configurações</div>
+      <button id="btn-close-settings" type="button" aria-label="Fechar configurações">×</button>
+    </div>
+    <div class="settings-label">Câmera</div>
+    <div id="settings-cam-list" class="cam-list"></div>
   </div>
 </div>
 
@@ -614,9 +758,12 @@
   const hudDt = $('hud-dt');
   const hudCoord = $('hud-coord');
   const btnSnap = $('btn-snap');
+  const btnClearBatch = $('btn-clear-batch');
   const btnZap = $('btn-zap');
-  const btnCamCycle = $('btn-cam-cycle');
-  const camIdxDot = $('cam-idx-dot');
+  const btnSettingsIcon = $('btn-settings-icon');
+  const settingsModal = $('settings-modal');
+  const btnCloseSettings = $('btn-close-settings');
+  const settingsCamList = $('settings-cam-list');
   const permGate = $('perm-gate');
   const permDesc = $('perm-desc');
   const btnStartNow = $('btn-start-now');
@@ -724,7 +871,17 @@
       zapBadge.textContent = String(n);
       zapBadge.classList.toggle('show', n > 0);
     }
+    if (btnClearBatch) {
+      btnClearBatch.classList.toggle('show', n > 0);
+    }
     btnZap.disabled = n === 0;
+  }
+
+  function clearCurrentBatchOnly() {
+    if (!state.photos.length) return;
+    state.photos = [];
+    syncMemoryUi();
+    showToast('Removidas do lote de envio');
   }
 
   /* Armazenamento direto no sistema do navegador (IndexedDB) */
@@ -1123,19 +1280,14 @@
       enriched.sort((a, b) => b.score - a.score);
       state.cameras = enriched;
 
-      const activeIdx = enriched.findIndex((c) => c.deviceId === activeId);
-      if (camIdxDot) {
-        camIdxDot.textContent = String((activeIdx >= 0 ? activeIdx : 0) + 1);
-      }
-
       if (!state.preferredHighResDone && !state.selectedDeviceId && enriched[0]?.deviceId) {
         state.preferredHighResDone = true;
         state.selectedDeviceId = enriched[0].deviceId;
-        if (camIdxDot) camIdxDot.textContent = '1';
         if (activeId && activeId !== state.selectedDeviceId) {
           await startCamera(state.selectedDeviceId, true);
         }
       }
+      renderCameraSettingsOptions();
     } catch (_) {}
   }
 
@@ -1221,24 +1373,66 @@
     }
   }
 
-  function cycleCameraOption() {
-    if (state.cameras.length > 1) {
-      const curIdx = state.cameras.findIndex((c) => c.deviceId === state.selectedDeviceId);
-      const nextIdx = (curIdx + 1) % state.cameras.length;
-      const nextCam = state.cameras[nextIdx];
-      state.selectedDeviceId = nextCam.deviceId;
-      if (camIdxDot) camIdxDot.textContent = String(nextIdx + 1);
-      startCamera(nextCam.deviceId, false);
-    } else {
-      state.selectedDeviceId = '';
-      state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
-      if (camIdxDot) camIdxDot.textContent = state.facingMode === 'environment' ? '1' : '2';
-      startCamera('', false);
-      showToast(state.facingMode === 'environment' ? 'Câmera traseira' : 'Câmera frontal');
+  function renderCameraSettingsOptions() {
+    if (!settingsCamList) return;
+    settingsCamList.innerHTML = '';
+
+    if (state.cameras.length > 0) {
+      state.cameras.forEach((cam, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSelected = cam.deviceId && cam.deviceId === state.selectedDeviceId;
+        btn.className = `cam-option-btn${isSelected ? ' active' : ''}`;
+        const parts = cam.label.split(' (');
+        const mainTitle = parts[0] || `Câmera ${idx + 1}`;
+        const resLabel = parts[1] ? parts[1].replace(/\)$/, '') : '';
+        btn.innerHTML = `<span>${idx + 1}. ${mainTitle}</span><span class="cam-option-sub">${resLabel || (isSelected ? 'Ativa' : '')}</span>`;
+        btn.addEventListener('click', async () => {
+          state.selectedDeviceId = cam.deviceId;
+          closeSettingsModal();
+          await startCamera(cam.deviceId, false);
+        });
+        settingsCamList.appendChild(btn);
+      });
+      return;
     }
+
+    const modes = [
+      { mode: 'environment', title: '1. Câmera traseira', sub: 'Ambiente' },
+      { mode: 'user', title: '2. Câmera frontal', sub: 'Selfie' }
+    ];
+    modes.forEach((m) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSelected = state.facingMode === m.mode && !state.selectedDeviceId;
+      btn.className = `cam-option-btn${isSelected ? ' active' : ''}`;
+      btn.innerHTML = `<span>${m.title}</span><span class="cam-option-sub">${m.sub}</span>`;
+      btn.addEventListener('click', async () => {
+        state.selectedDeviceId = '';
+        state.facingMode = m.mode;
+        closeSettingsModal();
+        await startCamera('', false);
+      });
+      settingsCamList.appendChild(btn);
+    });
   }
 
-  btnCamCycle?.addEventListener('click', cycleCameraOption);
+  async function openSettingsModal() {
+    if (!settingsModal) return;
+    await refreshCameraList(state.videoTrack);
+    renderCameraSettingsOptions();
+    settingsModal.classList.add('show');
+  }
+
+  function closeSettingsModal() {
+    settingsModal?.classList.remove('show');
+  }
+
+  btnSettingsIcon?.addEventListener('click', openSettingsModal);
+  btnCloseSettings?.addEventListener('click', closeSettingsModal);
+  settingsModal?.addEventListener('click', (e) => {
+    if (e.target === settingsModal) closeSettingsModal();
+  });
 
   btnStartNow.addEventListener('click', async () => {
     initGeolocation();
@@ -1613,6 +1807,7 @@
   }
 
   btnSnap.addEventListener('click', capturePhoto);
+  btnClearBatch?.addEventListener('click', clearCurrentBatchOnly);
   btnZap.addEventListener('click', () => shareFilesToWhatsApp(state.photos));
 
   window.addEventListener('pagehide', () => {
