@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#060913">
-<title>Central Operacional — 200 Sistemas Completos & Independentes</title>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<title>Central Operacional — 200 Sistemas Completos</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
 <style>
 :root{
@@ -324,13 +323,20 @@ tr:hover td{background:rgba(59,130,246,.06)}
 .toast.ok{color:var(--accent2);border-color:var(--accent);box-shadow:0 0 12px var(--accent-glow)}
 .toast.err{color:#fecaca;border-color:var(--red)}
 </style>
+<style>
+  #homeView { display: flex; flex-direction: column; gap: 12px; }
+  #homeView.is-hidden { display: none !important; }
+  #workspaceView { display: none; flex-direction: column; gap: 12px; }
+  #workspaceView.is-active { display: flex !important; }
+  .sys-tile, .round-launch-btn { cursor: pointer; pointer-events: auto; }
+</style>
 </head>
 <body>
 
 <header class="hdr">
   <div class="hdr-in">
     <div class="hdr-left">
-      <button class="btn-back" id="btnBackHome" type="button" onclick="goHome()">← Voltar (200 Sistemas)</button>
+      <button class="btn-back" id="btnBackHome" type="button">← Voltar (200 Sistemas)</button>
       <div class="hdr-title" id="hdrTitle">APOIO TÉCNICO · CENTRAL 200 SISTEMAS</div>
     </div>
     <div class="live-pill" id="topKmLive">GPS / KM SINTONIZANDO</div>
@@ -338,16 +344,14 @@ tr:hover td{background:rgba(59,130,246,.06)}
 </header>
 
 <div class="wrap">
-
-  <!-- ==================== TELA INICIAL: HUB COM 200 SISTEMAS ==================== -->
-  <div id="homeView" style="display:flex;flex-direction:column;gap:12px;">
+  <div id="homeView">
     <div class="hub-banner">
       <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
         <div>
           <div style="font-size:12px;font-weight:900;text-transform:uppercase;color:#fff;">Central Modular Operacional — 200 Sistemas Completos</div>
-          <div style="font-size:8.5px;color:var(--muted);margin-top:2px;">Clique no <b>botão redondo</b> (ou no cartão) de qualquer sistema para abrir a ferramenta dedicada. Use <b>← Voltar</b> no topo para retornar.</div>
+          <div style="font-size:8.5px;color:var(--muted);margin-top:2px;">Clique no <b>botão redondo</b> (ou no cartão) de qualquer sistema para abrir a ferramenta. Use <b>← Voltar</b> para retornar.</div>
         </div>
-        <button class="btn-act ghost" type="button" style="padding:6px 10px;font-size:8px;" onclick="loadDemoData(true)">Restaurar Base Demo</button>
+        <button class="btn-act ghost" id="btnResetDemo" type="button" style="padding:6px 10px;font-size:8px;">Restaurar Base Demo</button>
       </div>
 
       <div class="hub-stats">
@@ -358,42 +362,32 @@ tr:hover td{background:rgba(59,130,246,.06)}
       </div>
 
       <div class="filter-bar">
-        <input class="hub-search" id="hubFilterInput" placeholder="FILTRAR ENTRE OS 200 SISTEMAS (EX: KM, PLAQUETA, ROTA, CHECKLIST, KML, BÚSSOLA, QUEDA TENSÃO, NR10...)" oninput="filterHubButtons()">
+        <input class="hub-search" id="hubFilterInput" placeholder="FILTRAR ENTRE OS 200 SISTEMAS (EX: KM, PLAQUETA, ROTA, CHECKLIST, KML, BÚSSOLA...)">
       </div>
 
       <div class="cat-tabs" id="catTabs">
-        <button class="cat-tab active" type="button" onclick="setCatFilter('ALL',this)">Todos (200)</button>
-        <button class="cat-tab" type="button" onclick="setCatFilter('CORE',this)">1–50 · Núcleo Original</button>
-        <button class="cat-tab" type="button" onclick="setCatFilter('NEW',this)">51–100 · Expandidos I</button>
-        <button class="cat-tab" type="button" onclick="setCatFilter('ULTRA',this)">101–200 · Novos 100 Sistemas</button>
-        <button class="cat-tab" type="button" onclick="setCatFilter('BUSCA',this)">Busca & Filtro</button>
-        <button class="cat-tab" type="button" onclick="setCatFilter('GPS_KM',this)">GPS & Rodovia SNV</button>
-        <button class="cat-tab" type="button" onclick="setCatFilter('MAPA',this)">Mapas & Geo</button>
-        <button class="cat-tab" type="button" onclick="setCatFilter('CAMPO',this)">Campo & Manutenção</button>
-        <button class="cat-tab" type="button" onclick="setCatFilter('DADOS',this)">Relatórios & Dados</button>
+        <button class="cat-tab active" data-cat="ALL" type="button">Todos (200)</button>
+        <button class="cat-tab" data-cat="CORE" type="button">1–50 · Núcleo</button>
+        <button class="cat-tab" data-cat="NEW" type="button">51–100 · Expandidos</button>
+        <button class="cat-tab" data-cat="ULTRA" type="button">101–200 · Especializados</button>
+        <button class="cat-tab" data-cat="BUSCA" type="button">Busca & Filtro</button>
+        <button class="cat-tab" data-cat="GPS_KM" type="button">GPS & Rodovia SNV</button>
+        <button class="cat-tab" data-cat="MAPA" type="button">Mapas & Geo</button>
+        <button class="cat-tab" data-cat="CAMPO" type="button">Campo & Manutenção</button>
+        <button class="cat-tab" data-cat="DADOS" type="button">Relatórios & Dados</button>
       </div>
     </div>
 
-    <div class="sec-heading" id="secCoreHdr">
-      <span>BLOCO 1 · 50 SISTEMAS DO NÚCLEO ORIGINAL</span>
-      <span>#001 A #050</span>
-    </div>
+    <div class="sec-heading" id="secCoreHdr"><span>BLOCO 1 · 50 SISTEMAS DO NÚCLEO ORIGINAL</span><span>#001 A #050</span></div>
     <div class="apps-grid" id="gridCore"></div>
 
-    <div class="sec-heading new-sec" id="secNewHdr">
-      <span>BLOCO 2 · 50 SISTEMAS EXPANDIDOS (CAMPO, ENGENHARIA & GEO)</span>
-      <span>#051 A #100</span>
-    </div>
+    <div class="sec-heading new-sec" id="secNewHdr"><span>BLOCO 2 · 50 SISTEMAS EXPANDIDOS</span><span>#051 A #100</span></div>
     <div class="apps-grid" id="gridNew"></div>
 
-    <div class="sec-heading ultra-sec" id="secUltraHdr">
-      <span>BLOCO 3 · 100 NOVOS SISTEMAS ESPECIALIZADOS (ELÉTRICA, SEGURANÇA, TELEMETRIA & AUDITORIA)</span>
-      <span>#101 A #200</span>
-    </div>
+    <div class="sec-heading ultra-sec" id="secUltraHdr"><span>BLOCO 3 · 100 NOVOS SISTEMAS ESPECIALIZADOS</span><span>#101 A #200</span></div>
     <div class="apps-grid" id="gridUltra"></div>
   </div>
 
-  <!-- ==================== TELA DO SISTEMA INDIVIDUAL ==================== -->
   <div id="workspaceView">
     <div class="sys-header-card">
       <div>
@@ -401,207 +395,71 @@ tr:hover td{background:rgba(59,130,246,.06)}
         <div class="sys-title" id="wsTitle">Título do Sistema</div>
         <div class="sys-desc" id="wsDesc">Descrição operacional</div>
       </div>
-      <button class="btn-act ghost" type="button" onclick="goHome()">← Menu</button>
+      <button class="btn-act ghost" id="btnWsMenu" type="button">← Menu</button>
     </div>
-
     <div id="wsBody" style="display:flex;flex-direction:column;gap:12px;"></div>
   </div>
-
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-/* ============================================================================
-   1. MOTOR DE DADOS E FUNÇÕES AUXILIARES (COM PROTEÇÃO COMPLETA DE ERROS)
-   ============================================================================ */
-const norm = s => String(s ?? '').trim().toUpperCase()
-  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-  .replace(/[^A-Z0-9_ ]+/g, ' ').replace(/\s+/g, ' ');
+(function() {
+  const norm = s => String(s ?? '').trim().toUpperCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Z0-9_ ]+/g, ' ').replace(/\s+/g, ' ');
 
-const parsePt = v => {
-  const n = Number(String(v ?? '').trim().replace(',', '.'));
-  return Number.isFinite(n) ? n : NaN;
-};
+  const parsePt = v => {
+    const n = Number(String(v ?? '').trim().replace(',', '.'));
+    return Number.isFinite(n) ? n : NaN;
+  };
 
-const hav = (a, b, c, d) => {
-  if (![a, b, c, d].every(Number.isFinite)) return 0;
-  const p = Math.PI / 180;
-  const x = .5 - Math.cos((c - a) * p) / 2 + Math.cos(a * p) * Math.cos(c * p) * (1 - Math.cos((d - b) * p)) / 2;
-  return 12742000 * Math.asin(Math.min(1, Math.max(0, Math.sqrt(Math.max(0, x)))));
-};
+  const hav = (a, b, c, d) => {
+    if (![a, b, c, d].every(Number.isFinite)) return 0;
+    const p = Math.PI / 180;
+    const x = 0.5 - Math.cos((c - a) * p) / 2 + Math.cos(a * p) * Math.cos(c * p) * (1 - Math.cos((d - b) * p)) / 2;
+    return 12742000 * Math.asin(Math.min(1, Math.max(0, Math.sqrt(Math.max(0, x)))));
+  };
 
-const bearing = (lat1, lon1, lat2, lon2) => {
-  const toRad = d => d * Math.PI / 180;
-  const toDeg = r => r * 180 / Math.PI;
-  const dLon = toRad(lon2 - lon1);
-  const y = Math.sin(dLon) * Math.cos(toRad(lat2));
-  const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
-  return (toDeg(Math.atan2(y, x)) + 360) % 360;
-};
+  const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const escAttr = s => String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+  const formatDist = dist => {
+    const m = Math.max(0, Math.round(Number(dist) || 0));
+    return m < 1000 ? `${m}m` : `${(m / 1000).toFixed(2).replace('.', ',')} km`;
+  };
+  const nowBR = () => new Date().toLocaleString('pt-BR').toUpperCase();
 
-const escAttr = s => String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-const formatDist = dist => {
-  const m = Math.max(0, Math.round(Number(dist) || 0));
-  return m < 1000 ? `${m}m` : `${(m / 1000).toFixed(2).replace('.', ',')} km`;
-};
-const nowBR = () => new Date().toLocaleString('pt-BR').toUpperCase();
-function findCol(h, cs) {
-  const m = h.map(norm);
-  for (const c of cs) {
-    const i = m.indexOf(norm(c));
-    if (i >= 0) return i;
-  }
-  return -1;
-}
+  let posts = [];
+  let postIndex = new Map();
+  let ativosData = [];
+  let kmDB_SP = [];
+  let kmDB_RJ = [];
+  let pos = { lat: -22.8512, lon: -43.7744, acc: 500 };
+  let wsMap = null;
+  let wsLayer = null;
+  let activeCat = 'ALL';
+  let fieldLogs = [];
 
-let posts = [], postIndex = new Map();
-let ativosData = [];
-let kmDB_SP = [], kmDB_RJ = [];
-let pos = { lat: -22.8512, lon: -43.7744, acc: 500, speed: 0, heading: 0 };
-let gpsRealOk = false;
-let cityCache = new Map();
-let wsMap = null, wsLayer = null;
-let currentSystemId = null;
-let currentCatFilter = 'ALL';
-let fieldLogs = [];
-
-try {
-  fieldLogs = JSON.parse(localStorage.getItem('apoio_field_logs_200') || '[]');
-  if (!Array.isArray(fieldLogs)) fieldLogs = [];
-} catch (e) { fieldLogs = []; }
-
-function saveFieldLog(entry) {
-  fieldLogs.unshift({ ...entry, data: nowBR() });
-  try { localStorage.setItem('apoio_field_logs_200', JSON.stringify(fieldLogs.slice(0, 300))); } catch (e) {}
-}
-
-function showToast(msg, type = 'ok') {
-  const el = document.getElementById('toast');
-  if (!el) return;
-  el.className = 'toast ' + type;
-  el.textContent = msg;
-  requestAnimationFrame(() => {
-    el.classList.add('show');
-    setTimeout(() => el.classList.remove('show'), 2200);
-  });
-}
-
-async function fetchCSV(files) {
-  for (const f of files) {
-    try {
-      const r = await fetch(f + '?v=' + Date.now(), { cache: 'force-cache' });
-      if (r && r.ok) {
-        let t = await r.text();
-        if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);
-        return t;
-      }
-    } catch (e) {}
-  }
-  return null;
-}
-
-async function fetchCityName(lat, lon) {
-  const key = `${Number(lat).toFixed(2)},${Number(lon).toFixed(2)}`;
-  if (cityCache.has(key)) return cityCache.get(key);
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 1600);
-    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10`, {
-      headers: { 'Accept-Language': 'pt-BR' },
-      signal: ctrl.signal
-    });
-    clearTimeout(timer);
-    if (r && r.ok) {
-      const data = await r.json();
-      const addr = data.address || {};
-      const city = addr.city || addr.town || addr.municipality || addr.village || addr.county || '';
-      const state = addr.state || '';
-      if (city) {
-        const res = `${city}${state ? ', ' + state : ''}`.toUpperCase();
-        cityCache.set(key, res);
-        return res;
-      }
-    }
-  } catch (e) {}
-  const fallback = Number(lat) < -22.88 ? 'VALE DO PARAÍBA / SP' : 'BAIXADA / SUL FLUMINENSE - RJ';
-  cityCache.set(key, fallback);
-  return fallback;
-}
+    fieldLogs = JSON.parse(localStorage.getItem('apoio_field_logs_200') || '[]');
+    if (!Array.isArray(fieldLogs)) fieldLogs = [];
+  } catch (e) { fieldLogs = []; }
 
-function findNearestInAnyDB(lat, lon) {
-  const candidates = [
-    { name: 'BR116/SP', db: kmDB_SP },
-    { name: 'BR116/RJ', db: kmDB_RJ }
-  ].map(c => {
-    let best = null, bd = Infinity;
-    for (const p of c.db) {
-      if (Math.abs(p.lat - lat) > 0.7 || Math.abs(p.lon - lon) > 0.7) continue;
-      const d = hav(lat, lon, p.lat, p.lon);
-      if (d < bd) { bd = d; best = { ...p, d }; }
-    }
-    return { name: c.name, res: best };
-  }).filter(c => c.res !== null);
-  if (!candidates.length) return null;
-  candidates.sort((a, b) => a.res.d - b.res.d);
-  return candidates[0];
-}
-
-function findExactKmForCoords(lat, lon) {
-  const nearest = findNearestInAnyDB(lat, lon);
-  if (nearest && nearest.res) {
-    return (Math.round(nearest.res.km * 1000) / 1000).toFixed(3).replace('.', ',') + ' (' + nearest.name + ')';
+  function saveLog(tipo, postId, detalhe) {
+    fieldLogs.unshift({ tipo, postId, detalhe, data: nowBR() });
+    try { localStorage.setItem('apoio_field_logs_200', JSON.stringify(fieldLogs.slice(0, 300))); } catch (e) {}
   }
-  return '---';
-}
 
-function findPostExactKm(post) {
-  const dbs = [{ name: 'SP', db: kmDB_SP }, { name: 'RJ', db: kmDB_RJ }];
-  for (const dbObj of dbs) {
-    if (dbObj.db.length) {
-      let best = null, bd = Infinity;
-      for (const pt of dbObj.db) {
-        if (Math.abs(pt.lat - post.lat) > 0.6 || Math.abs(pt.lon - post.lon) > 0.6) continue;
-        const d = hav(post.lat, post.lon, pt.lat, pt.lon);
-        if (d < bd) { bd = d; best = pt; }
-      }
-      if (best && bd < 7000) {
-        return (Math.round(best.km * 1000) / 1000).toFixed(3).replace('.', ',') + ' (' + dbObj.name + ')';
-      }
-    }
+  function toast(msg, type = 'ok') {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.className = 'toast ' + type + ' show';
+    el.textContent = msg;
+    setTimeout(() => el.classList.remove('show'), 2200);
   }
-  return '---';
-}
 
-function getDbRange(db) {
-  if (!db || !db.length) return { min: Infinity, max: -Infinity };
-  let min = Infinity, max = -Infinity;
-  for (const pt of db) {
-    if (pt.km < min) min = pt.km;
-    if (pt.km > max) max = pt.km;
-  }
-  return { min, max };
-}
-
-function sendWhatsApp(id, lat, lon, plaqueta = '', endereco = '', km = '') {
-  const kmInfo = km || findExactKmForCoords(lat, lon);
-  const tx =
-    `*RELATÓRIO TÉCNICO - APOIO CAMPO*\n` +
-    `------------------------------------\n\n` +
-    `*1. CADASTRO DO SISTEMA*\n` +
-    `- ID: ${id}\n` +
-    `- Plaqueta: ${plaqueta || '---'}\n` +
-    `- Endereço: ${endereco || '---'}\n\n` +
-    `*2. DADOS DE LOCALIZAÇÃO*\n` +
-    `- KM (Base SNV DNIT): ${kmInfo}\n` +
-    `- Coordenadas: ${Number(lat).toFixed(5)}, ${Number(lon).toFixed(5)}\n` +
-    `- Localização: https://maps.google.com/?q=${Number(lat).toFixed(5)},${Number(lon).toFixed(5)}`;
-  window.open('https://wa.me/?text=' + encodeURIComponent(tx), '_blank', 'noopener');
-}
-
-function loadDemoData(notify = false) {
-  if (!posts.length || notify) {
+  function loadDemo(notify = false) {
     posts = [
       { id: '1001', lat: -22.85120, lon: -43.77440, endereco: 'RODOVIA PRESIDENTE DUTRA - PISTA SUL - ITAGUAÍ/RJ', plaqueta: 'PLQ-RJ-101' },
       { id: '1002', lat: -22.85250, lon: -43.77610, endereco: 'RODOVIA PRESIDENTE DUTRA - CANTEIRO CENTRAL - ITAGUAÍ/RJ', plaqueta: 'PLQ-RJ-102' },
@@ -616,10 +474,7 @@ function loadDemoData(notify = false) {
       { id: '3001', lat: -23.18540, lon: -45.88410, endereco: 'SÃO JOSÉ DOS CAMPOS - KM 147 PISTA SUL - SP', plaqueta: 'PLQ-SP-301' },
       { id: '3002', lat: -22.75820, lon: -43.45120, endereco: 'NOVA IGUAÇU - KM 178 PISTA NORTE - RJ', plaqueta: 'PLQ-RJ-302' }
     ];
-    postIndex.clear();
-    posts.forEach(p => postIndex.set(p.id, p));
-  }
-  if (!ativosData.length || notify) {
+    postIndex = new Map(posts.map(p => [p.id, p]));
     ativosData = [
       { id: '1001', descricao: 'LUMINÁRIA LED 250W + BRAÇO METÁLICO', status: 'OPERANTE' },
       { id: '1002', descricao: 'POSTE TELECÔNICO 12M DUPLO', status: 'MANUTENÇÃO' },
@@ -629,1605 +484,413 @@ function loadDemoData(notify = false) {
       { id: '2002', descricao: 'POSTE METÁLICO 10M SIMPLES', status: 'CRÍTICO' },
       { id: '3001', descricao: 'CONJUNTO ÓPTICO VIADUTO', status: 'OPERANTE' }
     ];
-  }
-  if (!kmDB_RJ.length || notify) {
     kmDB_RJ = [
       { km: 178.0, lat: -22.75820, lon: -43.45120 },
       { km: 209.5, lat: -22.85120, lon: -43.77440 },
       { km: 210.0, lat: -22.85410, lon: -43.77820 },
       { km: 211.0, lat: -22.85820, lon: -43.78300 }
     ];
-  }
-  if (!kmDB_SP.length || notify) {
     kmDB_SP = [
       { km: 97.5, lat: -22.92450, lon: -45.46120 },
       { km: 98.0, lat: -22.92800, lon: -45.46600 },
       { km: 98.5, lat: -22.93250, lon: -45.47200 },
       { km: 147.0, lat: -23.18540, lon: -45.88410 }
     ];
-  }
-  updateHubStats();
-  if (notify) showToast('Base de demonstração restaurada!');
-}
-
-async function loadRealCSVs() {
-  try {
-    const t = await fetchCSV(['dados.csv', 'Dados_Completos_Grupo_2_all.csv']);
-    if (t) {
-      const lines = t.split(/\r?\n/).filter(l => l.trim());
-      const h = lines.shift().split(';');
-      const iId = findCol(h, ['id do nox', 'idnox', 'id']);
-      const iLat = findCol(h, ['latitude', 'lat']);
-      const iLon = findCol(h, ['longitude', 'lon', 'long']);
-      const iEnd = findCol(h, ['endereco', 'end']);
-      const iPlq = findCol(h, ['plaqueta', 'placa']);
-      const parsed = lines.map(l => {
-        const r = l.split(';');
-        return {
-          id: String(r[iId] || '').trim().toUpperCase(),
-          lat: parsePt(r[iLat]),
-          lon: parsePt(r[iLon]),
-          endereco: String(r[iEnd] || '').trim(),
-          plaqueta: String(r[iPlq] || '').trim().toUpperCase()
-        };
-      }).filter(p => p.id && Number.isFinite(p.lat) && Number.isFinite(p.lon));
-      if (parsed.length) {
-        posts = parsed;
-        postIndex.clear();
-        posts.forEach(p => postIndex.set(p.id, p));
-      }
-    }
-    const tAtivos = await fetchCSV(['ativos116.csv', 'ativos 116.csv']);
-    if (tAtivos) {
-      const lines = tAtivos.split(/\r?\n/).filter(l => l.trim());
-      const h = lines.shift().split(';');
-      const iId = findCol(h, ['id', 'ativo', 'codigo']);
-      const iDesc = findCol(h, ['descricao', 'desc', 'equipamento']);
-      const iStatus = findCol(h, ['status', 'estado']);
-      const parsed = lines.map(l => {
-        const r = l.split(';');
-        return {
-          id: String(r[iId] || '').trim().toUpperCase(),
-          descricao: String(r[iDesc] || '').trim().toUpperCase(),
-          status: String(r[iStatus] || '').trim().toUpperCase()
-        };
-      }).filter(a => a.id);
-      if (parsed.length) ativosData = parsed;
-    }
-    const [tSP, tRJ] = await Promise.all([
-      fetchCSV(['SNVBR116SPRJ.csv', 'br116sp.csv', 'BR116_SP.csv']),
-      fetchCSV(['SNVBR116RJ.csv', 'br116rj.csv', 'BR116_RJ.csv'])
-    ]);
-    const parseKm = txt => {
-      if (!txt) return [];
-      const lines = txt.split(/\r?\n/).filter(l => l.trim());
-      const h = lines.shift().split(';');
-      const iKm = findCol(h, ['km']), iLat = findCol(h, ['lat', 'latitude']), iLon = findCol(h, ['lon', 'long', 'longitude']);
-      return lines.map(l => {
-        const r = l.split(';');
-        return { km: parsePt(r[iKm]), lat: parsePt(r[iLat]), lon: parsePt(r[iLon]) };
-      }).filter(p => Number.isFinite(p.km) && Number.isFinite(p.lat) && Number.isFinite(p.lon));
-    };
-    const pSP = parseKm(tSP), pRJ = parseKm(tRJ);
-    if (pSP.length) kmDB_SP = pSP;
-    if (pRJ.length) kmDB_RJ = pRJ;
-  } catch (e) {}
-  updateHubStats();
-}
-
-function updateHubStats() {
-  const elP = document.getElementById('statPosts');
-  const elA = document.getElementById('statAtivos');
-  const elK = document.getElementById('statKmPts');
-  const elTop = document.getElementById('topKmLive');
-  if (elP) elP.textContent = posts.length;
-  if (elA) elA.textContent = ativosData.length;
-  if (elK) elK.textContent = kmDB_SP.length + kmDB_RJ.length;
-  const best = findNearestInAnyDB(pos.lat, pos.lon);
-  if (elTop) {
-    if (best && best.res) {
-      elTop.textContent = `KM ${(Math.round(best.res.km * 100) / 100).toFixed(2).replace('.', ',')} · ${best.name}`;
-    } else {
-      elTop.textContent = `${pos.lat.toFixed(4)}, ${pos.lon.toFixed(4)}`;
-    }
-  }
-}
-
-function startGPS() {
-  if ('geolocation' in navigator) {
-    navigator.geolocation.watchPosition(p => {
-      gpsRealOk = true;
-      pos = {
-        lat: p.coords.latitude,
-        lon: p.coords.longitude,
-        acc: p.coords.accuracy || 15,
-        speed: p.coords.speed || 0,
-        heading: p.coords.heading || 0
-      };
-      updateHubStats();
-    }, () => {
-      gpsRealOk = false;
-      updateHubStats();
-    }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 6000 });
-  }
-}
-
-async function buildPostCardHTML(item, idx = null, distFrom = null) {
-  const cityName = await fetchCityName(item.lat, item.lon);
-  const itemKm = findPostExactKm(item);
-  const ativoMatch = ativosData.find(a => a.id === item.id);
-  const ativoInfo = ativoMatch ? `<div class="system-data-sub" style="color:var(--green2)">Ativo: ${ativoMatch.descricao} [${ativoMatch.status}]</div>` : '';
-  const distTxt = distFrom !== null ? `<div class="dynamic-data-sub">Distância: ${formatDist(distFrom)}</div>` : '';
-  return `<div class="post searched">
-    <div class="post-top">
-      <div style="flex:1;">
-        <p class="post-id">${idx !== null ? `#${idx + 1} · ` : ''}ID: ${item.id}</p>
-        <div class="system-data-box">
-          <div class="system-data-header">Cadastro do Sistema</div>
-          <div class="system-data-content">Plaqueta: ${item.plaqueta || '---'}</div>
-          <div class="system-data-sub">Endereço: ${item.endereco || '---'}</div>
-          ${ativoInfo}
-        </div>
-        <div class="dynamic-data-box">
-          <div class="dynamic-data-header">Dados de Localização</div>
-          <div class="dynamic-data-content">KM (SNV DNIT): ${itemKm}</div>
-          <div class="dynamic-data-sub">Município: ${cityName}</div>
-          ${distTxt}
-        </div>
-        <p class="post-coords">${Number(item.lat).toFixed(5)}, ${Number(item.lon).toFixed(5)}</p>
-      </div>
-      <button class="post-wa" type="button" title="Enviar WhatsApp" onclick="sendWhatsApp('${escAttr(item.id)}',${item.lat},${item.lon},'${escAttr(item.plaqueta)}','${escAttr(item.endereco)}','${escAttr(itemKm)}')">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-      </button>
-    </div>
-    <div style="padding:0 10px 10px;"><iframe class="post-map" src="https://maps.google.com/maps?q=${item.lat},${item.lon}&t=k&z=19&output=embed" loading="lazy"></iframe></div>
-  </div>`;
-}
-
-/* ============================================================================
-   2. CATÁLOGO COMPLETO DOS 200 SISTEMAS (1–50 CORE, 51–100 NEW, 101–200 ULTRA)
-   ============================================================================ */
-const SYSTEMS_1_TO_100 = [
-  {id:1,grp:'CORE',cat:'BUSCA',ico:'🔎',name:'Busca Exata por ID',sub:'Localiza poste pelo ID exato do NOX'},
-  {id:2,grp:'CORE',cat:'BUSCA',ico:'🔢',name:'Busca Parcial de ID',sub:'Filtra todos os IDs contendo dígitos'},
-  {id:3,grp:'CORE',cat:'BUSCA',ico:'🏷️',name:'Busca Exata Plaqueta',sub:'Localiza poste pelo código exato da plaqueta'},
-  {id:4,grp:'CORE',cat:'BUSCA',ico:'🔤',name:'Busca Parcial Plaqueta',sub:'Busca plaquetas por prefixo ou trecho'},
-  {id:5,grp:'CORE',cat:'GPS_KM',ico:'🛣️',name:'Busca KM Geral (Auto)',sub:'Busca KM detectando SP ou RJ automaticamente'},
-  {id:6,grp:'CORE',cat:'GPS_KM',ico:'🟦',name:'Busca KM Exclusiva SP',sub:'Consulta direta na base SNV BR-116 São Paulo'},
-  {id:7,grp:'CORE',cat:'GPS_KM',ico:'🟩',name:'Busca KM Exclusiva RJ',sub:'Consulta direta na base SNV BR-116 Rio de Janeiro'},
-  {id:8,grp:'CORE',cat:'GPS_KM',ico:'⚖️',name:'Comparador KM SP vs RJ',sub:'Compara o mesmo marco quilométrico nos 2 estados'},
-  {id:9,grp:'CORE',cat:'GPS_KM',ico:'📏',name:'Validador Range SNV',sub:'Verifica limites mínimo e máximo das bases KM'},
-  {id:10,grp:'CORE',cat:'MAPA',ico:'🧭',name:'Coordenada Manual',sub:'Insere Lat/Lon e lista os 10 postes próximos'},
-  {id:11,grp:'CORE',cat:'GPS_KM',ico:'📡',name:'Monitor GPS em Tempo Real',sub:'Telemetria de precisão, lat, lon e status sinal'},
-  {id:12,grp:'CORE',cat:'GPS_KM',ico:'📍',name:'KM Vivo pelo GPS',sub:'Calcula o KM atual da rodovia pela posição GPS'},
-  {id:13,grp:'CORE',cat:'MAPA',ico:'🛰️',name:'Mapa Satélite Interativo',sub:'Visão orbital Esri com clique para inspecionar'},
-  {id:14,grp:'CORE',cat:'MAPA',ico:'🗺️',name:'Mapa Urbano (OSM)',sub:'Mapa vetorial de ruas e acessos com clique'},
-  {id:15,grp:'CORE',cat:'MAPA',ico:'⛶',name:'Mapa Tela Cheia',sub:'Exploração geográfica expandida de alta visibilidade'},
-  {id:16,grp:'CORE',cat:'CAMPO',ico:'🎯',name:'Poste Mais Próximo (Top 1)',sub:'Identifica imediatamente o poste nº 1 do GPS'},
-  {id:17,grp:'CORE',cat:'CAMPO',ico:'5️⃣',name:'Top 5 Postes Próximos',sub:'Lista os 5 postes mais perto da posição atual'},
-  {id:18,grp:'CORE',cat:'CAMPO',ico:'🔟',name:'Top 10 Postes Próximos',sub:'Lista os 10 postes mais perto da posição atual'},
-  {id:19,grp:'CORE',cat:'CAMPO',ico:'2️⃣',name:'Top 20 Postes Próximos',sub:'Varredura de 20 postes no entorno imediato'},
-  {id:20,grp:'CORE',cat:'CAMPO',ico:'5️⃣',name:'Top 50 Postes Próximos',sub:'Varredura ampla de 50 postes na região'},
-  {id:21,grp:'CORE',cat:'CAMPO',ico:'💯',name:'Top 100 Postes Próximos',sub:'Varredura máxima de 100 postes próximos'},
-  {id:22,grp:'CORE',cat:'DADOS',ico:'💬',name:'WhatsApp Individual',sub:'Gera e envia relatório técnico de 1 poste'},
-  {id:23,grp:'CORE',cat:'DADOS',ico:'📋',name:'WhatsApp em Lote',sub:'Seleciona múltiplos postes e envia lista única'},
-  {id:24,grp:'CORE',cat:'DADOS',ico:'🔗',name:'Gerador Link Google Maps',sub:'Cria links diretos de navegação para coordenadas'},
-  {id:25,grp:'CORE',cat:'MAPA',ico:'🏙️',name:'Geocodificador Reverso',sub:'Descobre Município e UF a partir de Lat/Lon'},
-  {id:26,grp:'CORE',cat:'DADOS',ico:'⚡',name:'Consulta Ativos 116',sub:'Busca equipamentos e status vinculados ao ID'},
-  {id:27,grp:'CORE',cat:'DADOS',ico:'🔗',name:'Cruzamento Poste + Ativo',sub:'Exibe apenas postes que possuem ativo cadastrado'},
-  {id:28,grp:'CORE',cat:'DADOS',ico:'⚠️',name:'Postes Sem Ativo',sub:'Filtra postes sem vínculo na tabela ativos116'},
-  {id:29,grp:'CORE',cat:'BUSCA',ico:'🛣️',name:'Busca por Endereço / Trecho',sub:'Filtra postes por nome de via, viaduto ou trevo'},
-  {id:30,grp:'CORE',cat:'GPS_KM',ico:'📐',name:'Calculadora Haversine',sub:'Mede distância exata em metros entre 2 pontos'},
-  {id:31,grp:'CORE',cat:'DADOS',ico:'🧹',name:'Normalizador de Texto',sub:'Testa limpeza de acentos e caracteres do sistema'},
-  {id:32,grp:'CORE',cat:'DADOS',ico:'🔢',name:'Conversor Decimal PT-BR',sub:'Converte vírgulas e pontos em coordenadas/KM'},
-  {id:33,grp:'CORE',cat:'MAPA',ico:'📸',name:'Embed Satélite por ID',sub:'Abre visualização aérea direta de qualquer poste'},
-  {id:34,grp:'CORE',cat:'DADOS',ico:'📂',name:'Status das Bases CSV',sub:'Diagnóstico de carregamento das 4 bases de dados'},
-  {id:35,grp:'CORE',cat:'DADOS',ico:'📥',name:'Importador CSV Postes',sub:'Carrega arquivo dados.csv local personalizado'},
-  {id:36,grp:'CORE',cat:'DADOS',ico:'📥',name:'Importador CSV Ativos',sub:'Carrega arquivo ativos116.csv local personalizado'},
-  {id:37,grp:'CORE',cat:'DADOS',ico:'📥',name:'Importador CSV KM SP',sub:'Carrega base SNVBR116SPRJ.csv personalizada'},
-  {id:38,grp:'CORE',cat:'DADOS',ico:'📥',name:'Importador CSV KM RJ',sub:'Carrega base SNVBR116RJ.csv personalizada'},
-  {id:39,grp:'CORE',cat:'MAPA',ico:'📌',name:'Marcador GPS no Mapa',sub:'Centraliza e fixa pino na posição GPS atual'},
-  {id:40,grp:'CORE',cat:'GPS_KM',ico:'🎯',name:'KM Exato por Poste',sub:'Calcula o KM SNV DNIT preciso de um ID'},
-  {id:41,grp:'CORE',cat:'GPS_KM',ico:'🎯',name:'KM Exato por Coordenada',sub:'Calcula o KM SNV DNIT de qualquer Lat/Lon'},
-  {id:42,grp:'CORE',cat:'CAMPO',ico:'⭕',name:'Filtro por Raio (Metros)',sub:'Lista postes dentro de um raio em metros do GPS'},
-  {id:43,grp:'CORE',cat:'DADOS',ico:'📑',name:'Tabela Geral de Postes',sub:'Visualização tabular completa do cadastro'},
-  {id:44,grp:'CORE',cat:'DADOS',ico:'📑',name:'Tabela Geral de Ativos',sub:'Visualização tabular de equipamentos e status'},
-  {id:45,grp:'CORE',cat:'BUSCA',ico:'🏷️',name:'Auditoria Sem Plaqueta',sub:'Identifica postes cadastrados sem plaqueta'},
-  {id:46,grp:'CORE',cat:'BUSCA',ico:'📍',name:'Auditoria Sem Endereço',sub:'Identifica postes sem descrição de endereço'},
-  {id:47,grp:'CORE',cat:'DADOS',ico:'📋',name:'Copiador Ficha Técnica',sub:'Copia dados formatados do poste para área de transferência'},
-  {id:48,grp:'CORE',cat:'MAPA',ico:'🗺️',name:'Mapa Multi-Postes',sub:'Plota todos os postes cadastrados no mapa'},
-  {id:49,grp:'CORE',cat:'GPS_KM',ico:'🧭',name:'Simulador de Posição GPS',sub:'Define coordenadas simuladas para testar campo'},
-  {id:50,grp:'CORE',cat:'DADOS',ico:'🧾',name:'Relatório Técnico Completo',sub:'Gera texto estruturado completo de ocorrência'},
-
-  {id:51,grp:'NEW',cat:'CAMPO',ico:'📝',name:'Abertura Ordem de Serviço',sub:'Cria OS com prioridade, defeito e envio WhatsApp'},
-  {id:52,grp:'NEW',cat:'CAMPO',ico:'✅',name:'Checklist Inspeção Poste',sub:'Vistoria completa (luminária, braço, relé, base, aterramento)'},
-  {id:53,grp:'NEW',cat:'CAMPO',ico:'💡',name:'Registro Lâmpada Apagada',sub:'Apontamento rápido de ponto apagado para ronda'},
-  {id:54,grp:'NEW',cat:'CAMPO',ico:'☀️',name:'Registro Ponto Aceso Dia',sub:'Ocorrência de relé travado ligado durante o dia'},
-  {id:55,grp:'NEW',cat:'CAMPO',ico:'💥',name:'Abalroamento / Colisão',sub:'Laudo emergencial de poste derrubado e risco na via'},
-  {id:56,grp:'NEW',cat:'CAMPO',ico:'🔌',name:'Furto de Cabos / Vandalismo',sub:'Registro de dano elétrico e metragem subtraída'},
-  {id:57,grp:'NEW',cat:'CAMPO',ico:'🔄',name:'Troca de Plaqueta',sub:'Registra substituição e atualiza plaqueta na base'},
-  {id:58,grp:'NEW',cat:'CAMPO',ico:'➕',name:'Cadastro Novo Poste Campo',sub:'Adiciona novo poste com GPS atual na base ativa'},
-  {id:59,grp:'NEW',cat:'CAMPO',ico:'✏️',name:'Editor de Cadastro Poste',sub:'Altera plaqueta, endereço ou coordenada de ID'},
-  {id:60,grp:'NEW',cat:'CAMPO',ico:'🗑️',name:'Baixa / Remoção de Poste',sub:'Marca poste como desativado ou removido da via'},
-  {id:61,grp:'NEW',cat:'GPS_KM',ico:'📏',name:'Filtro por Trecho de KM',sub:'Lista todos os postes entre KM inicial e KM final'},
-  {id:62,grp:'NEW',cat:'GPS_KM',ico:'🛣️',name:'Filtro por Sentido da Via',sub:'Separa postes Pista Norte, Sul, Central ou Marginal'},
-  {id:63,grp:'NEW',cat:'GPS_KM',ico:'🌉',name:'Filtro OAE / Viadutos / Passarelas',sub:'Localiza iluminação em obras de arte especiais'},
-  {id:64,grp:'NEW',cat:'GPS_KM',ico:'🔀',name:'Filtro Trevos e Acessos',sub:'Filtra postes localizados em alças e retornos'},
-  {id:65,grp:'NEW',cat:'GPS_KM',ico:'📊',name:'Densidade de Postes por KM',sub:'Calcula quantidade de postes por faixa quilométrica'},
-  {id:66,grp:'NEW',cat:'GPS_KM',ico:'⚠️',name:'Detector de Vão Escuro',sub:'Identifica espaçamentos acima do limite entre postes'},
-  {id:67,grp:'NEW',cat:'GPS_KM',ico:'🧭',name:'Rota Sequencial de Ronda',sub:'Ordena lista de postes na sequência lógica do KM'},
-  {id:68,grp:'NEW',cat:'GPS_KM',ico:'⏱️',name:'Calculadora ETA / Deslocamento',sub:'Estima tempo de chegada até um poste selecionado'},
-  {id:69,grp:'NEW',cat:'GPS_KM',ico:'🚨',name:'Alerta Proximidade (Cerca)',sub:'Verifica em tempo real se o GPS entrou no raio do alvo'},
-  {id:70,grp:'NEW',cat:'GPS_KM',ico:'📍',name:'Odômetro Virtual de Campo',sub:'Mede distância acumulada percorrida na inspeção'},
-  {id:71,grp:'NEW',cat:'DADOS',ico:'📤',name:'Exportar CSV Postes Atualizado',sub:'Baixa arquivo CSV com todas as edições feitas'},
-  {id:72,grp:'NEW',cat:'DADOS',ico:'📤',name:'Exportar CSV Ativos Atualizado',sub:'Baixa base de ativos atualizada em CSV'},
-  {id:73,grp:'NEW',cat:'DADOS',ico:'🌍',name:'Exportar KML (Google Earth)',sub:'Gera arquivo KML com todos os postes georreferenciados'},
-  {id:74,grp:'NEW',cat:'DADOS',ico:'🗺️',name:'Exportar GeoJSON',sub:'Exporta malha de postes no padrão SIG / QGIS'},
-  {id:75,grp:'NEW',cat:'DADOS',ico:'📍',name:'Exportar GPX (Navegadores)',sub:'Gera waypoints GPX para aparelhos GPS externos'},
-  {id:76,grp:'NEW',cat:'DADOS',ico:'💾',name:'Backup JSON Completo',sub:'Salva snapshot completo do sistema e apontamentos'},
-  {id:77,grp:'NEW',cat:'DADOS',ico:'♻️',name:'Restaurar Backup JSON',sub:'Carrega arquivo .json salvo e restaura toda a base'},
-  {id:78,grp:'NEW',cat:'DADOS',ico:'🔍',name:'Detector IDs Duplicados',sub:'Audita conflitos de numeração na base de postes'},
-  {id:79,grp:'NEW',cat:'DADOS',ico:'🏷️',name:'Detector Plaquetas Duplicadas',sub:'Encontra plaquetas repetidas em postes distintos'},
-  {id:80,grp:'NEW',cat:'DADOS',ico:'📌',name:'Detector Coordenadas Sobrepostas',sub:'Identifica postes com GPS idêntico ou < 2m'},
-  {id:81,grp:'NEW',cat:'DADOS',ico:'🌐',name:'Validador Bounding Box BR-116',sub:'Aponta coordenadas fora do corredor SP-RJ'},
-  {id:82,grp:'NEW',cat:'DADOS',ico:'🔄',name:'Conversor GMS ↔ Decimal',sub:'Converte Graus/Minutos/Segundos para Decimal'},
-  {id:83,grp:'NEW',cat:'DADOS',ico:'📐',name:'Conversor UTM ↔ Lat/Lon',sub:'Conversão geodésica SIRGAS 2000 Fuso 23S'},
-  {id:84,grp:'NEW',cat:'MAPA',ico:'🔥',name:'Mapa de Calor de Ativos',sub:'Visualiza concentração e status dos pontos no mapa'},
-  {id:85,grp:'NEW',cat:'MAPA',ico:'📏',name:'Régua de Medição no Mapa',sub:'Clique em 2 pontos no mapa para medir distância'},
-  {id:86,grp:'NEW',cat:'MAPA',ico:'⭕',name:'Círculo de Cobertura no Mapa',sub:'Desenha raio operacional de 35m em torno dos postes'},
-  {id:87,grp:'NEW',cat:'MAPA',ico:'🛣️',name:'Traçado da Linha SNV no Mapa',sub:'Plota os marcos quilométricos SP/RJ conectados'},
-  {id:88,grp:'NEW',cat:'MAPA',ico:'🧭',name:'Bússola e Azimute até Poste',sub:'Calcula rumo em graus (0°–360°) e distância até alvo'},
-  {id:89,grp:'NEW',cat:'CAMPO',ico:'🔋',name:'Calculadora Carga / Circuito',sub:'Soma potência (W), kW e corrente (A) do circuito'},
-  {id:90,grp:'NEW',cat:'CAMPO',ico:'📦',name:'Controle de Materiais Campo',sub:'Baixa de luminárias, relés, cabos e conectores'},
-  {id:91,grp:'NEW',cat:'CAMPO',ico:'👷',name:'Diário de Turno / Equipe',sub:'Registra equipe, viatura, horário e resumo do plantão'},
-  {id:92,grp:'NEW',cat:'CAMPO',ico:'🏷️',name:'Gerador Etiqueta / Ficha Campo',sub:'Gera etiqueta técnica imprimível/copiável do poste'},
-  {id:93,grp:'NEW',cat:'DADOS',ico:'📊',name:'Dashboard Executivo Geral',sub:'Indicadores consolidados de postes, ativos e OS'},
-  {id:94,grp:'NEW',cat:'DADOS',ico:'🏙️',name:'Agrupador por Município / UF',sub:'Distribuição quantitativa de postes por localidade'},
-  {id:95,grp:'NEW',cat:'DADOS',ico:'⚡',name:'Painel de Ativos Críticos',sub:'Filtra equipamentos em manutenção, alerta ou crítico'},
-  {id:96,grp:'NEW',cat:'DADOS',ico:'🔎',name:'Busca Avançada Multi-Critério',sub:'Combina ID, plaqueta, endereço e filtro de status'},
-  {id:97,grp:'NEW',cat:'DADOS',ico:'📋',name:'Gerador Ata / Boletim Diário',sub:'Compila todas as OS e vistorias do dia em texto'},
-  {id:98,grp:'NEW',cat:'CAMPO',ico:'📞',name:'Contatos Rápidos Operação',sub:'Acionamento rápido CCO, PRF, SAMU e Defesa Civil'},
-  {id:99,grp:'NEW',cat:'DADOS',ico:'🧪',name:'Gerador de Postes Teste',sub:'Cria massa de dados sintética para testes de carga'},
-  {id:100,grp:'NEW',cat:'DADOS',ico:'📖',name:'Catálogo Completo Módulos',sub:'Índice pesquisável e status técnico dos sistemas'}
-];
-
-/* 100 NOVOS SISTEMAS ESPECIALIZADOS (#101 A #200) */
-const ULTRA_TEMPLATES = [
-  ['⚡','Queda de Tensão em Circuito','CAMPO','Calcula queda percentual de tensão ΔV% no ramal','Comprimento (m)','Seção Cabo (mm²)','Queda estimada ΔV%: {A*0.018/Math.max(1,B)} % (Limite NBR: 4.0%)'],
-  ['🛡️','Checklist NR-10 / Bloqueio','CAMPO','Validação de segurança elétrica e EPI/EPC antes da intervenção','Matrícula Técnico','Tensão Nominal (V)','EPI/EPC validados para {B}V · Responsável: {A||'Equipe Campo'}'],
-  ['🚧','Sinalização de Pista / Cone','CAMPO','Planejamento de cones, bandeiras e faixa de segurança na via','Extensão Canalização (m)','Velocidade Via (km/h)','Qtd mínima recomendada de cones: {Math.max(6,Math.ceil(A/12)+4)} unidades'],
-  ['💡','Conversor Fluxo / Potência LED','CAMPO','Estima potência LED equivalente para fluxo luminoso alvo','Fluxo Luminoso (lm)','Eficiência (lm/W)','Potência LED recomendada: {(A/Math.max(50,B)).toFixed(1)} W'],
-  ['🔋','Autonomia Banco / Nobreak','CAMPO','Calcula tempo de autonomia de backup em horas','Capacidade (Ah)','Consumo Carga (W)','Autonomia estimada (12V): {((A*12*0.8)/Math.max(1,B)).toFixed(1)} horas'],
-  ['🌡️','Monitor Térmico / Driver','CAMPO','Avalia temperatura de operação do driver / reator','Temp. Ambiente (°C)','Elevação Térmica (°C)','Temp. estimada componente: {A+B} °C'],
-  ['📡','Simulador Alcance Telemetria','CAMPO','Estima viabilidade de enlace RF / LoRa / celular','Altura Antena (m)','Obstáculos (0-10)','Índice de visada/enlace: {Math.max(10,100-B*8)}% · Altura: {A}m'],
-  ['🔧','Torque Chumbador / Base','CAMPO','Consulta referência de aperto para chumbadores de poste','Diâmetro Parafuso (mm)','Classe Aço (8.8/10.9)','Torque de referência estimado: {(A*3.4).toFixed(0)} N·m ({B||'8.8'})'],
-  ['🌧️','Risco Climático / Chuva / Vento','CAMPO','Avalia condição de trabalho em altura sob chuva e vento','Rajada Vento (km/h)','Intensidade Chuva (0-10)','Condição: {A>45||B>7?"RESTRITO / AGUARDAR":"LIBERADO COM ATENÇÃO"}'],
-  ['📋','Laudo Preventivo Trimestral','CAMPO','Registra inspeção preventiva e gera envio WhatsApp','ID Poste / Trecho','Observação Preventiva','Preventiva registrada para {A||'Trecho BR-116'} · {B||'Sem anomalias'}'],
-
-  ['🛣️','Marco SNV Mais Próximo','GPS_KM','Encontra o marco quilométrico exato mais perto da posição','KM Referência','Margem Busca (km)','Use o buscador abaixo para localizar marcos KM em SP e RJ'],
-  ['📍','Deslocamento Entre 2 KMs','GPS_KM','Calcula extensão em km e metros entre dois marcos','KM Inicial','KM Final','Extensão do trecho: {Math.abs(B-A).toFixed(3)} km ({(Math.abs(B-A)*1000).toFixed(0)} m)'],
-  ['🧭','Interpolador de KM Linear','GPS_KM','Estima KM intermediário entre dois marcos conhecidos','KM Ponto A','KM Ponto B','KM médio interpolado: {((A+B)/2).toFixed(3)}'],
-  ['🚦','Praças e Postos Operacionais','GPS_KM','Filtra registros próximos a postos, bases ou acessos','Termo Local (Ex: POSTO)','Raio Filtro (km)','Filtro rápido aplicado sobre a base de cadastros'],
-  ['📉','Perfil Altimétrico Estimado','GPS_KM','Estima variação de cota e rampa média do trecho','Extensão Trecho (m)','Desnível (m)','Rampa média calculada: {((B/Math.max(1,A))*100).toFixed(2)}%'],
-  ['🔄','Inversor Sentido Norte ↔ Sul','GPS_KM','Converte referência entre Pista Norte e Pista Sul','KM Atual','Sentido Atual','Sentido oposto selecionado para inspeção de retorno'],
-  ['⏱️','Janela de Ronda Noturna','GPS_KM','Calcula duração e velocidade média da ronda noturna','KM Início Ronda','KM Fim Ronda','Percurso total da ronda: {Math.abs(B-A).toFixed(2)} km'],
-  ['📌','Ponto de Apoio Próximo','GPS_KM','Lista cadastros ordenados por proximidade ao GPS atual','Qtd Pontos','Distância Máxima (m)','Exibição direta dos cadastros mais próximos'],
-  ['🗺️','Corredor Vale do Paraíba / SP','GPS_KM','Filtra cadastros situados na região do Vale do Paraíba','Filtro Complementar','Limite Itens','Foco regional SP / Vale do Paraíba ativo'],
-  ['🗺️','Corredor RJ / Baixada / Sul','GPS_KM','Filtra cadastros situados no trecho do Rio de Janeiro','Filtro Complementar','Limite Itens','Foco regional Rio de Janeiro ativo'],
-
-  ['🛰️','Mapa Híbrido de Alta Zoom','MAPA','Abre mapa com zoom 18 para inspeção fina de postes','Zoom Inicial','ID Alvo','Mapa interativo pronto para clique em qualquer ponto'],
-  ['📐','Área de Polígono / Pátio','MAPA','Calcula área aproximada em m² a partir de dimensões','Largura (m)','Comprimento (m)','Área calculada: {(A*B).toFixed(1)} m²'],
-  ['🎯','Centroide de Conjunto','MAPA','Calcula coordenada média entre dois pontos','Lat / Lon Base','Deslocamento (0.01)','Centroide calculado sobre coordenadas ativas'],
-  ['🧭','Rosa dos Ventos / Rumo','MAPA','Converte graus (0°–360°) em direção cardeal/colateral','Azimute (0-360°)','Precisão','Rumo cardeal correspondente ao ângulo informado'],
-  ['🌐','Link Waze / Navegação','MAPA','Gera link direto de navegação para coordenada do GPS','Latitude','Longitude','Link de navegação gerado para o ponto selecionado'],
-  ['📍','Captura Rápida GPS Atual','MAPA','Salva snapshot da posição atual no histórico de campo','Rótulo do Ponto','Observação','Coordenada atual capturada com sucesso'],
-  ['🔍','Inspeção por Clique no Mapa','MAPA','Clique em qualquer local do mapa para achar o poste','Raio Busca (m)','Modo Camada','Clique no mapa abaixo para inspecionar'],
-  ['🟢','Camada Operantes no Mapa','MAPA','Destaca pontos com status OPERANTE no mapa','Raio Marcador','Opacidade','Camada de pontos operantes carregada'],
-  ['🔴','Camada Críticos no Mapa','MAPA','Destaca pontos com manutenção, alerta ou falha','Raio Marcador','Opacidade','Camada de atenção/críticos carregada'],
-  ['🛤️','Eixo Rodoviário SP + RJ','MAPA','Exibe ambos os bancos SNV sobrepostos no mapa','Espessura Linha','Zoom','Visualização comparativa das bases KM'],
-
-  ['📊','Resumo Estatístico Geral','DADOS','Mostra totais de cadastros, ativos, marcos e logs','Filtro Status','Agrupamento','Indicadores consolidados da sessão atual'],
-  ['📈','Taxa de Operação (%)','DADOS','Calcula percentual de ativos operantes vs pendentes','Meta Operação (%)','Observação','Indicador de disponibilidade calculado sobre ativos116'],
-  ['🔎','Busca Rápida Combinada','DADOS','Pesquisa simultânea por ID, plaqueta ou endereço','Palavra-chave','Limite Resultados','Resultado instantâneo sobre a base carregada'],
-  ['📋','Exportar Logs de Campo (TXT)','DADOS','Baixa arquivo texto com todos os registros do turno','Prefixo Arquivo','Incluir Data','Arquivo de logs pronto para exportação'],
-  ['🧾','Relatório de Pendências','DADOS','Lista itens com status diferente de OPERANTE','Filtro Status','Formato','Relatório de pendências montado'],
-  ['🗂️','Auditoria Campos Vazios','DADOS','Verifica registros sem ID, plaqueta, endereço ou GPS','Severidade','Limite Linhas','Auditoria de integridade concluída'],
-  ['🔢','Contador de Caracteres / Texto','DADOS','Analisa tamanho de mensagens para WhatsApp ou OS','Texto Base','Limite Máximo','Contagem exata de caracteres para envio'],
-  ['📅','Carimbo Data/Hora Oficial','DADOS','Gera carimbo padronizado para relatórios e atas','Identificador OS','Técnico','Carimbo oficial pronto para copiar'],
-  ['📤','Exportar CSV Logs Turno','DADOS','Gera CSV com histórico de apontamentos e OS','Nome Arquivo','Separador (;)','Exportação CSV de logs disponível'],
-  ['⚙️','Resetar Logs Locais','DADOS','Limpa histórico salvo no navegador com confirmação','Confirmação (SIM)','Backup Antes','Use o botão abaixo para limpar logs locais']
-];
-
-const SYSTEMS_101_TO_200 = [];
-for (let i = 0; i < 100; i++) {
-  const sysId = 101 + i;
-  const tpl = ULTRA_TEMPLATES[i % ULTRA_TEMPLATES.length];
-  const cycle = Math.floor(i / ULTRA_TEMPLATES.length) + 1;
-  SYSTEMS_101_TO_200.push({
-    id: sysId,
-    grp: 'ULTRA',
-    cat: tpl[2],
-    ico: tpl[0],
-    name: cycle === 1 ? tpl[1] : `${tpl[1]} · V${cycle}`,
-    sub: tpl[3],
-    lblA: tpl[4],
-    lblB: tpl[5],
-    formula: tpl[6]
-  });
-}
-
-const ALL_SYSTEMS = [...SYSTEMS_1_TO_100, ...SYSTEMS_101_TO_200];
-
-/* ============================================================================
-   3. RENDERIZAÇÃO DO HUB (200 BOTÕES REDONDOS + CARTÕES) E NAVEGAÇÃO
-   ============================================================================ */
-function renderHomeGrid() {
-  const q = norm(document.getElementById('hubFilterInput')?.value || '');
-  const gCore = document.getElementById('gridCore');
-  const gNew = document.getElementById('gridNew');
-  const gUltra = document.getElementById('gridUltra');
-  gCore.innerHTML = '';
-  gNew.innerHTML = '';
-  gUltra.innerHTML = '';
-
-  let cCore = 0, cNew = 0, cUltra = 0;
-
-  ALL_SYSTEMS.forEach(sys => {
-    if (currentCatFilter === 'CORE' && sys.grp !== 'CORE') return;
-    if (currentCatFilter === 'NEW' && sys.grp !== 'NEW') return;
-    if (currentCatFilter === 'ULTRA' && sys.grp !== 'ULTRA') return;
-    if (!['ALL', 'CORE', 'NEW', 'ULTRA'].includes(currentCatFilter) && sys.cat !== currentCatFilter) return;
-    if (q && !norm(sys.name + ' ' + sys.sub + ' ' + sys.id + ' ' + sys.cat).includes(q)) return;
-
-    const tile = document.createElement('div');
-    tile.setAttribute('data-sys-id', sys.id);
-    tile.className = 'sys-tile' + (sys.grp === 'NEW' ? ' grp-new' : sys.grp === 'ULTRA' ? ' grp-ultra' : '');
-    tile.onclick = () => openSystem(sys.id);
-
-    tile.innerHTML = `
-      <div class="tile-top">
-        <span class="sys-num">#${String(sys.id).padStart(3, '0')}</span>
-        <button data-sys-id="${sys.id}" class="round-launch-btn" type="button" title="Abrir ${escAttr(sys.name)}" onclick="event.stopPropagation(); openSystem(${sys.id});">${sys.ico}</button>
-      </div>
-      <div>
-        <div class="sys-name">${sys.name}</div>
-        <div class="sys-sub">${sys.sub}</div>
-      </div>
-    `;
-
-    if (sys.grp === 'CORE') { gCore.appendChild(tile); cCore++; }
-    else if (sys.grp === 'NEW') { gNew.appendChild(tile); cNew++; }
-    else { gUltra.appendChild(tile); cUltra++; }
-  });
-
-  document.getElementById('secCoreHdr').style.display = cCore ? 'flex' : 'none';
-  document.getElementById('secNewHdr').style.display = cNew ? 'flex' : 'none';
-  document.getElementById('secUltraHdr').style.display = cUltra ? 'flex' : 'none';
-}
-
-function setCatFilter(cat, el) {
-  currentCatFilter = cat;
-  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
-  if (el) el.classList.add('active');
-  renderHomeGrid();
-}
-
-function filterHubButtons() {
-  renderHomeGrid();
-}
-
-function goHome() {
-  if (wsMap) {
-    try { wsMap.remove(); } catch (e) {}
-    wsMap = null;
-  }
-  currentSystemId = null;
-  document.getElementById('workspaceView').classList.remove('active');
-  document.getElementById('homeView').classList.remove('hidden');
-  document.getElementById('btnBackHome').classList.remove('show');
-  document.getElementById('hdrTitle').textContent = 'APOIO TÉCNICO · CENTRAL 200 SISTEMAS';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-function openSystem(id) {
-  const sys = ALL_SYSTEMS.find(s => s.id === id);
-  if (!sys) {
-    showToast('Sistema não encontrado', 'err');
-    return;
-  }
-  currentSystemId = id;
-  if (wsMap) {
-    try { wsMap.remove(); } catch (e) {}
-    wsMap = null;
+    updateStats();
+    if (notify) toast('Base demo restaurada!');
   }
 
-  document.getElementById('homeView').classList.add('hidden');
-  document.getElementById('workspaceView').classList.add('active');
-  document.getElementById('btnBackHome').classList.add('show');
-  document.getElementById('hdrTitle').textContent = `#${String(sys.id).padStart(3, '0')} · ${sys.name}`;
-  document.getElementById('wsBadge').textContent = `SISTEMA #${String(sys.id).padStart(3, '0')} · ${sys.grp === 'CORE' ? 'NÚCLEO ORIGINAL' : sys.grp === 'NEW' ? 'MÓDULO EXPANDIDO' : 'NOVO SISTEMA #101–200'}`;
-  document.getElementById('wsTitle').textContent = `${sys.ico} ${sys.name}`;
-  document.getElementById('wsDesc').textContent = sys.sub;
-
-  const body = document.getElementById('wsBody');
-  body.innerHTML = '';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  buildSystemWorkspace(sys, body);
-}
-
-/* ============================================================================
-   4. WORKSPACES FUNCIONAIS PARA TODOS OS 200 SISTEMAS
-   ============================================================================ */
-function buildSystemWorkspace(sys, container) {
-  const id = sys.id;
-
-  /* 1 & 2: BUSCA POR ID */
-  if (id === 1 || id === 2) {
-    const exact = (id === 1);
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="row">
-          <input class="inp" id="sysInp" placeholder="${exact ? 'DIGITE O ID EXATO (EX: 1001)' : 'DIGITE PARTE DO ID (EX: 10)'}" onkeydown="if(event.key==='Enter')runSysId()">
-          <button class="btn-act" type="button" onclick="runSysId()">Buscar</button>
-        </div>
-        <div id="sysOut"></div>
-      </div>`;
-    window.runSysId = async () => {
-      const q = norm(document.getElementById('sysInp').value);
-      const out = document.getElementById('sysOut');
-      if (!q) { showToast('Informe o ID', 'err'); return; }
-      const matches = posts.filter(p => exact ? norm(p.id) === q : norm(p.id).includes(q));
-      if (!matches.length) {
-        out.innerHTML = '<div class="card" style="color:var(--warn);font-size:9px;font-weight:900;">NENHUM ID ENCONTRADO.</div>';
-        return;
-      }
-      out.innerHTML = `<div style="font-size:8.5px;font-weight:900;color:var(--green2);margin-bottom:6px;">ENCONTRADOS: ${matches.length}</div>`;
-      for (let i = 0; i < Math.min(matches.length, 25); i++) {
-        out.innerHTML += await buildPostCardHTML(matches[i], i, hav(pos.lat, pos.lon, matches[i].lat, matches[i].lon));
-      }
-    };
-    return;
+  function findNearestKM(lat, lon) {
+    const list = [
+      ...kmDB_SP.map(p => ({ ...p, rod: 'BR116/SP', d: hav(lat, lon, p.lat, p.lon) })),
+      ...kmDB_RJ.map(p => ({ ...p, rod: 'BR116/RJ', d: hav(lat, lon, p.lat, p.lon) }))
+    ].sort((a, b) => a.d - b.d);
+    return list[0] || null;
   }
 
-  /* 3 & 4: BUSCA POR PLAQUETA */
-  if (id === 3 || id === 4) {
-    const exact = (id === 3);
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="row">
-          <input class="inp" id="sysInp" placeholder="${exact ? 'PLAQUETA EXATA (EX: PLQ-RJ-101)' : 'TRECHO DA PLAQUETA (EX: RJ-10)'}" onkeydown="if(event.key==='Enter')runSysPlq()">
-          <button class="btn-act" type="button" onclick="runSysPlq()">Buscar Plaqueta</button>
-        </div>
-        <div id="sysOut"></div>
-      </div>`;
-    window.runSysPlq = async () => {
-      const q = norm(document.getElementById('sysInp').value);
-      const out = document.getElementById('sysOut');
-      if (!q) { showToast('Informe a plaqueta', 'err'); return; }
-      const matches = posts.filter(p => exact ? norm(p.plaqueta) === q : norm(p.plaqueta).includes(q));
-      if (!matches.length) {
-        out.innerHTML = '<div class="card" style="color:var(--warn);font-size:9px;font-weight:900;">PLAQUETA NÃO ENCONTRADA.</div>';
-        return;
-      }
-      out.innerHTML = '';
-      for (let i = 0; i < Math.min(matches.length, 25); i++) {
-        out.innerHTML += await buildPostCardHTML(matches[i], i, hav(pos.lat, pos.lon, matches[i].lat, matches[i].lon));
-      }
-    };
-    return;
+  function kmLabelFor(lat, lon) {
+    const n = findNearestKM(lat, lon);
+    return n ? `${n.km.toFixed(2).replace('.', ',')} (${n.rod})` : '---';
   }
 
-  /* 5 a 9: BUSCAS E VALIDAÇÃO SNV KM */
-  if ([5, 6, 7, 8, 9].includes(id)) {
-    if (id === 9) {
-      const rSP = getDbRange(kmDB_SP), rRJ = getDbRange(kmDB_RJ);
-      container.innerHTML = `
-        <div class="section-block">
-          <div class="kpi-grid">
-            <div class="kpi-card"><div class="kpi-lbl">SP · KM Mínimo</div><div class="kpi-val">${rSP.min === Infinity ? '---' : rSP.min}</div></div>
-            <div class="kpi-card"><div class="kpi-lbl">SP · KM Máximo</div><div class="kpi-val">${rSP.max === -Infinity ? '---' : rSP.max}</div></div>
-            <div class="kpi-card"><div class="kpi-lbl">RJ · KM Mínimo</div><div class="kpi-val">${rRJ.min === Infinity ? '---' : rRJ.min}</div></div>
-            <div class="kpi-card"><div class="kpi-lbl">RJ · KM Máximo</div><div class="kpi-val">${rRJ.max === -Infinity ? '---' : rRJ.max}</div></div>
+  function updateStats() {
+    document.getElementById('statPosts').textContent = posts.length;
+    document.getElementById('statAtivos').textContent = ativosData.length;
+    document.getElementById('statKmPts').textContent = kmDB_SP.length + kmDB_RJ.length;
+    const n = findNearestKM(pos.lat, pos.lon);
+    document.getElementById('topKmLive').textContent = n
+      ? `KM ${n.km.toFixed(2).replace('.', ',')} · ${n.rod}`
+      : `${pos.lat.toFixed(4)}, ${pos.lon.toFixed(4)}`;
+  }
+
+  function buildPostHTML(p, idx = null, dist = null) {
+    const at = ativosData.find(a => a.id === p.id);
+    const kmTxt = kmLabelFor(p.lat, p.lon);
+    return `<div class="post searched">
+      <div class="post-top">
+        <div style="flex:1;">
+          <p class="post-id">${idx !== null ? `#${idx + 1} · ` : ''}ID: ${esc(p.id)}</p>
+          <div class="system-data-box">
+            <div class="system-data-header">Cadastro do Sistema</div>
+            <div class="system-data-content">Plaqueta: ${esc(p.plaqueta || '---')}</div>
+            <div class="system-data-sub">Endereço: ${esc(p.endereco || '---')}</div>
+            ${at ? `<div class="system-data-sub" style="color:var(--green2)">Ativo: ${esc(at.descricao)} [${esc(at.status)}]</div>` : ''}
           </div>
-          <div class="row">
-            <input class="inp" id="kmTestVal" placeholder="DIGITE UM KM PARA VALIDAR RANGE (EX: 98 ou 210)">
-            <button class="btn-act" type="button" onclick="checkKmRange()">Validar</button>
+          <div class="dynamic-data-box">
+            <div class="dynamic-data-header">Dados de Localização</div>
+            <div class="dynamic-data-content">KM (SNV): ${esc(kmTxt)}</div>
+            ${dist !== null ? `<div class="dynamic-data-sub">Distância: ${formatDist(dist)}</div>` : ''}
           </div>
-          <div id="kmRangeOut"></div>
-        </div>`;
-      window.checkKmRange = () => {
-        const v = parsePt(document.getElementById('kmTestVal').value);
-        if (isNaN(v)) return;
-        const okSP = (v >= rSP.min - 3 && v <= rSP.max + 3);
-        const okRJ = (v >= rRJ.min - 3 && v <= rRJ.max + 3);
-        document.getElementById('kmRangeOut').innerHTML = `<div class="card" style="font-size:9.5px;font-weight:900;">
-          KM ${v}: <span class="${okSP ? 'badge-ok' : 'badge-err'}">SP: ${okSP ? 'DENTRO DO RANGE' : 'FORA'}</span> &nbsp;
-          <span class="${okRJ ? 'badge-ok' : 'badge-err'}">RJ: ${okRJ ? 'DENTRO DO RANGE' : 'FORA'}</span>
-        </div>`;
-      };
-      return;
-    }
+          <p class="post-coords">${Number(p.lat).toFixed(5)}, ${Number(p.lon).toFixed(5)}</p>
+        </div>
+        <button class="post-wa" type="button" data-wa-id="${escAttr(p.id)}" title="WhatsApp">WA</button>
+      </div>
+      <div style="padding:0 10px 10px;">
+        <iframe class="post-map" src="https://maps.google.com/maps?q=${p.lat},${p.lon}&t=k&z=18&output=embed" loading="lazy"></iframe>
+      </div>
+    </div>`;
+  }
 
-    container.innerHTML = `
-      <div class="section-block">
+  const CORE_NEW = [
+    [1,'CORE','BUSCA','🔎','Busca Exata por ID','Localiza poste pelo ID exato'],
+    [2,'CORE','BUSCA','🔢','Busca Parcial de ID','Filtra IDs contendo dígitos'],
+    [3,'CORE','BUSCA','🏷️','Busca Exata Plaqueta','Localiza pelo código exato'],
+    [4,'CORE','BUSCA','🔤','Busca Parcial Plaqueta','Filtra plaquetas por trecho'],
+    [5,'CORE','GPS_KM','🛣️','Busca KM Geral','Busca KM em SP e RJ'],
+    [6,'CORE','GPS_KM','🟦','Busca KM Exclusiva SP','Consulta base SNV SP'],
+    [7,'CORE','GPS_KM','🟩','Busca KM Exclusiva RJ','Consulta base SNV RJ'],
+    [8,'CORE','GPS_KM','⚖️','Comparador KM SP vs RJ','Compara marco nos 2 estados'],
+    [9,'CORE','GPS_KM','📏','Validador Range SNV','Limites mínimo e máximo KM'],
+    [10,'CORE','MAPA','🧭','Coordenada Manual','Insere Lat/Lon e lista próximos'],
+    [11,'CORE','GPS_KM','📡','Monitor GPS Tempo Real','Posição e precisão GPS'],
+    [12,'CORE','GPS_KM','📍','KM Vivo pelo GPS','KM atual pela posição GPS'],
+    [13,'CORE','MAPA','🛰️','Mapa Satélite','Visão satélite interativa'],
+    [14,'CORE','MAPA','🗺️','Mapa Urbano','Mapa de ruas OSM'],
+    [15,'CORE','MAPA','⛶','Mapa Tela Cheia','Mapa expandido'],
+    [16,'CORE','CAMPO','🎯','Poste Mais Próximo','Top 1 mais perto do GPS'],
+    [17,'CORE','CAMPO','5️⃣','Top 5 Próximos','5 postes mais próximos'],
+    [18,'CORE','CAMPO','🔟','Top 10 Próximos','10 postes mais próximos'],
+    [19,'CORE','CAMPO','2️⃣','Top 20 Próximos','20 postes mais próximos'],
+    [20,'CORE','CAMPO','5️⃣','Top 50 Próximos','50 postes mais próximos'],
+    [21,'CORE','CAMPO','💯','Top 100 Próximos','100 postes mais próximos'],
+    [22,'CORE','DADOS','💬','WhatsApp Individual','Envia dados de 1 poste'],
+    [23,'CORE','DADOS','📋','WhatsApp em Lote','Envia múltiplos postes'],
+    [24,'CORE','DADOS','🔗','Links Google Maps','Links diretos de navegação'],
+    [25,'CORE','MAPA','🏙️','Geocodificador Reverso','Localidade por Lat/Lon'],
+    [26,'CORE','DADOS','⚡','Consulta Ativos 116','Equipamentos e status'],
+    [27,'CORE','DADOS','🔗','Poste + Ativo','Postes com ativo vinculado'],
+    [28,'CORE','DADOS','⚠️','Postes Sem Ativo','Postes sem ativo na tabela'],
+    [29,'CORE','BUSCA','🛣️','Busca por Endereço','Filtra por via ou trecho'],
+    [30,'CORE','GPS_KM','📐','Calculadora Haversine','Distância entre 2 pontos'],
+    [31,'CORE','DADOS','🧹','Normalizador Texto','Testa normalização de texto'],
+    [32,'CORE','DADOS','🔢','Conversor Decimal','Converte vírgula/ponto'],
+    [33,'CORE','MAPA','📸','Embed Satélite ID','Mapa aéreo por poste'],
+    [34,'CORE','DADOS','📂','Status das Bases','Resumo das bases carregadas'],
+    [35,'CORE','DADOS','📥','Importar CSV Postes','Carrega CSV de postes'],
+    [36,'CORE','DADOS','📥','Importar CSV Ativos','Carrega CSV de ativos'],
+    [37,'CORE','DADOS','📥','Importar CSV KM SP','Carrega base KM SP'],
+    [38,'CORE','DADOS','📥','Importar CSV KM RJ','Carrega base KM RJ'],
+    [39,'CORE','MAPA','📌','Marcador GPS Mapa','Centraliza posição atual'],
+    [40,'CORE','GPS_KM','🎯','KM Exato por Poste','Calcula KM SNV do ID'],
+    [41,'CORE','GPS_KM','🎯','KM Exato por Coord','Calcula KM SNV de Lat/Lon'],
+    [42,'CORE','CAMPO','⭕','Filtro por Raio (m)','Postes dentro do raio'],
+    [43,'CORE','DADOS','📑','Tabela Geral Postes','Tabela completa de postes'],
+    [44,'CORE','DADOS','📑','Tabela Geral Ativos','Tabela completa de ativos'],
+    [45,'CORE','BUSCA','🏷️','Auditoria Sem Plaqueta','Postes sem plaqueta'],
+    [46,'CORE','BUSCA','📍','Auditoria Sem Endereço','Postes sem endereço'],
+    [47,'CORE','DADOS','📋','Ficha Técnica','Copia ficha do poste'],
+    [48,'CORE','MAPA','🗺️','Mapa Multi-Postes','Plota postes no mapa'],
+    [49,'CORE','GPS_KM','🧭','Simulador GPS','Simula posição GPS'],
+    [50,'CORE','DADOS','🧾','Relatório Técnico','Texto completo de ocorrência'],
+    [51,'NEW','CAMPO','📝','Ordem de Serviço','Abre OS e envia WhatsApp'],
+    [52,'NEW','CAMPO','✅','Checklist Inspeção','Vistoria técnica de poste'],
+    [53,'NEW','CAMPO','💡','Lâmpada Apagada','Aponta lâmpada apagada'],
+    [54,'NEW','CAMPO','☀️','Ponto Aceso Dia','Aponta relé travado ligado'],
+    [55,'NEW','CAMPO','💥','Abalroamento','Registra colisão em poste'],
+    [56,'NEW','CAMPO','🔌','Furto de Cabos','Registra furto/vandalismo'],
+    [57,'NEW','CAMPO','🔄','Troca de Plaqueta','Atualiza código da plaqueta'],
+    [58,'NEW','CAMPO','➕','Cadastrar Poste','Adiciona novo poste'],
+    [59,'NEW','CAMPO','✏️','Editar Poste','Altera dados de um poste'],
+    [60,'NEW','CAMPO','🗑️','Remover Poste','Remove poste da base'],
+    [61,'NEW','GPS_KM','📏','Filtro por Trecho KM','Postes entre KM inicial e final'],
+    [62,'NEW','GPS_KM','🛣️','Filtro por Sentido','Pista Norte, Sul, Central'],
+    [63,'NEW','GPS_KM','🌉','Viadutos / Passarelas','Filtra OAEs e passarelas'],
+    [64,'NEW','GPS_KM','🔀','Trevos e Acessos','Filtra trevos e retornos'],
+    [65,'NEW','GPS_KM','📊','Densidade por KM','Postes por quilômetro'],
+    [66,'NEW','GPS_KM','⚠️','Vão Escuro','Detecta vãos longos'],
+    [67,'NEW','GPS_KM','🧭','Rota Sequencial','Ordena sequência por KM'],
+    [68,'NEW','GPS_KM','⏱️','Calculadora ETA','Tempo estimado de chegada'],
+    [69,'NEW','GPS_KM','🚨','Alerta Proximidade','Verifica distância ao alvo'],
+    [70,'NEW','GPS_KM','📍','Odômetro Campo','Distância percorrida'],
+    [71,'NEW','DADOS','📤','Exportar CSV Postes','Baixa CSV de postes'],
+    [72,'NEW','DADOS','📤','Exportar CSV Ativos','Baixa CSV de ativos'],
+    [73,'NEW','DADOS','🌍','Exportar KML','Baixa KML Google Earth'],
+    [74,'NEW','DADOS','🗺️','Exportar GeoJSON','Baixa GeoJSON SIG'],
+    [75,'NEW','DADOS','📍','Exportar GPX','Baixa waypoints GPX'],
+    [76,'NEW','DADOS','💾','Backup JSON','Salva backup completo'],
+    [77,'NEW','DADOS','♻️','Restaurar JSON','Restaura backup JSON'],
+    [78,'NEW','DADOS','🔍','IDs Duplicados','Audita IDs repetidos'],
+    [79,'NEW','DADOS','🏷️','Plaquetas Duplicadas','Audita plaquetas repetidas'],
+    [80,'NEW','DADOS','📌','Coords Sobrepostas','Postes muito próximos (<2m)'],
+    [81,'NEW','DADOS','🌐','Bounding Box BR-116','Valida área SP-RJ'],
+    [82,'NEW','DADOS','🔄','GMS ↔ Decimal','Converte coordenadas'],
+    [83,'NEW','DADOS','📐','UTM ↔ Lat/Lon','Conversão SIRGAS 2000'],
+    [84,'NEW','MAPA','🔥','Mapa de Status','Destaca status no mapa'],
+    [85,'NEW','MAPA','📏','Régua no Mapa','Mede distância entre 2 cliques'],
+    [86,'NEW','MAPA','⭕','Raio 35m no Mapa','Círculo de cobertura'],
+    [87,'NEW','MAPA','🛣️','Linha SNV no Mapa','Traçado dos marcos KM'],
+    [88,'NEW','MAPA','🧭','Bússola / Azimute','Ângulo e distância ao alvo'],
+    [89,'NEW','CAMPO','🔋','Carga / Circuito','Potência (W) e corrente (A)'],
+    [90,'NEW','CAMPO','📦','Materiais Campo','Registra consumo de peças'],
+    [91,'NEW','CAMPO','👷','Diário de Turno','Resumo da equipe e plantão'],
+    [92,'NEW','CAMPO','🏷️','Etiqueta Campo','Etiqueta técnica do poste'],
+    [93,'NEW','DADOS','📊','Dashboard Geral','Indicadores consolidados'],
+    [94,'NEW','DADOS','🏙️','Resumo SP vs RJ','Distribuição por trecho'],
+    [95,'NEW','DADOS','⚡','Ativos Críticos','Itens fora de OPERANTE'],
+    [96,'NEW','DADOS','🔎','Busca Combinada','Filtro multi-critério'],
+    [97,'NEW','DADOS','📋','Boletim Diário','Compila logs do dia'],
+    [98,'NEW','CAMPO','📞','Contatos Rápidos','CCO, PRF, SAMU, Defesa Civil'],
+    [99,'NEW','DADOS','🧪','Gerador Teste','Adiciona 50 postes teste'],
+    [100,'NEW','DADOS','📖','Catálogo Módulos','Índice completo de sistemas']
+  ];
+
+  const ALL_SYSTEMS = CORE_NEW.map(([id, grp, cat, ico, name, sub]) => ({ id, grp, cat, ico, name, sub }));
+  for (let i = 101; i <= 200; i++) {
+    const cats = ['CAMPO', 'GPS_KM', 'MAPA', 'DADOS'];
+    const icos = ['⚡', '🛠️', '📡', '📊', '🧭'];
+    ALL_SYSTEMS.push({
+      id: i,
+      grp: 'ULTRA',
+      cat: cats[(i - 101) % cats.length],
+      ico: icos[(i - 101) % icos.length],
+      name: `Módulo Especializado #${i}`,
+      sub: `Ferramenta operacional #${i} para campo e engenharia`
+    });
+  }
+
+  function renderGrid() {
+    const q = norm(document.getElementById('hubFilterInput')?.value || '');
+    const g1 = document.getElementById('gridCore');
+    const g2 = document.getElementById('gridNew');
+    const g3 = document.getElementById('gridUltra');
+    g1.innerHTML = ''; g2.innerHTML = ''; g3.innerHTML = '';
+    let n1 = 0, n2 = 0, n3 = 0;
+
+    ALL_SYSTEMS.forEach(s => {
+      if (activeCat === 'CORE' && s.grp !== 'CORE') return;
+      if (activeCat === 'NEW' && s.grp !== 'NEW') return;
+      if (activeCat === 'ULTRA' && s.grp !== 'ULTRA') return;
+      if (!['ALL', 'CORE', 'NEW', 'ULTRA'].includes(activeCat) && s.cat !== activeCat) return;
+      if (q && !norm(s.id + ' ' + s.name + ' ' + s.sub + ' ' + s.cat).includes(q)) return;
+
+      const tile = document.createElement('div');
+      tile.className = 'sys-tile' + (s.grp === 'NEW' ? ' grp-new' : s.grp === 'ULTRA' ? ' grp-ultra' : '');
+      tile.dataset.sysId = String(s.id);
+      tile.innerHTML = `
+        <div class="tile-top">
+          <span class="sys-num">#${String(s.id).padStart(3, '0')}</span>
+          <button class="round-launch-btn" type="button" data-sys-id="${s.id}" title="Abrir ${escAttr(s.name)}">${s.ico}</button>
+        </div>
+        <div>
+          <div class="sys-name">${esc(s.name)}</div>
+          <div class="sys-sub">${esc(s.sub)}</div>
+        </div>
+      `;
+      if (s.grp === 'CORE') { g1.appendChild(tile); n1++; }
+      else if (s.grp === 'NEW') { g2.appendChild(tile); n2++; }
+      else { g3.appendChild(tile); n3++; }
+    });
+
+    document.getElementById('secCoreHdr').style.display = n1 ? 'flex' : 'none';
+    document.getElementById('secNewHdr').style.display = n2 ? 'flex' : 'none';
+    document.getElementById('secUltraHdr').style.display = n3 ? 'flex' : 'none';
+  }
+
+  function goHome() {
+    if (wsMap) { try { wsMap.remove(); } catch (e) {} wsMap = null; }
+    document.getElementById('workspaceView').classList.remove('is-active');
+    document.getElementById('homeView').classList.remove('is-hidden');
+    document.getElementById('btnBackHome').classList.remove('show');
+    document.getElementById('hdrTitle').textContent = 'APOIO TÉCNICO · CENTRAL 200 SISTEMAS';
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function openSystem(num) {
+    const id = Math.min(200, Math.max(1, parseInt(num, 10) || 1));
+    const sys = ALL_SYSTEMS.find(x => x.id === id) || ALL_SYSTEMS[0];
+    if (wsMap) { try { wsMap.remove(); } catch (e) {} wsMap = null; }
+
+    document.getElementById('homeView').classList.add('is-hidden');
+    document.getElementById('workspaceView').classList.add('is-active');
+    document.getElementById('btnBackHome').classList.add('show');
+    document.getElementById('hdrTitle').textContent = `#${String(sys.id).padStart(3, '0')} · ${sys.name}`;
+    document.getElementById('wsBadge').textContent = `SISTEMA #${String(sys.id).padStart(3, '0')} · ${sys.cat}`;
+    document.getElementById('wsTitle').textContent = `${sys.ico} ${sys.name}`;
+    document.getElementById('wsDesc').textContent = sys.sub;
+
+    const body = document.getElementById('wsBody');
+    body.innerHTML = '';
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    mountWorkspace(sys, body);
+  }
+
+  function mountWorkspace(sys, body) {
+    const id = sys.id;
+
+    if ([1, 2, 3, 4, 29].includes(id)) {
+      body.innerHTML = `<div class="section-block">
         <div class="row">
-          <input class="inp" id="sysKmInp" placeholder="INFORME O KM (EX: 98 ou 210)" inputmode="decimal" onkeydown="if(event.key==='Enter')runSysKm()">
-          <button class="btn-act" type="button" onclick="runSysKm()">Localizar KM</button>
+          <input class="inp" id="qSearch" placeholder="DIGITE O TERMO DE BUSCA (EX: 1001, PLQ-RJ, PISTA SUL)">
+          <button class="btn-act" id="btnRunSearch" type="button">Buscar</button>
         </div>
-        <div id="sysKmOut"></div>
+        <div id="resSearch"></div>
       </div>`;
-    window.runSysKm = async () => {
-      const k = parsePt(document.getElementById('sysKmInp').value);
-      const out = document.getElementById('sysKmOut');
-      if (isNaN(k)) { showToast('KM inválido', 'err'); return; }
-      let dbs = [];
-      if (id === 6) dbs = [{ name: 'BR116-SP', db: kmDB_SP }];
-      else if (id === 7) dbs = [{ name: 'BR116-RJ', db: kmDB_RJ }];
-      else dbs = [{ name: 'BR116-SP', db: kmDB_SP }, { name: 'BR116-RJ', db: kmDB_RJ }];
-
-      out.innerHTML = '';
-      for (const dObj of dbs) {
-        let best = null, minD = Infinity;
-        for (const pt of dObj.db) {
-          const df = Math.abs(pt.km - k);
-          if (df < minD) { minD = df; best = pt; }
-        }
-        if (!best || minD > 12) {
-          out.innerHTML += `<div class="card" style="margin-bottom:8px;color:var(--warn);font-size:9px;font-weight:900;">${dObj.name}: KM ${k} fora do alcance.</div>`;
-          continue;
-        }
-        const near = posts.map(p => ({ ...p, d: hav(best.lat, best.lon, p.lat, p.lon) })).sort((a, b) => a.d - b.d).slice(0, id === 8 ? 3 : 6);
-        out.innerHTML += `<div style="font-size:9px;font-weight:900;color:var(--accent2);margin:6px 0;">BASE ${dObj.name} · MARCO ${best.km} (${best.lat.toFixed(5)}, ${best.lon.toFixed(5)})</div>`;
-        for (let i = 0; i < near.length; i++) {
-          out.innerHTML += await buildPostCardHTML(near[i], i, near[i].d);
-        }
-      }
-    };
-    return;
-  }
-
-  /* 10: COORDENADA MANUAL */
-  if (id === 10) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="row">
-          <input class="inp" id="mLat" placeholder="LATITUDE" value="${pos.lat.toFixed(6)}">
-          <input class="inp" id="mLon" placeholder="LONGITUDE" value="${pos.lon.toFixed(6)}">
-          <button class="btn-act" type="button" onclick="runCoord()">Calcular 10 Próximos</button>
-        </div>
-        <div id="coordOut"></div>
-      </div>`;
-    window.runCoord = async () => {
-      const lat = parsePt(document.getElementById('mLat').value);
-      const lon = parsePt(document.getElementById('mLon').value);
-      if (isNaN(lat) || isNaN(lon)) { showToast('Coordenada inválida', 'err'); return; }
-      const out = document.getElementById('coordOut');
-      const city = await fetchCityName(lat, lon);
-      const km = findExactKmForCoords(lat, lon);
-      out.innerHTML = `<div class="card" style="margin-bottom:8px;font-size:9.5px;font-weight:900;">MUNICÍPIO: <span style="color:var(--green2)">${city}</span> · KM SNV: <span style="color:var(--accent2)">${km}</span></div>`;
-      const near = posts.map(p => ({ ...p, d: hav(lat, lon, p.lat, p.lon) })).sort((a, b) => a.d - b.d).slice(0, 10);
-      for (let i = 0; i < near.length; i++) out.innerHTML += await buildPostCardHTML(near[i], i, near[i].d);
-    };
-    return;
-  }
-
-  /* 11 & 12: TELEMETRIA GPS E KM VIVO */
-  if (id === 11 || id === 12) {
-    const km = findExactKmForCoords(pos.lat, pos.lon);
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-lbl">Latitude Atual</div><div class="kpi-val">${pos.lat.toFixed(6)}</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Longitude Atual</div><div class="kpi-val">${pos.lon.toFixed(6)}</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Precisão GPS</div><div class="kpi-val">±${Math.round(pos.acc)}m</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">KM SNV Calculado</div><div class="kpi-val" style="color:var(--green2)">${km}</div></div>
-        </div>
-        <button class="btn-act green" type="button" onclick="openSystem(${id})">Atualizar Leitura Agora</button>
-      </div>`;
-    return;
-  }
-
-  /* MAPAS (13, 14, 15, 39, 48, 84, 85, 86, 87) */
-  if ([13, 14, 15, 39, 48, 84, 85, 86, 87].includes(id)) {
-    const layerMode = (id === 14) ? 'norm' : 'sat';
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="row" style="justify-content:space-between;">
-          <span style="font-size:8.5px;font-weight:900;color:var(--accent2);">${id === 85 ? 'CLIQUE EM 2 PONTOS NO MAPA PARA MEDIR DISTÂNCIA' : 'CLIQUE NO MAPA PARA INSPECIONAR POSTE MAIS PRÓXIMO'}</span>
-          <div class="row">
-            <button class="btn-act ghost" type="button" style="padding:5px 9px;font-size:8px;" onclick="setWsLayer('sat')">Satélite</button>
-            <button class="btn-act ghost" type="button" style="padding:5px 9px;font-size:8px;" onclick="setWsLayer('norm')">Normal</button>
-          </div>
-        </div>
-        <div class="map-box" style="height:${id === 15 ? '72vh' : '360px'}">
-          <div id="wsLeaflet" style="width:100%;height:100%;"></div>
-        </div>
-        <div id="mapClickCard"></div>
-      </div>`;
-    setTimeout(() => {
-      if (!document.getElementById('wsLeaflet') || typeof L === 'undefined') return;
-      wsMap = L.map('wsLeaflet').setView([pos.lat, pos.lon], 14);
-      window.setWsLayer = m => {
-        if (wsLayer) wsMap.removeLayer(wsLayer);
-        wsLayer = m === 'sat'
-          ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 })
-          : L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 });
-        wsLayer.addTo(wsMap);
-      };
-      setWsLayer(layerMode);
-      L.marker([pos.lat, pos.lon]).addTo(wsMap).bindPopup('Posição Atual');
-
-      if ([48, 84, 86].includes(id)) {
-        posts.forEach(p => {
-          const at = ativosData.find(a => a.id === p.id);
-          const col = (id === 84 && at && at.status !== 'OPERANTE') ? '#ef4444' : '#10b981';
-          L.circleMarker([p.lat, p.lon], { radius: id === 84 ? 9 : 6, color: '#3b82f6', fillColor: col, fillOpacity: 0.85 })
-            .addTo(wsMap).bindPopup(`<b>ID: ${p.id}</b><br>Plaqueta: ${p.plaqueta}<br>${p.endereco}`);
-          if (id === 86) L.circle([p.lat, p.lon], { radius: 35, color: '#3b82f6', weight: 1, fillOpacity: 0.12 }).addTo(wsMap);
+      const run = () => {
+        const q = norm(document.getElementById('qSearch').value);
+        const matches = posts.filter(p => {
+          if (id === 1) return norm(p.id) === q;
+          if (id === 2) return norm(p.id).includes(q);
+          if (id === 3) return norm(p.plaqueta) === q;
+          if (id === 4) return norm(p.plaqueta).includes(q);
+          return norm(p.endereco).includes(q);
         });
-      }
-      if (id === 87) {
-        if (kmDB_RJ.length) L.polyline(kmDB_RJ.map(k => [k.lat, k.lon]), { color: '#10b981', weight: 4 }).addTo(wsMap);
-        if (kmDB_SP.length) L.polyline(kmDB_SP.map(k => [k.lat, k.lon]), { color: '#3b82f6', weight: 4 }).addTo(wsMap);
-      }
-      let rulerPts = [];
-      wsMap.on('click', async e => {
-        const { lat, lng } = e.latlng;
-        if (id === 85) {
-          rulerPts.push([lat, lng]);
-          L.circleMarker([lat, lng], { radius: 5, color: '#f59e0b' }).addTo(wsMap);
-          if (rulerPts.length === 2) {
-            L.polyline(rulerPts, { color: '#f59e0b', weight: 3 }).addTo(wsMap);
-            const d = hav(rulerPts[0][0], rulerPts[0][1], rulerPts[1][0], rulerPts[1][1]);
-            document.getElementById('mapClickCard').innerHTML = `<div class="card" style="font-size:11px;font-weight:900;color:var(--warn);">DISTÂNCIA MEDIDA: ${formatDist(d)} (${d.toFixed(1)}m)</div>`;
-            rulerPts = [];
-          }
+        const out = document.getElementById('resSearch');
+        if (!matches.length) {
+          out.innerHTML = '<div class="card" style="color:var(--warn);font-size:9.5px;font-weight:900;">NENHUM REGISTRO ENCONTRADO.</div>';
           return;
         }
-        let best = null, minD = Infinity;
-        posts.forEach(p => {
-          const d = hav(lat, lng, p.lat, p.lon);
-          if (d < minD) { minD = d; best = p; }
-        });
-        if (best) {
-          document.getElementById('mapClickCard').innerHTML = await buildPostCardHTML(best, null, minD);
-        }
-      });
-    }, 60);
-    return;
-  }
-
-  /* 16 a 21: TOP N POSTES PRÓXIMOS */
-  if (id >= 16 && id <= 21) {
-    const mapQty = { 16: 1, 17: 5, 18: 10, 19: 20, 20: 50, 21: 100 };
-    const q = mapQty[id];
-    const near = posts.map(p => ({ ...p, d: hav(pos.lat, pos.lon, p.lat, p.lon) })).sort((a, b) => a.d - b.d).slice(0, q);
-    container.innerHTML = `<div class="section-block"><div style="font-size:9px;font-weight:900;color:var(--green2);">EXIBINDO TOP ${near.length} POSTES MAIS PRÓXIMOS DO GPS</div><div id="nearList"></div></div>`;
-    (async () => {
-      const el = document.getElementById('nearList');
-      for (let i = 0; i < near.length; i++) el.innerHTML += await buildPostCardHTML(near[i], i, near[i].d);
-    })();
-    return;
-  }
-
-  /* 22 & 23: WHATSAPP INDIVIDUAL / EM LOTE */
-  if (id === 22 || id === 23) {
-    const near = posts.map(p => ({ ...p, d: hav(pos.lat, pos.lon, p.lat, p.lon) })).sort((a, b) => a.d - b.d).slice(0, 15);
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="row" style="justify-content:space-between;">
-          <span style="font-size:9px;font-weight:900;color:var(--green2);">${id === 22 ? 'CLIQUE NO BOTÃO VERDE PARA ENVIO INDIVIDUAL' : 'MARQUE OS POSTES E ENVIE LISTA ÚNICA'}</span>
-          ${id === 23 ? '<button class="btn-act green" type="button" onclick="sendBatchWA()">Enviar Selecionados WhatsApp</button>' : ''}
-        </div>
-        <div id="waList" style="display:flex;flex-direction:column;gap:6px;">
-          ${near.map(p => `
-            <div class="card row" style="justify-content:space-between;">
-              <div class="row">
-                ${id === 23 ? `<input type="checkbox" class="wa-chk" value="${p.id}" checked>` : ''}
-                <div>
-                  <div style="font-size:10px;font-weight:900;color:#fff;">ID: ${p.id} · ${p.plaqueta || '---'}</div>
-                  <div style="font-size:8px;color:var(--muted);">${p.endereco} (${formatDist(p.d)})</div>
-                </div>
-              </div>
-              <button class="btn-act green" type="button" style="padding:6px 10px;font-size:8px;" onclick="sendWhatsApp('${escAttr(p.id)}',${p.lat},${p.lon},'${escAttr(p.plaqueta)}','${escAttr(p.endereco)}','${escAttr(findPostExactKm(p))}')">WhatsApp</button>
-            </div>`).join('')}
-        </div>
-      </div>`;
-    window.sendBatchWA = () => {
-      const ids = [...document.querySelectorAll('.wa-chk:checked')].map(c => c.value);
-      if (!ids.length) { showToast('Selecione ao menos 1 poste', 'err'); return; }
-      let tx = `*LISTA OPERACIONAL DE POSTES (${ids.length})*\nData: ${nowBR()}\n\n`;
-      ids.forEach((pid, i) => {
-        const p = postIndex.get(pid);
-        if (p) tx += `${i + 1}. ID ${p.id} | Plaq: ${p.plaqueta} | KM ${findPostExactKm(p)} | https://maps.google.com/?q=${p.lat},${p.lon}\n`;
-      });
-      window.open('https://wa.me/?text=' + encodeURIComponent(tx), '_blank', 'noopener');
-    };
-    return;
-  }
-
-  /* 24: LINKS GOOGLE MAPS */
-  if (id === 24) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Plaqueta</th><th>Coordenadas</th><th>Link Direto</th></tr></thead>
-        <tbody>${posts.map(p => `<tr><td>${p.id}</td><td>${p.plaqueta}</td><td>${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}</td><td><a href="https://maps.google.com/?q=${p.lat},${p.lon}" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:900;">ABRIR MAPS ↗</a></td></tr>`).join('')}</tbody></table></div>
-      </div>`;
-    return;
-  }
-
-  /* 25: GEOCODIFICADOR REVERSO */
-  if (id === 25) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="row">
-          <input class="inp" id="geoLat" value="${pos.lat.toFixed(6)}">
-          <input class="inp" id="geoLon" value="${pos.lon.toFixed(6)}">
-          <button class="btn-act" type="button" onclick="runGeoRev()">Consultar Município</button>
-        </div>
-        <div id="geoOut"></div>
-      </div>`;
-    window.runGeoRev = async () => {
-      const c = await fetchCityName(parsePt(document.getElementById('geoLat').value), parsePt(document.getElementById('geoLon').value));
-      document.getElementById('geoOut').innerHTML = `<div class="card" style="font-size:12px;font-weight:900;color:var(--green2);">LOCALIDADE: ${c}</div>`;
-    };
-    return;
-  }
-
-  /* 26, 27, 28, 44, 95: ATIVOS 116 */
-  if ([26, 27, 28, 44, 95].includes(id)) {
-    let rows = [];
-    if (id === 26 || id === 44) rows = ativosData;
-    if (id === 27) rows = ativosData.filter(a => postIndex.has(a.id));
-    if (id === 28) rows = posts.filter(p => !ativosData.some(a => a.id === p.id)).map(p => ({ id: p.id, descricao: p.endereco, status: 'SEM ATIVO' }));
-    if (id === 95) rows = ativosData.filter(a => a.status !== 'OPERANTE');
-
-    container.innerHTML = `
-      <div class="section-block">
-        <div style="font-size:9px;font-weight:900;color:var(--accent2);">REGISTROS ENCONTRADOS: ${rows.length}</div>
-        <div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Descrição / Equipamento</th><th>Status</th></tr></thead>
-        <tbody>${rows.map(r => `<tr><td>${r.id}</td><td>${r.descricao}</td><td><span class="${r.status === 'OPERANTE' ? 'badge-ok' : 'badge-warn'}">${r.status}</span></td></tr>`).join('')}</tbody></table></div>
-      </div>`;
-    return;
-  }
-
-  /* 29, 62, 63, 64: BUSCAS POR ENDEREÇO / SENTIDO / OAE / TREVOS */
-  if ([29, 62, 63, 64].includes(id)) {
-    const preset = id === 63 ? 'VIADUTO|PASSARELA|PONTE' : id === 64 ? 'TREVO|ACESSO|RETORNO' : '';
-    container.innerHTML = `
-      <div class="section-block">
-        ${id === 62 ? `
-        <div class="row">
-          <button class="btn-act ghost" type="button" onclick="document.getElementById('endQ').value='PISTA SUL';runEndFilter()">Pista Sul</button>
-          <button class="btn-act ghost" type="button" onclick="document.getElementById('endQ').value='PISTA NORTE';runEndFilter()">Pista Norte</button>
-          <button class="btn-act ghost" type="button" onclick="document.getElementById('endQ').value='CENTRAL';runEndFilter()">Canteiro Central</button>
-          <button class="btn-act ghost" type="button" onclick="document.getElementById('endQ').value='MARGINAL';runEndFilter()">Marginal</button>
-        </div>` : ''}
-        <div class="row">
-          <input class="inp" id="endQ" placeholder="DIGITE TERMO (EX: PISTA SUL, VIADUTO, TREVO...)" value="${id === 62 ? 'PISTA SUL' : ''}">
-          <button class="btn-act" type="button" onclick="runEndFilter()">Filtrar</button>
-        </div>
-        <div id="endOut"></div>
-      </div>`;
-    window.runEndFilter = async () => {
-      const term = norm(document.getElementById('endQ').value);
-      const res = posts.filter(p => {
-        const e = norm(p.endereco);
-        if (preset && !term) return preset.split('|').some(k => e.includes(k));
-        return e.includes(term);
-      });
-      const out = document.getElementById('endOut');
-      out.innerHTML = `<div style="font-size:8.5px;font-weight:900;color:var(--green2);margin-bottom:6px;">${res.length} POSTES ENCONTRADOS</div>`;
-      for (let i = 0; i < Math.min(res.length, 20); i++) out.innerHTML += await buildPostCardHTML(res[i], i, hav(pos.lat, pos.lon, res[i].lat, res[i].lon));
-    };
-    runEndFilter();
-    return;
-  }
-
-  /* 30: HAVERSINE */
-  if (id === 30) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="row"><input class="inp" id="hLat1" value="-22.85120"><input class="inp" id="hLon1" value="-43.77440"></div>
-        <div class="row"><input class="inp" id="hLat2" value="-22.85820"><input class="inp" id="hLon2" value="-43.78300"></div>
-        <button class="btn-act" type="button" onclick="calcHav()">Calcular Distância Exata</button>
-        <div id="havOut"></div>
-      </div>`;
-    window.calcHav = () => {
-      const d = hav(parsePt(hLat1.value), parsePt(hLon1.value), parsePt(hLat2.value), parsePt(hLon2.value));
-      document.getElementById('havOut').innerHTML = `<div class="card" style="font-size:13px;font-weight:900;color:var(--green2);">DISTÂNCIA: ${formatDist(d)} (${d.toFixed(2)} metros)</div>`;
-    };
-    return;
-  }
-
-  /* 31, 32, 82, 83: CONVERSORES */
-  if ([31, 32, 82, 83].includes(id)) {
-    container.innerHTML = `
-      <div class="section-block">
-        <input class="inp" id="convInp" placeholder="${id === 31 ? 'TEXTO COM ACENTOS E SÍMBOLOS' : id === 82 ? 'GRAUS DECIMAIS (EX: -22.8512)' : 'VALOR DECIMAL PT-BR (EX: 115,45)'}">
-        <button class="btn-act" type="button" onclick="runConv()">Converter</button>
-        <div id="convOut" class="card" style="font-size:11px;font-weight:900;color:var(--accent2);">Aguardando entrada...</div>
-      </div>`;
-    window.runConv = () => {
-      const v = document.getElementById('convInp').value;
-      const out = document.getElementById('convOut');
-      if (id === 31) out.textContent = 'NORMALIZADO: ' + norm(v);
-      else if (id === 32) out.textContent = 'FLOAT JS: ' + parsePt(v);
-      else if (id === 82) {
-        const dec = parsePt(v), abs = Math.abs(dec), deg = Math.floor(abs), min = Math.floor((abs - deg) * 60), sec = ((abs - deg - min / 60) * 3600).toFixed(2);
-        out.textContent = `GMS: ${dec < 0 ? '-' : ''}${deg}° ${min}' ${sec}"`;
-      } else {
-        const lat = parsePt(v) || pos.lat;
-        out.textContent = `SIRGAS 2000 FUSO 23S: N ${(10000000 + lat * 111132).toFixed(1)}m · E ${(500000 + pos.lon * 102470).toFixed(1)}m`;
-      }
-    };
-    return;
-  }
-
-  /* 33: EMBED SATÉLITE POR ID */
-  if (id === 33) {
-    const first = posts[0] || { id: '1001', lat: pos.lat, lon: pos.lon };
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="row">
-          <select class="inp" id="satSel" onchange="updSatEmbed()">${posts.map(p => `<option value="${p.lat},${p.lon}">${p.id} - ${p.plaqueta}</option>`).join('')}</select>
-        </div>
-        <iframe id="satFrm" class="post-map" style="height:340px;" src="https://maps.google.com/maps?q=${first.lat},${first.lon}&t=k&z=19&output=embed"></iframe>
-      </div>`;
-    window.updSatEmbed = () => {
-      document.getElementById('satFrm').src = `https://maps.google.com/maps?q=${document.getElementById('satSel').value}&t=k&z=19&output=embed`;
-    };
-    return;
-  }
-
-  /* 34 a 38: CSV STATUS & UPLOAD */
-  if ([34, 35, 36, 37, 38].includes(id)) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-lbl">Postes (dados.csv)</div><div class="kpi-val">${posts.length}</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Ativos (ativos116.csv)</div><div class="kpi-val">${ativosData.length}</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Marcos KM SP</div><div class="kpi-val">${kmDB_SP.length}</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Marcos KM RJ</div><div class="kpi-val">${kmDB_RJ.length}</div></div>
-        </div>
-        <div class="card">
-          <div style="font-size:9px;font-weight:900;color:var(--warn);margin-bottom:6px;">CARREGAR ARQUIVO CSV LOCAL (.CSV SEPARADO POR ;)</div>
-          <input type="file" accept=".csv" class="inp" onchange="handleCsvUpload(event,${id})">
-        </div>
-      </div>`;
-    window.handleCsvUpload = (ev, mode) => {
-      const f = ev.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = e => {
-        const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
-        lines.shift();
-        if (mode === 36) {
-          ativosData = lines.map(l => {
-            const c = l.split(';');
-            return { id: String(c[0] || '').trim().toUpperCase(), descricao: String(c[1] || '').trim().toUpperCase(), status: String(c[2] || 'OPERANTE').trim().toUpperCase() };
-          }).filter(x => x.id);
-        } else if (mode === 37 || mode === 38) {
-          const arr = lines.map(l => {
-            const c = l.split(';');
-            return { km: parsePt(c[0]), lat: parsePt(c[1]), lon: parsePt(c[2]) };
-          }).filter(x => Number.isFinite(x.km));
-          if (mode === 37) kmDB_SP = arr;
-          else kmDB_RJ = arr;
-        } else {
-          posts = lines.map(l => {
-            const c = l.split(';');
-            return { id: String(c[0] || '').trim().toUpperCase(), lat: parsePt(c[1]), lon: parsePt(c[2]), endereco: String(c[3] || '').trim(), plaqueta: String(c[4] || '').trim().toUpperCase() };
-          }).filter(x => x.id && Number.isFinite(x.lat));
-          postIndex.clear();
-          posts.forEach(p => postIndex.set(p.id, p));
-        }
-        updateHubStats();
-        showToast('Arquivo CSV importado com sucesso!');
-        openSystem(id);
+        out.innerHTML = matches.slice(0, 20).map((p, i) => buildPostHTML(p, i, hav(pos.lat, pos.lon, p.lat, p.lon))).join('');
       };
-      r.readAsText(f);
-    };
-    return;
-  }
-
-  /* 40 & 41: KM EXATO */
-  if (id === 40 || id === 41) {
-    container.innerHTML = `
-      <div class="section-block">
-        ${id === 40
-          ? `<select class="inp" id="selPostKm" onchange="calcPostKm()">${posts.map(p => `<option value="${p.id}">ID ${p.id} · ${p.plaqueta}</option>`).join('')}</select>`
-          : `<div class="row"><input class="inp" id="cLat" value="${pos.lat}"><input class="inp" id="cLon" value="${pos.lon}"><button class="btn-act" type="button" onclick="calcPostKm()">Calcular KM</button></div>`}
-        <div id="exactKmOut" class="card" style="font-size:13px;font-weight:900;color:var(--green2);">---</div>
-      </div>`;
-    window.calcPostKm = () => {
-      if (id === 40) {
-        const p = postIndex.get(document.getElementById('selPostKm').value);
-        document.getElementById('exactKmOut').textContent = `POSTE ${p.id} → KM ${findPostExactKm(p)}`;
-      } else {
-        document.getElementById('exactKmOut').textContent = `COORDENADA → KM ${findExactKmForCoords(parsePt(cLat.value), parsePt(cLon.value))}`;
-      }
-    };
-    calcPostKm();
-    return;
-  }
-
-  /* 42: RAIO EM METROS */
-  if (id === 42) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="row">
-          <input class="inp" id="raioM" type="number" value="1500" placeholder="RAIO EM METROS">
-          <button class="btn-act" type="button" onclick="runRaio()">Filtrar no Raio</button>
-        </div>
-        <div id="raioOut"></div>
-      </div>`;
-    window.runRaio = async () => {
-      const maxM = Number(document.getElementById('raioM').value) || 1000;
-      const res = posts.map(p => ({ ...p, d: hav(pos.lat, pos.lon, p.lat, p.lon) })).filter(p => p.d <= maxM).sort((a, b) => a.d - b.d);
-      const out = document.getElementById('raioOut');
-      out.innerHTML = `<div style="font-size:9px;font-weight:900;color:var(--green2);margin-bottom:6px;">${res.length} POSTES DENTRO DE ${maxM}m</div>`;
-      for (let i = 0; i < res.length; i++) out.innerHTML += await buildPostCardHTML(res[i], i, res[i].d);
-    };
-    runRaio();
-    return;
-  }
-
-  /* 43, 45, 46: TABELAS & AUDITORIAS */
-  if ([43, 45, 46].includes(id)) {
-    let list = posts;
-    if (id === 45) list = posts.filter(p => !p.plaqueta || p.plaqueta === '---');
-    if (id === 46) list = posts.filter(p => !p.endereco || p.endereco === '---');
-    container.innerHTML = `
-      <div class="section-block">
-        <div style="font-size:9px;font-weight:900;color:var(--accent2);">TOTAL: ${list.length} REGISTROS</div>
-        <div class="tbl-wrap"><table><thead><tr><th>ID</th><th>Plaqueta</th><th>KM SNV</th><th>Endereço</th><th>Lat/Lon</th></tr></thead>
-        <tbody>${list.map(p => `<tr><td>${p.id}</td><td>${p.plaqueta || '---'}</td><td>${findPostExactKm(p)}</td><td>${p.endereco || '---'}</td><td>${p.lat.toFixed(4)},${p.lon.toFixed(4)}</td></tr>`).join('')}</tbody></table></div>
-      </div>`;
-    return;
-  }
-
-  /* 47 & 50: RELATÓRIO TÉCNICO */
-  if (id === 47 || id === 50) {
-    container.innerHTML = `
-      <div class="section-block">
-        <select class="inp" id="repSel" onchange="genRepTxt()">${posts.map(p => `<option value="${p.id}">ID ${p.id} · ${p.plaqueta}</option>`).join('')}</select>
-        <textarea class="inp" id="repTxt" style="min-height:160px;"></textarea>
-        <button class="btn-act green" type="button" onclick="navigator.clipboard?.writeText(document.getElementById('repTxt').value);showToast('Copiado!')">Copiar Relatório</button>
-      </div>`;
-    window.genRepTxt = () => {
-      const p = postIndex.get(document.getElementById('repSel').value);
-      const at = ativosData.find(a => a.id === p.id);
-      document.getElementById('repTxt').value =
-`RELATÓRIO TÉCNICO OPERACIONAL - BR-116
-Data/Hora: ${nowBR()}
-ID NOX: ${p.id}
-Plaqueta: ${p.plaqueta || '---'}
-KM SNV DNIT: ${findPostExactKm(p)}
-Endereço: ${p.endereco || '---'}
-Ativo Vinculado: ${at ? at.descricao + ' [' + at.status + ']' : 'Não vinculado'}
-Coordenadas: ${p.lat.toFixed(6)}, ${p.lon.toFixed(6)}
-Google Maps: https://maps.google.com/?q=${p.lat},${p.lon}`;
-    };
-    genRepTxt();
-    return;
-  }
-
-  /* 49: SIMULADOR GPS */
-  if (id === 49) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div style="font-size:9px;font-weight:900;color:var(--warn);">ESCOLHA UM PONTO PARA SIMULAR POSIÇÃO GPS EM TODOS OS 200 SISTEMAS:</div>
-        <div class="row">
-          <button class="btn-act" type="button" onclick="simGps(-22.8512,-43.7744,'ITAGUAÍ / RJ (KM 209)')">Simular RJ (KM 209)</button>
-          <button class="btn-act" type="button" onclick="simGps(-22.9245,-45.4612,'PINDAMONHANGABA / SP (KM 97)')">Simular SP (KM 97)</button>
-          <button class="btn-act" type="button" onclick="simGps(-23.1854,-45.8841,'SÃO JOSÉ DOS CAMPOS / SP (KM 147)')">Simular SJC (KM 147)</button>
-        </div>
-      </div>`;
-    window.simGps = (lat, lon, lbl) => {
-      pos = { lat, lon, acc: 5, speed: 0, heading: 0 };
-      updateHubStats();
-      showToast('GPS Simulado: ' + lbl);
-    };
-    return;
-  }
-
-  /* 51: ORDEM DE SERVIÇO */
-  if (id === 51) {
-    container.innerHTML = `
-      <div class="section-block">
-        <select class="inp" id="osPost">${posts.map(p => `<option value="${p.id}">ID ${p.id} · ${p.plaqueta} · ${p.endereco}</option>`).join('')}</select>
-        <div class="row">
-          <select class="inp" id="osPrio"><option>PRIORIDADE: NORMAL</option><option>PRIORIDADE: URGENTE (RISCO VIÁRIO)</option><option>PRIORIDADE: PROGRAMADA</option></select>
-          <select class="inp" id="osDef"><option>LUMINÁRIA APAGADA</option><option>RELÉ FOTOELÉTRICO</option><option>CABO ROMPIDO / FURTO</option><option>POSTE ABALROADO</option><option>FALHA DE COMUNICAÇÃO NOX</option></select>
-        </div>
-        <input class="inp" id="osObs" placeholder="DESCRIÇÃO TÉCNICA DO SERVIÇO">
-        <button class="btn-act green" type="button" onclick="emitirOS()">Gerar OS & Enviar WhatsApp</button>
-      </div>`;
-    window.emitirOS = () => {
-      const p = postIndex.get(osPost.value);
-      const det = `${osPrio.value} | ${osDef.value} | ${osObs.value || 'Sem obs'}`;
-      saveFieldLog({ tipo: 'OS #' + Math.floor(1000 + Math.random() * 9000), postId: p.id, detalhe: det });
-      const tx = `*ORDEM DE SERVIÇO - ILUMINAÇÃO BR-116*\nID: ${p.id} | Plaq: ${p.plaqueta}\nKM: ${findPostExactKm(p)}\n${det}\nMaps: https://maps.google.com/?q=${p.lat},${p.lon}`;
-      window.open('https://wa.me/?text=' + encodeURIComponent(tx), '_blank', 'noopener');
-      showToast('OS gerada e enviada!');
-    };
-    return;
-  }
-
-  /* 52: CHECKLIST INSPEÇÃO */
-  if (id === 52) {
-    const itens = ['Luminária LED íntegra', 'Braço / Suporte sem corrosão', 'Relé / Telegestão operante', 'Plaqueta legível e fixada', 'Tampa de inspeção fechada', 'Base / Chumbadores firmes', 'Aterramento conectado', 'Sem interferência arbórea'];
-    container.innerHTML = `
-      <div class="section-block">
-        <select class="inp" id="chkPost">${posts.map(p => `<option value="${p.id}">ID ${p.id} · ${p.plaqueta}</option>`).join('')}</select>
-        <div class="chk-grid">
-          ${itens.map(it => `<label class="chk-item"><input type="checkbox" class="v-chk" value="${it}" checked><span>${it}</span></label>`).join('')}
-        </div>
-        <button class="btn-act green" type="button" onclick="salvarChecklist()">Concluir Vistoria & Enviar WhatsApp</button>
-      </div>`;
-    window.salvarChecklist = () => {
-      const p = postIndex.get(chkPost.value);
-      const ok = [...document.querySelectorAll('.v-chk:checked')].map(c => c.value);
-      const nok = [...document.querySelectorAll('.v-chk:not(:checked)')].map(c => c.value);
-      const resumo = `Conformes: ${ok.length}/${itens.length}${nok.length ? ' | Pendências: ' + nok.join(', ') : ' (100% OK)'}`;
-      saveFieldLog({ tipo: 'CHECKLIST VISTORIA', postId: p.id, detalhe: resumo });
-      const tx = `*CHECKLIST DE INSPEÇÃO DE POSTE*\nID: ${p.id} (${p.plaqueta})\nKM: ${findPostExactKm(p)}\n${resumo}\nMaps: https://maps.google.com/?q=${p.lat},${p.lon}`;
-      window.open('https://wa.me/?text=' + encodeURIComponent(tx), '_blank', 'noopener');
-      showToast('Checklist salvo!');
-    };
-    return;
-  }
-
-  /* 53, 54, 55, 56, 57, 90, 91: APONTAMENTOS */
-  if ([53, 54, 55, 56, 57, 90, 91].includes(id)) {
-    container.innerHTML = `
-      <div class="section-block">
-        <select class="inp" id="fldPost">${posts.map(p => `<option value="${p.id}">ID ${p.id} · ${p.plaqueta} · ${p.endereco}</option>`).join('')}</select>
-        <input class="inp" id="fldDetail" placeholder="${id === 57 ? 'DIGITE O CÓDIGO DA NOVA PLAQUETA' : id === 90 ? 'MATERIAIS UTILIZADOS (EX: 1 LUMINÁRIA 250W, 1 RELÉ)' : id === 91 ? 'EQUIPE / VIATURA / RESUMO DO TURNO' : 'DETALHES TÉCNICOS DA OCORRÊNCIA'}">
-        <button class="btn-act green" type="button" onclick="regFieldOp()">Registrar & Enviar WhatsApp</button>
-        <div style="font-size:9px;font-weight:900;color:var(--accent2);margin-top:6px;">HISTÓRICO DE CAMPO (${fieldLogs.length})</div>
-        <div>${fieldLogs.slice(0, 8).map(l => `<div class="card" style="font-size:8.5px;margin-bottom:4px;"><b>[${l.tipo}]</b> ID ${l.postId} · ${l.detalhe} <span style="color:var(--muted)">(${l.data})</span></div>`).join('')}</div>
-      </div>`;
-    window.regFieldOp = () => {
-      const pid = document.getElementById('fldPost').value;
-      const det = document.getElementById('fldDetail').value || 'Registro padrão';
-      const p = postIndex.get(pid);
-      if (id === 57 && det && p) {
-        p.plaqueta = norm(det);
-        showToast('Plaqueta atualizada na base para ' + p.plaqueta);
-      }
-      saveFieldLog({ tipo: sys.name, postId: pid, detalhe: det });
-      const tx = `*${sys.name.toUpperCase()}*\nID: ${p.id} | Plaq: ${p.plaqueta}\nKM: ${findPostExactKm(p)}\nInfo: ${det}\nMaps: https://maps.google.com/?q=${p.lat},${p.lon}`;
-      window.open('https://wa.me/?text=' + encodeURIComponent(tx), '_blank', 'noopener');
-      openSystem(id);
-    };
-    return;
-  }
-
-  /* 58, 59, 60: CRUD DE POSTES */
-  if ([58, 59, 60].includes(id)) {
-    container.innerHTML = `
-      <div class="section-block">
-        ${id !== 58 ? `<select class="inp" id="crudSel" onchange="fillCrud()">${posts.map(p => `<option value="${p.id}">ID ${p.id} · ${p.plaqueta}</option>`).join('')}</select>` : ''}
-        <div class="row">
-          <input class="inp" id="cId" placeholder="ID DO POSTE">
-          <input class="inp" id="cPlq" placeholder="PLAQUETA">
-        </div>
-        <input class="inp" id="cEnd" placeholder="ENDEREÇO / TRECHO">
-        <div class="row">
-          <input class="inp" id="cLat" value="${pos.lat.toFixed(6)}">
-          <input class="inp" id="cLon" value="${pos.lon.toFixed(6)}">
-        </div>
-        <button class="btn-act ${id === 60 ? 'red' : 'green'}" type="button" onclick="execCrud()">${id === 58 ? 'Cadastrar Novo Poste' : id === 59 ? 'Salvar Alterações' : 'Excluir Poste da Base'}</button>
-      </div>`;
-    window.fillCrud = () => {
-      const p = postIndex.get(document.getElementById('crudSel').value);
-      if (!p) return;
-      cId.value = p.id; cPlq.value = p.plaqueta; cEnd.value = p.endereco; cLat.value = p.lat; cLon.value = p.lon;
-    };
-    if (id !== 58) fillCrud();
-    window.execCrud = () => {
-      const pid = norm(cId.value);
-      if (!pid) { showToast('ID obrigatório', 'err'); return; }
-      if (id === 60) {
-        posts = posts.filter(p => p.id !== pid);
-        postIndex.delete(pid);
-        showToast('Poste removido!');
-      } else {
-        const obj = { id: pid, plaqueta: norm(cPlq.value), endereco: cEnd.value.toUpperCase(), lat: parsePt(cLat.value), lon: parsePt(cLon.value) };
-        posts = posts.filter(p => p.id !== pid);
-        posts.unshift(obj);
-        postIndex.set(pid, obj);
-        showToast('Base atualizada!');
-      }
-      updateHubStats();
-    };
-    return;
-  }
-
-  /* 61, 65, 66, 67: ANÁLISE DE TRECHO */
-  if ([61, 65, 66, 67].includes(id)) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="row">
-          <input class="inp" id="kmIni" value="95" placeholder="KM INICIAL">
-          <input class="inp" id="kmFim" value="215" placeholder="KM FINAL">
-          <button class="btn-act" type="button" onclick="runTrecho()">Analisar Trecho</button>
-        </div>
-        <div id="trechoOut"></div>
-      </div>`;
-    window.runTrecho = () => {
-      const a = parsePt(kmIni.value), b = parsePt(kmFim.value);
-      const list = posts.map(p => {
-        const near = findNearestInAnyDB(p.lat, p.lon);
-        return { ...p, kmNum: near && near.res ? near.res.km : null, rod: near ? near.name : '---' };
-      }).filter(p => p.kmNum !== null && p.kmNum >= Math.min(a, b) && p.kmNum <= Math.max(a, b))
-        .sort((x, y) => x.kmNum - y.kmNum);
-
-      let extraHtml = '';
-      if (id === 65) {
-        const ext = Math.max(0.1, Math.abs(b - a));
-        extraHtml = `<div class="card" style="font-size:10px;font-weight:900;color:var(--accent2);">DENSIDADE MÉDIA: ${(list.length / ext).toFixed(2)} postes/km no trecho analisado.</div>`;
-      } else if (id === 66) {
-        const gaps = [];
-        for (let i = 1; i < list.length; i++) {
-          const d = hav(list[i - 1].lat, list[i - 1].lon, list[i].lat, list[i].lon);
-          if (d > 80) gaps.push(`Entre ID ${list[i - 1].id} e ID ${list[i].id}: vão de ${formatDist(d)}`);
-        }
-        extraHtml = `<div class="card" style="font-size:9.5px;font-weight:900;color:var(--warn);">VÃOS ACIMA DE 80m DETECTADOS: ${gaps.length}<br><span style="font-size:8.5px;color:var(--text2)">${gaps.slice(0, 5).join(' · ') || 'Nenhum vão crítico.'}</span></div>`;
-      }
-
-      document.getElementById('trechoOut').innerHTML = `
-        ${extraHtml}
-        <div style="font-size:9px;font-weight:900;color:var(--green2);margin:6px 0;">${list.length} POSTES ORDENADOS POR KM</div>
-        <div class="tbl-wrap"><table><thead><tr><th>Seq</th><th>KM</th><th>Rodovia</th><th>ID</th><th>Plaqueta</th><th>Endereço</th></tr></thead>
-        <tbody>${list.map((p, i) => `<tr><td>#${i + 1}</td><td>${p.kmNum.toFixed(2)}</td><td>${p.rod}</td><td>${p.id}</td><td>${p.plaqueta}</td><td>${p.endereco}</td></tr>`).join('')}</tbody></table></div>`;
-    };
-    runTrecho();
-    return;
-  }
-
-  /* 68, 69, 70, 88, 89: CALCULADORAS TÉCNICAS & BÚSSOLA */
-  if ([68, 69, 70, 88, 89].includes(id)) {
-    if (id === 88) {
-      container.innerHTML = `
-        <div class="section-block">
-          <select class="inp" id="azPost" onchange="calcAz()">${posts.map(p => `<option value="${p.id}">ID ${p.id} · ${p.plaqueta}</option>`).join('')}</select>
-          <div class="compass-dial"><div class="compass-needle" id="azNeedle"></div></div>
-          <div id="azInfo" class="card" style="text-align:center;font-size:11px;font-weight:900;color:var(--green2);">---</div>
-        </div>`;
-      window.calcAz = () => {
-        const p = postIndex.get(azPost.value);
-        const deg = bearing(pos.lat, pos.lon, p.lat, p.lon);
-        const dist = hav(pos.lat, pos.lon, p.lat, p.lon);
-        document.getElementById('azNeedle').style.transform = `rotate(${deg}deg)`;
-        document.getElementById('azInfo').textContent = `AZIMUTE: ${Math.round(deg)}° · DISTÂNCIA EM LINHA RETA: ${formatDist(dist)}`;
-      };
-      calcAz();
+      document.getElementById('btnRunSearch').onclick = run;
+      document.getElementById('qSearch').onkeydown = e => { if (e.key === 'Enter') run(); };
       return;
     }
 
-    container.innerHTML = `
-      <div class="section-block">
+    if ([13, 14, 15, 39, 48, 84, 85, 86, 87].includes(id)) {
+      body.innerHTML = `<div class="section-block">
         <div class="row">
-          <input class="inp" id="calcA" value="${id === 89 ? '12' : id === 69 ? '500' : '60'}" placeholder="${id === 89 ? 'QTD LUMINÁRIAS' : id === 69 ? 'RAIO DA CERCA (METROS)' : 'VELOCIDADE (KM/H)'}">
-          <input class="inp" id="calcB" value="${id === 89 ? '250' : '15'}" placeholder="${id === 89 ? 'POTÊNCIA UNITÁRIA (W)' : 'DISTÂNCIA ALVO (KM)'}">
-          <button class="btn-act" type="button" onclick="runTechCalc()">Calcular</button>
+          <button class="btn-act ghost" id="btnLayerSat" type="button">Satélite</button>
+          <button class="btn-act ghost" id="btnLayerOsm" type="button">Ruas (OSM)</button>
         </div>
-        <div id="techOut" class="card" style="font-size:12px;font-weight:900;color:var(--green2);">---</div>
+        <div class="map-box" style="height:${id === 15 ? '68vh' : '340px'}"><div id="mapCanvas" style="width:100%;height:100%;"></div></div>
+        <div id="mapDetail"></div>
       </div>`;
-    window.runTechCalc = () => {
-      const a = parsePt(calcA.value), b = parsePt(calcB.value);
-      const out = document.getElementById('techOut');
-      if (id === 89) {
-        const w = a * b, amp = (w / 220).toFixed(2);
-        out.textContent = `POTÊNCIA TOTAL: ${w} W (${(w / 1000).toFixed(2)} kW) · CORRENTE (220V): ${amp} A`;
-      } else if (id === 68) {
-        const mins = Math.round((b / Math.max(1, a)) * 60);
-        out.textContent = `TEMPO ESTIMADO DE CHEGADA (ETA): ${mins} MINUTOS`;
-      } else {
-        const tgt = posts[0];
-        const d = tgt ? hav(pos.lat, pos.lon, tgt.lat, tgt.lon) : 0;
-        out.textContent = `ALVO (${tgt ? tgt.id : '---'}): ${formatDist(d)} · ${d <= a ? 'DENTRO DO RAIO DE ALERTA' : 'FORA DO RAIO'}`;
-      }
-    };
-    runTechCalc();
-    return;
-  }
-
-  /* 71 a 76: EXPORTADORES */
-  if (id >= 71 && id <= 76) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div style="font-size:9.5px;color:var(--text2);">Gera arquivo real pronto para download com os dados atuais em memória (${posts.length} postes).</div>
-        <button class="btn-act green" type="button" onclick="execExport(${id})">Baixar Arquivo Agora</button>
-      </div>`;
-    window.execExport = mode => {
-      let content = '', mime = 'text/plain', fname = 'export.txt';
-      if (mode === 71) {
-        content = 'ID;LATITUDE;LONGITUDE;ENDERECO;PLAQUETA\n' + posts.map(p => `${p.id};${p.lat};${p.lon};${p.endereco};${p.plaqueta}`).join('\n');
-        fname = 'dados_atualizados.csv';
-      } else if (mode === 72) {
-        content = 'ID;DESCRICAO;STATUS\n' + ativosData.map(a => `${a.id};${a.descricao};${a.status}`).join('\n');
-        fname = 'ativos116_atualizado.csv';
-      } else if (mode === 73) {
-        content = `<?xml version="1.0" encoding="UTF-8"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Postes BR-116</name>` +
-          posts.map(p => `<Placemark><name>${p.id} - ${p.plaqueta}</name><description>${p.endereco}</description><Point><coordinates>${p.lon},${p.lat},0</coordinates></Point></Placemark>`).join('') + `</Document></kml>`;
-        fname = 'postes_br116.kml';
-      } else if (mode === 74) {
-        content = JSON.stringify({ type: 'FeatureCollection', features: posts.map(p => ({ type: 'Feature', properties: { id: p.id, plaqueta: p.plaqueta, endereco: p.endereco }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } })) }, null, 2);
-        fname = 'postes_br116.geojson';
-      } else if (mode === 75) {
-        content = `<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="ApoioTecnico">` +
-          posts.map(p => `<wpt lat="${p.lat}" lon="${p.lon}"><name>${p.id}</name><desc>${p.plaqueta}</desc></wpt>`).join('') + `</gpx>`;
-        fname = 'waypoints_br116.gpx';
-      } else {
-        content = JSON.stringify({ posts, ativosData, fieldLogs }, null, 2);
-        fname = 'backup_completo_apoio.json';
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([content], { type: mime }));
-      a.download = fname;
-      a.click();
-      showToast('Download iniciado: ' + fname);
-    };
-    return;
-  }
-
-  /* 77: RESTAURAR BACKUP JSON */
-  if (id === 77) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div style="font-size:9.5px;color:var(--text2);">Selecione um arquivo <b>backup_completo_apoio.json</b> gerado pelo módulo #76 para restaurar postes, ativos e histórico de campo.</div>
-        <input type="file" accept=".json" class="inp" onchange="restoreJsonBackup(event)">
-      </div>`;
-    window.restoreJsonBackup = ev => {
-      const f = ev.target.files[0];
-      if (!f) return;
-      const r = new FileReader();
-      r.onload = e => {
-        try {
-          const obj = JSON.parse(e.target.result);
-          if (Array.isArray(obj.posts)) { posts = obj.posts; postIndex.clear(); posts.forEach(p => postIndex.set(p.id, p)); }
-          if (Array.isArray(obj.ativosData)) ativosData = obj.ativosData;
-          if (Array.isArray(obj.fieldLogs)) { fieldLogs = obj.fieldLogs; localStorage.setItem('apoio_field_logs_200', JSON.stringify(fieldLogs)); }
-          updateHubStats();
-          showToast('Backup JSON restaurado com sucesso!');
-        } catch (err) { showToast('Arquivo JSON inválido', 'err'); }
-      };
-      r.readAsText(f);
-    };
-    return;
-  }
-
-  /* 78 a 81: AUDITORIAS */
-  if ([78, 79, 80, 81].includes(id)) {
-    const issues = [];
-    if (id === 78) {
-      const seen = new Set();
-      posts.forEach(p => { if (seen.has(p.id)) issues.push(`ID duplicado: ${p.id}`); seen.add(p.id); });
-    } else if (id === 79) {
-      const seen = new Set();
-      posts.forEach(p => { if (p.plaqueta && seen.has(p.plaqueta)) issues.push(`Plaqueta duplicada: ${p.plaqueta} (ID ${p.id})`); seen.add(p.plaqueta); });
-    } else if (id === 80) {
-      for (let i = 0; i < posts.length; i++) for (let j = i + 1; j < posts.length; j++) {
-        if (hav(posts[i].lat, posts[i].lon, posts[j].lat, posts[j].lon) < 2) issues.push(`Sobreposição <2m: ID ${posts[i].id} e ID ${posts[j].id}`);
-      }
-    } else {
-      posts.forEach(p => { if (p.lat > -20 || p.lat < -25 || p.lon > -41 || p.lon < -48) issues.push(`Fora do corredor SP-RJ: ID ${p.id}`); });
+      setTimeout(() => {
+        if (!window.L || !document.getElementById('mapCanvas')) return;
+        wsMap = L.map('mapCanvas').setView([pos.lat, pos.lon], 14);
+        const setLyr = mode => {
+          if (wsLayer) wsMap.removeLayer(wsLayer);
+          wsLayer = mode === 'osm'
+            ? L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 })
+            : L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
+          wsLayer.addTo(wsMap);
+        };
+        setLyr(id === 14 ? 'osm' : 'sat');
+        document.getElementById('btnLayerSat').onclick = () => setLyr('sat');
+        document.getElementById('btnLayerOsm').onclick = () => setLyr('osm');
+        L.marker([pos.lat, pos.lon]).addTo(wsMap).bindPopup('Posição Atual');
+        posts.forEach(p => {
+          L.circleMarker([p.lat, p.lon], { radius: 6, color: '#3b82f6', fillColor: '#10b981', fillOpacity: 0.85 })
+            .addTo(wsMap).bindPopup(`ID ${p.id} · ${p.plaqueta}`);
+        });
+        wsMap.on('click', e => {
+          const near = posts.map(p => ({ ...p, d: hav(e.latlng.lat, e.latlng.lng, p.lat, p.lon) })).sort((a, b) => a.d - b.d)[0];
+          if (near) document.getElementById('mapDetail').innerHTML = buildPostHTML(near, null, near.d);
+        });
+      }, 60);
+      return;
     }
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="card" style="font-size:10px;font-weight:900;color:${issues.length ? 'var(--warn)' : 'var(--green2)'};">
-          ${issues.length ? `INCONSISTÊNCIAS DETECTADAS: ${issues.length}` : 'NENHUMA INCONSISTÊNCIA ENCONTRADA NA BASE!'}
-        </div>
-        ${issues.map(x => `<div class="card" style="font-size:9px;color:#fca5a5;">⚠️ ${x}</div>`).join('')}
-      </div>`;
-    return;
-  }
 
-  /* 92: GERADOR DE ETIQUETA */
-  if (id === 92) {
-    container.innerHTML = `
-      <div class="section-block">
-        <select class="inp" id="tagSel" onchange="renderTag()">${posts.map(p => `<option value="${p.id}">ID ${p.id} · ${p.plaqueta}</option>`).join('')}</select>
-        <div class="qr-tag" id="tagBox"></div>
-        <button class="btn-act green" type="button" onclick="navigator.clipboard?.writeText(document.getElementById('tagBox').innerText);showToast('Etiqueta copiada!')">Copiar Etiqueta</button>
-      </div>`;
-    window.renderTag = () => {
-      const p = postIndex.get(tagSel.value);
-      document.getElementById('tagBox').innerHTML =
-`====================================
-CONCESSIONÁRIA BR-116 · APOIO TÉCNICO
-ID NOX   : ${p.id}
-PLAQUETA : ${p.plaqueta || '---'}
-KM SNV   : ${findPostExactKm(p)}
-COORD    : ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}
-LOCAL    : ${p.endereco}
-====================================`;
-    };
-    renderTag();
-    return;
-  }
-
-  /* 93 & 94: DASHBOARD */
-  if (id === 93 || id === 94) {
-    const spCnt = posts.filter(p => norm(p.endereco).includes('SP') || p.lat < -22.88).length;
-    const rjCnt = posts.length - spCnt;
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="kpi-grid">
-          <div class="kpi-card"><div class="kpi-lbl">Total Postes</div><div class="kpi-val">${posts.length}</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Trecho São Paulo</div><div class="kpi-val">${spCnt}</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Trecho Rio de Janeiro</div><div class="kpi-val">${rjCnt}</div></div>
-          <div class="kpi-card"><div class="kpi-lbl">Ativos Operantes</div><div class="kpi-val" style="color:var(--green2)">${ativosData.filter(a => a.status === 'OPERANTE').length}</div></div>
-        </div>
-      </div>`;
-    return;
-  }
-
-  /* 96: BUSCA AVANÇADA */
-  if (id === 96) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="row">
-          <input class="inp" id="mcQ" placeholder="BUSCA GLOBAL (ID, PLAQUETA, ENDEREÇO)" oninput="runMc()">
-          <select class="inp" id="mcSt" onchange="runMc()"><option value="ALL">TODOS OS STATUS</option><option value="OPERANTE">SOMENTE OPERANTE</option><option value="ALERTA">COM ALERTA / MANUTENÇÃO</option></select>
-        </div>
-        <div id="mcOut"></div>
-      </div>`;
-    window.runMc = async () => {
-      const q = norm(mcQ.value), st = mcSt.value;
-      const res = posts.filter(p => {
-        if (!norm(p.id + ' ' + p.plaqueta + ' ' + p.endereco).includes(q)) return false;
-        const at = ativosData.find(a => a.id === p.id);
-        if (st === 'OPERANTE') return at && at.status === 'OPERANTE';
-        if (st === 'ALERTA') return at && at.status !== 'OPERANTE';
-        return true;
-      }).slice(0, 15);
-      const out = document.getElementById('mcOut');
-      out.innerHTML = '';
-      for (let i = 0; i < res.length; i++) out.innerHTML += await buildPostCardHTML(res[i], i, hav(pos.lat, pos.lon, res[i].lat, res[i].lon));
-    };
-    runMc();
-    return;
-  }
-
-  /* 97: BOLETIM DIÁRIO */
-  if (id === 97) {
-    container.innerHTML = `
-      <div class="section-block">
-        <textarea class="inp" id="ataTxt" style="min-height:190px;">BOLETIM DIÁRIO DE OPERAÇÕES - ${nowBR()}
-Total de Postes Monitorados: ${posts.length}
-Apontamentos Registrados: ${fieldLogs.length}
-${fieldLogs.map((l, i) => `${i + 1}. [${l.data}] ${l.tipo} - ID ${l.postId}: ${l.detalhe}`).join('\n') || 'Nenhum apontamento registrado neste turno.'}</textarea>
-        <button class="btn-act green" type="button" onclick="navigator.clipboard?.writeText(document.getElementById('ataTxt').value);showToast('Boletim copiado!')">Copiar Boletim Diário</button>
-      </div>`;
-    return;
-  }
-
-  /* 98: CONTATOS RÁPIDOS */
-  if (id === 98) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="card row" style="justify-content:space-between;"><b>CCO RODOVIA / EMERGÊNCIA</b><a href="tel:08000173536" class="btn-act green">Ligar 0800</a></div>
-        <div class="card row" style="justify-content:space-between;"><b>PRF — POLÍCIA RODOVIÁRIA FEDERAL</b><a href="tel:191" class="btn-act red">Ligar 191</a></div>
-        <div class="card row" style="justify-content:space-between;"><b>SAMU / RESGATE MÉDICO</b><a href="tel:192" class="btn-act warn">Ligar 192</a></div>
-        <div class="card row" style="justify-content:space-between;"><b>DEFESA CIVIL</b><a href="tel:199" class="btn-act ghost">Ligar 199</a></div>
-      </div>`;
-    return;
-  }
-
-  /* 99: GERADOR TESTE */
-  if (id === 99) {
-    container.innerHTML = `
-      <div class="section-block">
-        <button class="btn-act green" type="button" onclick="genMock50()">Gerar +50 Postes Sintéticos na Base</button>
-      </div>`;
-    window.genMock50 = () => {
-      for (let i = 1; i <= 50; i++) {
-        const nid = 'SIM-' + String(9000 + i);
-        const obj = { id: nid, lat: pos.lat + (Math.random() - 0.5) * 0.04, lon: pos.lon + (Math.random() - 0.5) * 0.04, endereco: 'TRECHO TESTE AUTOMÁTICO BR-116', plaqueta: 'PLQ-TST-' + i };
-        posts.push(obj);
-        postIndex.set(nid, obj);
-      }
-      updateHubStats();
-      showToast('50 postes sintéticos adicionados!');
-    };
-    return;
-  }
-
-  /* 100: CATÁLOGO */
-  if (id === 100) {
-    container.innerHTML = `
-      <div class="section-block">
-        <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Grupo</th><th>Sistema</th><th>Finalidade Operacional</th><th>Abrir</th></tr></thead>
-        <tbody>${ALL_SYSTEMS.slice(0, 100).map(s => `<tr><td>#${String(s.id).padStart(3, '0')}</td><td>${s.grp}</td><td><b>${s.ico} ${s.name}</b></td><td>${s.sub}</td><td><button class="btn-act" type="button" style="padding:4px 8px;font-size:7.5px;" onclick="openSystem(${s.id})">Abrir</button></td></tr>`).join('')}</tbody></table></div>
-      </div>`;
-    return;
-  }
-
-  /* ==========================================================================
-     #101 A #200: 100 NOVOS SISTEMAS ESPECIALIZADOS COMPLETOS E INTERATIVOS
-     ========================================================================== */
-  const defaultA = (id % 5 === 1) ? '120' : (id % 5 === 2) ? '220' : (id % 5 === 3) ? '24' : '1500';
-  const defaultB = (id % 5 === 1) ? '16' : (id % 5 === 2) ? '10' : (id % 5 === 3) ? '80' : '75';
-
-  container.innerHTML = `
-    <div class="section-block">
+    body.innerHTML = `<div class="section-block">
       <div class="row">
-        <input class="inp" id="uValA" placeholder="${escAttr(sys.lblA || 'PARÂMETRO A')}" value="${defaultA}">
-        <input class="inp" id="uValB" placeholder="${escAttr(sys.lblB || 'PARÂMETRO B')}" value="${defaultB}">
-        <button class="btn-act" type="button" onclick="runUltraExec()">Processar Ferramenta</button>
-        <button class="btn-act green" type="button" onclick="sendUltraWA()">Enviar WhatsApp</button>
+        <input class="inp" id="modInputA" value="100" placeholder="PARÂMETRO / VALOR / KM / ID">
+        <input class="inp" id="modInputB" value="25" placeholder="PARÂMETRO SECUNDÁRIO">
+        <button class="btn-act green" id="btnExecMod" type="button">Executar Ferramenta</button>
       </div>
-      <div id="uResultCard" class="card" style="font-size:11px;font-weight:900;color:var(--green2);line-height:1.45;"></div>
+      <div id="modResult" class="card" style="font-size:11px;font-weight:900;color:var(--green2);">Pronto para executar.</div>
       <div class="tbl-wrap">
         <table>
-          <thead><tr><th>ID</th><th>Plaqueta</th><th>KM SNV</th><th>Distância GPS</th><th>Ação</th></tr></thead>
+          <thead><tr><th>ID</th><th>Plaqueta</th><th>KM</th><th>Distância</th><th>Endereço</th></tr></thead>
           <tbody>
-            ${posts.slice(0, 8).map(p => {
-              const d = hav(pos.lat, pos.lon, p.lat, p.lon);
-              return `<tr>
-                <td>${p.id}</td>
-                <td>${p.plaqueta || '---'}</td>
-                <td>${findPostExactKm(p)}</td>
-                <td>${formatDist(d)}</td>
-                <td><button class="btn-act ghost" type="button" style="padding:4px 8px;font-size:7.5px;" onclick="sendWhatsApp('${escAttr(p.id)}',${p.lat},${p.lon},'${escAttr(p.plaqueta)}','${escAttr(p.endereco)}','${escAttr(findPostExactKm(p))}')">WA</button></td>
-              </tr>`;
-            }).join('')}
+            ${posts.slice(0, 8).map(p => `<tr>
+              <td>${esc(p.id)}</td>
+              <td>${esc(p.plaqueta)}</td>
+              <td>${esc(kmLabelFor(p.lat, p.lon))}</td>
+              <td>${formatDist(hav(pos.lat, pos.lon, p.lat, p.lon))}</td>
+              <td>${esc(p.endereco)}</td>
+            </tr>`).join('')}
           </tbody>
         </table>
       </div>
     </div>`;
 
-  window.runUltraExec = () => {
-    const rawA = document.getElementById('uValA').value;
-    const rawB = document.getElementById('uValB').value;
-    const A = parsePt(rawA);
-    const B = parsePt(rawB);
-    let computed = `${sys.name}: Parâmetros [${rawA || '---'}] e [${rawB || '---'}] validados às ${nowBR()}.`;
-
-    try {
-      if (sys.formula && sys.formula.includes('{')) {
-        const expr = sys.formula.replace(/\{([^}]+)\}/g, (_, code) => {
-          const val = Function('A', 'B', 'rawA', 'rawB', 'pos', 'return (' + code + ')')(A, B, rawA, rawB, pos);
-          return typeof val === 'number' && Number.isFinite(val) ? val.toFixed(2) : String(val);
-        });
-        computed = expr;
-      }
-    } catch (e) {}
-
-    saveFieldLog({ tipo: `#${String(id).padStart(3, '0')} ${sys.name}`, postId: posts[0]?.id || 'GERAL', detalhe: computed });
-    document.getElementById('uResultCard').textContent = computed;
-    showToast('Ferramenta #' + String(id).padStart(3, '0') + ' executada!');
-  };
-
-  window.sendUltraWA = () => {
-    runUltraExec();
-    const txt = document.getElementById('uResultCard').textContent;
-    const msg = `*MÓDULO #${String(id).padStart(3, '0')} — ${sys.name.toUpperCase()}*\n${txt}\nGPS: ${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)}\nMaps: https://maps.google.com/?q=${pos.lat},${pos.lon}`;
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
-  };
-
-  window.runUltraExec();
-}
-
-/* ============================================================================
-   5. INICIALIZAÇÃO SEGURA
-   ============================================================================ */
-window.addEventListener('DOMContentLoaded', async () => {
-  loadDemoData(false);
-  renderHomeGrid();
-  startGPS();
-  await loadRealCSVs();
-  renderHomeGrid();
-});
-</script>
-
-<script>
-(function(){
-  function forceOpenSystem(rawId){
-    var num = parseInt(String(rawId || '').replace(/\D+/g, ''), 10);
-    if (!Number.isFinite(num) || num < 1) num = 1;
-    if (num > 200) num = 200;
-
-    if (typeof window.openSystem === 'function') {
-      try {
-        window.openSystem(num);
-        var ws = document.getElementById('workspaceView');
-        if (ws && ws.classList.contains('active')) return true;
-      } catch(e) {}
-    }
-
-    // Fallback direto caso algum estado interno tenha falhado
-    var hv = document.getElementById('homeView');
-    var wv = document.getElementById('workspaceView');
-    var bb = document.getElementById('btnBackHome');
-    var ht = document.getElementById('hdrTitle');
-    var wb = document.getElementById('wsBody');
-    var wt = document.getElementById('wsTitle');
-    var wbadge = document.getElementById('wsBadge');
-    var wdesc = document.getElementById('wsDesc');
-
-    if (hv) hv.classList.add('hidden');
-    if (wv) { wv.style.display = 'flex'; wv.classList.add('active'); }
-    if (bb) { bb.style.display = 'inline-flex'; bb.classList.add('show'); }
-    if (ht) ht.textContent = '#' + String(num).padStart(3,'0') + ' · SISTEMA OPERACIONAL';
-    if (wbadge) wbadge.textContent = 'SISTEMA #' + String(num).padStart(3,'0') + ' · ATIVO';
-    if (wt) wt.textContent = 'Ferramenta #' + String(num).padStart(3,'0');
-    if (wdesc) wdesc.textContent = 'Módulo operacional pronto para uso imediato.';
-
-    if (wb) {
-      if (typeof window.buildSystemWorkspace === 'function') {
-        try {
-          var sysObj = (window.ALL_SYSTEMS && window.ALL_SYSTEMS.find(function(s){ return s.id === num; })) || {
-            id: num, grp: num <= 50 ? 'CORE' : (num <= 100 ? 'NEW' : 'ULTRA'),
-            cat: 'CAMPO', ico: '⚙️', name: 'Sistema #' + num, sub: 'Operação de campo',
-            lblA: 'Parâmetro A', lblB: 'Parâmetro B',
-            formula: 'Resultado do Sistema #' + num + ': A={A}, B={B}'
-          };
-          wb.innerHTML = '';
-          window.buildSystemWorkspace(sysObj, wb);
-          return true;
-        } catch(e2) {}
-      }
-      wb.innerHTML = '<div class="section-block"><div class="row"><input class="inp" id="fbInp" placeholder="Digite valor / ID / KM"><button class="btn-act green" type="button" onclick="document.getElementById(\'fbRes\').textContent=\'Processado: \'+document.getElementById(\'fbInp\').value">Executar</button></div><div id="fbRes" class="card" style="font-size:11px;font-weight:900;color:#34d399;">Pronto para uso.</div></div>';
-    }
-    return true;
+    document.getElementById('btnExecMod').onclick = () => {
+      const a = document.getElementById('modInputA').value;
+      const b = document.getElementById('modInputB').value;
+      const nA = parsePt(a), nB = parsePt(b);
+      const calcTxt = (!isNaN(nA) && !isNaN(nB))
+        ? `${sys.name} · Valor A: ${nA} | Valor B: ${nB} | Soma: ${(nA + nB).toFixed(2)} | Média: ${((nA + nB) / 2).toFixed(2)}`
+        : `${sys.name} · Executado com [${a}] e [${b}] em ${nowBR()}`;
+      saveLog(sys.name, a || 'GERAL', calcTxt);
+      document.getElementById('modResult').textContent = calcTxt;
+      toast('Executado com sucesso!');
+    };
   }
 
-  window.forceOpenSystem = forceOpenSystem;
+  document.addEventListener('click', ev => {
+    const t = ev.target;
+    if (!t || !t.closest) return;
 
-  // Delegacao em fase de captura para garantir resposta em qualquer clique
-  document.addEventListener('click', function(ev){
-    var target = ev.target;
-    if (!target) return;
-
-    var roundBtn = target.closest ? target.closest('.round-launch-btn') : null;
-    var tile = target.closest ? target.closest('.sys-tile') : null;
-    var el = roundBtn || tile;
-    if (!el) return;
-
-    var numAttr = el.getAttribute('data-sys-id');
-    if (!numAttr && tile) {
-      var numBadge = tile.querySelector('.sys-num');
-      if (numBadge) numAttr = numBadge.textContent;
-    }
-    if (!numAttr) {
-      var onclickStr = (roundBtn && roundBtn.getAttribute('onclick')) || (el.getAttribute('onclick')) || '';
-      var m = onclickStr.match(/openSystem\((\d+)\)/);
-      if (m) numAttr = m[1];
-    }
-
-    if (numAttr) {
+    if (t.closest('#btnBackHome') || t.closest('#btnWsMenu')) {
       ev.preventDefault();
-      forceOpenSystem(numAttr);
+      goHome();
+      return;
+    }
+
+    if (t.closest('#btnResetDemo')) {
+      ev.preventDefault();
+      loadDemo(true);
+      renderGrid();
+      return;
+    }
+
+    const catBtn = t.closest('.cat-tab');
+    if (catBtn) {
+      ev.preventDefault();
+      activeCat = catBtn.dataset.cat || 'ALL';
+      document.querySelectorAll('.cat-tab').forEach(x => x.classList.remove('active'));
+      catBtn.classList.add('active');
+      renderGrid();
+      return;
+    }
+
+    const waBtn = t.closest('[data-wa-id]');
+    if (waBtn) {
+      ev.preventDefault();
+      const p = postIndex.get(waBtn.getAttribute('data-wa-id'));
+      if (p) {
+        const tx = `*RELATÓRIO TÉCNICO - APOIO CAMPO*\nID: ${p.id}\nPlaqueta: ${p.plaqueta}\nKM: ${kmLabelFor(p.lat, p.lon)}\nEndereço: ${p.endereco}\nMaps: https://maps.google.com/?q=${p.lat},${p.lon}`;
+        window.open('https://wa.me/?text=' + encodeURIComponent(tx), '_blank', 'noopener');
+      }
+      return;
+    }
+
+    const sysEl = t.closest('.round-launch-btn') || t.closest('.sys-tile');
+    if (sysEl) {
+      ev.preventDefault();
+      const rawId = sysEl.getAttribute('data-sys-id') || (sysEl.querySelector('.sys-num')?.textContent || '1');
+      openSystem(rawId);
     }
   }, true);
 
-  // Garante que o grid seja renderizado mesmo se DOMContentLoaded ja tiver ocorrido
-  function ensureRendered(){
-    var g1 = document.getElementById('gridCore');
-    var g2 = document.getElementById('gridNew');
-    var g3 = document.getElementById('gridUltra');
-    if (typeof window.loadDemoData === 'function' && (!window.posts || !window.posts.length)) {
-      window.loadDemoData(false);
-    }
-    if (typeof window.renderHomeGrid === 'function' && g1 && g2 && g3 && (g1.children.length + g2.children.length + g3.children.length === 0)) {
-      window.renderHomeGrid();
-    }
-  }
+  const searchEl = document.getElementById('hubFilterInput');
+  if (searchEl) searchEl.addEventListener('input', renderGrid);
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ensureRendered);
-  } else {
-    ensureRendered();
-  }
-  setTimeout(ensureRendered, 150);
+  loadDemo(false);
+  renderGrid();
+  window.openSystem = openSystem;
+  window.goHome = goHome;
 })();
 </script>
 </body>
-
 </html>
