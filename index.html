@@ -25,13 +25,10 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hud .coords{font-size:11px;color:#dcfce7;margin-top:2px;line-height:1.25}
 
 .top-right{position:absolute;z-index:5;top:calc(12px + var(--st));right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.q-badge{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:17px;background:rgba(16,20,26,.76);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:11.5px;font-weight:800;color:#e5e7eb}
-.q-badge.sync{border-color:rgba(251,191,36,.75);color:#fde68a}
-.q-badge.ok{border-color:rgba(52,211,153,.7);color:#a7f3d0}
-.q-badge.err{border-color:rgba(239,68,68,.75);color:#fca5a5}
-.q-dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
-.q-badge.ok .q-dot{background:var(--ok)}
-.q-badge.err .q-dot{background:var(--bad)}
+.idx-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:17px;background:rgba(16,20,26,.78);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:11.5px;font-weight:800;color:#e5e7eb;max-width:225px}
+.idx-pill.on{background:rgba(37,211,102,.22);border-color:rgba(37,211,102,.65);color:#dcfce7}
+.idx-pill.err{border-color:rgba(239,68,68,.75);color:#fca5a5}
+.idx-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 .cam-strip{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
 .cam-strip:empty{display:none}
@@ -55,6 +52,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fld{margin-top:13px}
 .fld label{display:block;font-size:12px;color:var(--mu);margin-bottom:5px}
 .inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px}
+.chk-row{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
+.chk-row label{font-size:13px;font-weight:700;cursor:pointer}
+.chk-row input{width:20px;height:20px;accent-color:var(--acc);cursor:pointer;flex:none}
 .btn{width:100%;min-height:44px;border-radius:12px;font-weight:800;font-size:13.5px;margin-top:10px;background:var(--s2);border:1px solid var(--line)}
 .btn.pri{background:var(--acc);color:#000;border-color:var(--acc)}
 .btn:active{transform:scale(.98)}
@@ -88,9 +88,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   </div>
 
   <div class="top-right">
-    <button type="button" class="q-badge" id="qBadge" aria-label="Status da fila de envio ao grupo">
-      <span class="q-dot"></span>
-      <span id="qLabel">Fila: 0</span>
+    <button type="button" class="idx-pill" id="idxPill" aria-label="Configurar indexação e grupo WhatsApp">
+      <span id="idxLabel">Index: OFF</span>
     </button>
     <div class="cam-strip" id="camStrip" aria-label="Câmeras disponíveis"></div>
   </div>
@@ -116,25 +115,33 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <div class="modal" id="set">
   <div class="card">
-    <h1>Ajustes e Envio ao Grupo</h1>
-    <p class="sub">Toda foto tirada entra na fila segura e é enviada automaticamente para o grupo configurado, mesmo sem sinal na hora.</p>
+    <h1>Ajustes e Grupo WhatsApp</h1>
+    <p class="sub">Com a indexação ativa, cada foto ganha índice sequencial e é enviada direto ao grupo selecionado sem confirmação.</p>
     <div class="status-box">
       <div class="st"><span class="dot warn" id="dKm"></span><span id="tKm">Carregando base de KM…</span></div>
-      <div class="st"><span class="dot warn" id="dQueue"></span><span id="tQueue">Fila pendente: 0 fotos</span></div>
+      <div class="st"><span class="dot warn" id="dIdx"></span><span id="tIdx">Indexação desativada</span></div>
+    </div>
+    <div class="chk-row">
+      <label for="indexEnabled">Indexar foto e enviar direto ao grupo</label>
+      <input id="indexEnabled" type="checkbox">
     </div>
     <div class="fld">
-      <label for="techName">Técnico / Equipe</label>
-      <input id="techName" class="inp" maxlength="80" placeholder="Ex.: Equipe Dutra Norte" autocomplete="off">
+      <label for="selectedGroup">Grupo WhatsApp selecionado</label>
+      <select id="selectedGroup" class="inp"></select>
     </div>
     <div class="fld">
-      <label for="groupEndpoint">Endpoint / Webhook do grupo WhatsApp</label>
-      <input id="groupEndpoint" class="inp" maxlength="300" placeholder="https://seu-servidor/webhook-grupo-whatsapp" autocomplete="off">
+      <label for="groupNameInput">Nome do grupo</label>
+      <input id="groupNameInput" class="inp" maxlength="80" placeholder="Ex.: Manutenção Via Dutra" autocomplete="off">
+    </div>
+    <div class="fld">
+      <label for="groupAddrInput">Endereço / endpoint do grupo WhatsApp</label>
+      <input id="groupAddrInput" class="inp" maxlength="300" placeholder="https://seu-endpoint/grupo-whatsapp" autocomplete="off">
     </div>
     <div class="fld">
       <label for="camSel">Câmera</label>
       <select id="camSel" class="inp"></select>
     </div>
-    <button type="button" class="btn" id="flushNow">Forçar envio da fila agora</button>
+    <button type="button" class="btn" id="resetSeq">Zerar índice (próxima = #001)</button>
     <button type="button" class="btn pri" id="closeSet">Salvar e fechar</button>
   </div>
 </div>
@@ -144,9 +151,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <script>
 const $ = id => document.getElementById(id);
-const CFG_KEY = 'kmr_guaranteed_group_v1';
-const DB_NAME = 'kmr_outbox_db_v1';
-const STORE_NAME = 'photos';
+const CFG_KEY = 'kmr_index_group_v1';
+const DB_NAME = 'kmr_index_queue_v1';
+const STORE_NAME = 'indexed_photos';
 
 const S = {
   db: [],
@@ -158,11 +165,12 @@ const S = {
   stream: null,
   activeCamId: '',
   tt: 0,
-  techName: '',
-  groupEndpoint: '',
-  queueCount: 0,
+  indexEnabled: false,
+  seq: 0,
+  groups: [],
+  selectedGroupId: '',
+  pendingCount: 0,
   flushing: false,
-  lastSendOk: null,
   idb: null,
   opChain: Promise.resolve()
 };
@@ -172,70 +180,105 @@ const cx = cv.getContext('2d', { alpha: false });
 const GRID_DEG = 0.01;
 const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>';
 
+function makeId() {
+  return 'grp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+}
+
+function getSelectedGroup() {
+  return S.groups.find(g => g.id === S.selectedGroupId) || null;
+}
+
 function loadConfig() {
   try {
     const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
-    if (typeof raw.techName === 'string') S.techName = raw.techName.trim();
-    if (typeof raw.groupEndpoint === 'string') S.groupEndpoint = raw.groupEndpoint.trim();
+    S.indexEnabled = Boolean(raw.indexEnabled);
+    S.seq = Number.isFinite(Number(raw.seq)) && Number(raw.seq) >= 0 ? Math.floor(Number(raw.seq)) : 0;
+    if (Array.isArray(raw.groups)) {
+      S.groups = raw.groups
+        .filter(g => g && typeof g.addr === 'string')
+        .map(g => ({
+          id: String(g.id || makeId()),
+          name: String(g.name || '').trim() || 'Grupo WhatsApp',
+          addr: String(g.addr || '').trim()
+        }));
+    }
+    if (typeof raw.selectedGroupId === 'string') {
+      S.selectedGroupId = raw.selectedGroupId;
+    }
   } catch (_) {}
+
+  if (!S.selectedGroupId && S.groups.length) {
+    S.selectedGroupId = S.groups[0].id;
+  }
 }
 
 function saveConfig() {
   try {
     localStorage.setItem(CFG_KEY, JSON.stringify({
-      techName: S.techName,
-      groupEndpoint: S.groupEndpoint
+      indexEnabled: S.indexEnabled,
+      seq: S.seq,
+      groups: S.groups,
+      selectedGroupId: S.selectedGroupId
     }));
   } catch (_) {}
 }
 
-function syncSettingsUi() {
-  $('techName').value = S.techName;
-  $('groupEndpoint').value = S.groupEndpoint;
-  updateQueueUi();
+function renderGroupSelect() {
+  const sel = $('selectedGroup');
+  if (!S.groups.length) {
+    sel.innerHTML = '<option value="">Nenhum grupo cadastrado</option>';
+    $('groupNameInput').value = '';
+    $('groupAddrInput').value = '';
+    return;
+  }
+  sel.innerHTML = S.groups
+    .map(g => `<option value="${escapeHtml(g.id)}" ${g.id === S.selectedGroupId ? 'selected' : ''}>${escapeHtml(g.name)} (${escapeHtml(g.addr)})</option>`)
+    .join('');
+  const cur = getSelectedGroup();
+  $('groupNameInput').value = cur ? cur.name : '';
+  $('groupAddrInput').value = cur ? cur.addr : '';
 }
 
-function updateQueueUi() {
-  const badge = $('qBadge');
-  const lbl = $('qLabel');
-  const dot = $('dQueue');
-  const txt = $('tQueue');
+function updateIndexUi() {
+  const pill = $('idxPill');
+  const lbl = $('idxLabel');
+  const dot = $('dIdx');
+  const txt = $('tIdx');
+  const cur = getSelectedGroup();
+  const nextCode = '#' + String(S.seq + 1).padStart(3, '0');
 
-  badge.classList.remove('sync', 'ok', 'err');
-  if (!S.groupEndpoint) {
-    badge.classList.add('err');
-    lbl.textContent = `Sem destino (${S.queueCount})`;
+  pill.classList.remove('on', 'err');
+  if (!S.indexEnabled) {
+    lbl.textContent = `Index: OFF (${nextCode})`;
+    dot.className = 'dot warn';
+    txt.textContent = `Indexação desligada (próximo: ${nextCode})`;
+    return;
+  }
+
+  if (!cur || !cur.addr) {
+    pill.classList.add('err');
+    lbl.textContent = `${nextCode} · Sem grupo`;
     dot.className = 'dot err';
-    txt.textContent = `Sem endpoint configurado (${S.queueCount} na fila)`;
+    txt.textContent = 'Indexação ativa, mas sem grupo selecionado';
     return;
   }
 
-  if (S.flushing) {
-    badge.classList.add('sync');
-    lbl.textContent = `Enviando (${S.queueCount})`;
-    dot.className = 'dot warn';
-    txt.textContent = `Enviando para o grupo… (${S.queueCount} pendentes)`;
-    return;
-  }
-
-  if (S.queueCount > 0) {
-    badge.classList.add('err');
-    lbl.textContent = `Pendentes: ${S.queueCount}`;
-    dot.className = 'dot warn';
-    txt.textContent = `Pendentes na fila: ${S.queueCount} (reintentativa automática)`;
-    return;
-  }
-
-  badge.classList.add('ok');
-  lbl.textContent = S.lastSendOk === true ? 'Grupo: OK' : 'Fila: 0';
+  pill.classList.add('on');
+  lbl.textContent = `${nextCode} → ${cur.name}${S.pendingCount ? ` (${S.pendingCount})` : ''}`;
   dot.className = 'dot ok';
-  txt.textContent = S.lastSendOk === true ? 'Todas as fotos enviadas ao grupo' : 'Fila limpa (0 pendentes)';
+  txt.textContent = `Ativo ${nextCode} → ${cur.name} (${S.pendingCount} pendentes)`;
+}
+
+function syncSettingsUi() {
+  $('indexEnabled').checked = S.indexEnabled;
+  renderGroupSelect();
+  updateIndexUi();
 }
 
 loadConfig();
 syncSettingsUi();
 
-function openOutboxDb() {
+function openIndexDb() {
   return new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
     const req = indexedDB.open(DB_NAME, 1);
@@ -252,11 +295,11 @@ function openOutboxDb() {
 }
 
 async function ensureDb() {
-  if (!S.idb) S.idb = await openOutboxDb();
+  if (!S.idb) S.idb = await openIndexDb();
   return S.idb;
 }
 
-function enqueueOutboxRecord(rec) {
+function enqueueIndexedPhoto(rec) {
   S.opChain = S.opChain.then(async () => {
     const db = await ensureDb();
     await new Promise((resolve, reject) => {
@@ -265,12 +308,12 @@ function enqueueOutboxRecord(rec) {
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
-    await refreshQueueCount();
+    await refreshPendingCount();
   });
   return S.opChain;
 }
 
-function readAllOutboxRecords() {
+function readAllIndexedPhotos() {
   return new Promise(async (resolve, reject) => {
     try {
       const db = await ensureDb();
@@ -284,7 +327,7 @@ function readAllOutboxRecords() {
   });
 }
 
-function deleteOutboxRecord(id) {
+function deleteIndexedPhoto(id) {
   return new Promise(async (resolve, reject) => {
     try {
       const db = await ensureDb();
@@ -298,61 +341,82 @@ function deleteOutboxRecord(id) {
   });
 }
 
-async function refreshQueueCount() {
+async function refreshPendingCount() {
   try {
-    const items = await readAllOutboxRecords();
-    S.queueCount = items.length;
+    const items = await readAllIndexedPhotos();
+    S.pendingCount = items.length;
   } catch (_) {}
-  updateQueueUi();
+  updateIndexUi();
 }
 
-async function postRecordToGroup(rec) {
-  if (!S.groupEndpoint) throw new Error('Endpoint não configurado');
+function applyGroupChangesFromForm() {
+  S.indexEnabled = Boolean($('indexEnabled').checked);
+  const nameVal = $('groupNameInput').value.trim();
+  const addrVal = $('groupAddrInput').value.trim();
+  const cur = getSelectedGroup();
+
+  if (cur) {
+    if (addrVal) {
+      cur.name = nameVal || cur.name || 'Grupo WhatsApp';
+      cur.addr = addrVal;
+    } else if (!nameVal) {
+      S.groups = S.groups.filter(g => g.id !== cur.id);
+      S.selectedGroupId = S.groups[0]?.id || '';
+    } else {
+      cur.addr = '';
+    }
+  } else if (addrVal) {
+    const newGrp = { id: makeId(), name: nameVal || 'Grupo WhatsApp', addr: addrVal };
+    S.groups.push(newGrp);
+    S.selectedGroupId = newGrp.id;
+  }
+
+  saveConfig();
+  renderGroupSelect();
+  updateIndexUi();
+}
+
+async function postPhotoToGroup(rec) {
+  if (!rec.groupAddr) throw new Error('Grupo sem endereço');
   const fd = new FormData();
   fd.append('file', rec.blob, rec.fileName);
   fd.append('fileName', rec.fileName);
+  fd.append('indice', String(rec.indexNumber));
+  fd.append('indiceFormatado', rec.indexTag);
+  fd.append('grupoNome', rec.groupName || '');
+  fd.append('grupoEndereco', rec.groupAddr);
   fd.append('km', rec.kmText || '');
   fd.append('dataHora', rec.nowStr || '');
   fd.append('coordenadas', rec.coordsText || '');
   fd.append('precisaoGps', rec.gpsText || '');
-  fd.append('tecnico', S.techName || '');
-  fd.append('timestampMs', String(rec.createdAt || Date.now()));
 
-  const resp = await fetch(S.groupEndpoint, {
+  const resp = await fetch(rec.groupAddr, {
     method: 'POST',
     body: fd,
     keepalive: true
   });
-  if (!resp.ok) {
-    throw new Error(`HTTP ${resp.status}`);
-  }
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 }
 
-async function flushQueue() {
-  if (S.flushing || !S.groupEndpoint) {
-    updateQueueUi();
-    return;
-  }
+async function flushIndexedQueue() {
+  if (S.flushing) return;
   S.flushing = true;
-  updateQueueUi();
-
   try {
-    const items = await readAllOutboxRecords();
+    const items = await readAllIndexedPhotos();
     items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     for (const item of items) {
+      if (!item.groupAddr) continue;
       try {
-        await postRecordToGroup(item);
-        await deleteOutboxRecord(item.id);
-        S.lastSendOk = true;
+        await postPhotoToGroup(item);
+        await deleteIndexedPhoto(item.id);
       } catch (_) {
-        S.lastSendOk = false;
         break;
       }
-      await refreshQueueCount();
+      await refreshPendingCount();
     }
   } finally {
     S.flushing = false;
-    await refreshQueueCount();
+    await refreshPendingCount();
   }
 }
 
@@ -648,24 +712,27 @@ $('gear').onclick = () => {
   syncSettingsUi();
   $('set').classList.add('on');
 };
-$('flushNow').onclick = () => {
-  S.techName = $('techName').value.trim();
-  S.groupEndpoint = $('groupEndpoint').value.trim();
-  saveConfig();
-  updateQueueUi();
-  flushQueue();
-};
-$('closeSet').onclick = () => {
-  S.techName = $('techName').value.trim();
-  S.groupEndpoint = $('groupEndpoint').value.trim();
-  saveConfig();
-  updateQueueUi();
-  $('set').classList.remove('on');
-  flushQueue();
-};
-$('qBadge').onclick = () => {
+$('idxPill').onclick = () => {
   syncSettingsUi();
   $('set').classList.add('on');
+};
+$('selectedGroup').onchange = e => {
+  S.selectedGroupId = e.target.value;
+  saveConfig();
+  renderGroupSelect();
+  updateIndexUi();
+};
+$('resetSeq').onclick = () => {
+  S.seq = 0;
+  saveConfig();
+  updateIndexUi();
+  toast('Índice zerado (#001)');
+};
+$('closeSet').onclick = () => {
+  applyGroupChangesFromForm();
+  $('set').classList.remove('on');
+  toast(S.indexEnabled ? 'Indexação e envio direto ativos' : 'Ajustes salvos');
+  if (S.indexEnabled) flushIndexedQueue();
 };
 
 /* Grava na foto apenas KM, data/hora, coordenadas e precisão GPS */
@@ -715,6 +782,18 @@ function frame(maxWidth = 1920) {
 
 const toBlob = q => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
 
+function saveLocalFile(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.style.display = 'none';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
 async function takePhoto() {
   if (!frame(1920)) return toast('Câmera ainda iniciando…', 1);
   navigator.vibrate?.(15);
@@ -725,30 +804,48 @@ async function takePhoto() {
   const { kmText, gpsText, coordsText } = getHudTexts();
   const nowStr = new Date().toLocaleString('pt-BR');
   const fileKm = kmText.replace(/\s+/g, '_');
-  const fileName = safeName(`FOTO_${fileKm}_${stamp()}.jpg`);
 
-  await enqueueOutboxRecord({
-    blob: b,
-    fileName,
-    kmText,
-    nowStr,
-    coordsText,
-    gpsText,
-    createdAt: Date.now()
-  });
+  S.seq += 1;
+  const indexNumber = S.seq;
+  const indexTag = '#' + String(indexNumber).padStart(3, '0');
+  saveConfig();
 
-  toast('Capturado e na fila: ' + fileName);
-  flushQueue();
+  const fileName = safeName(`IDX_${String(indexNumber).padStart(3, '0')}_${fileKm}_${stamp()}.jpg`);
+  saveLocalFile(b, fileName);
+
+  const curGroup = getSelectedGroup();
+  if (S.indexEnabled && curGroup && curGroup.addr) {
+    await enqueueIndexedPhoto({
+      blob: b,
+      fileName,
+      indexNumber,
+      indexTag,
+      groupId: curGroup.id,
+      groupName: curGroup.name,
+      groupAddr: curGroup.addr,
+      kmText,
+      nowStr,
+      coordsText,
+      gpsText,
+      createdAt: Date.now()
+    });
+    updateIndexUi();
+    toast(`${indexTag} → ${curGroup.name}`);
+    flushIndexedQueue();
+  } else {
+    updateIndexUi();
+    toast(`Salvo ${indexTag}: ${fileName}`);
+  }
 }
 
 $('shut').onclick = takePhoto;
 
-window.addEventListener('online', () => { flushQueue(); });
+window.addEventListener('online', () => { flushIndexedQueue(); });
 setInterval(() => {
-  if (S.queueCount > 0 && navigator.onLine !== false) flushQueue();
+  if (S.pendingCount > 0 && navigator.onLine !== false) flushIndexedQueue();
 }, 15000);
 
-refreshQueueCount().then(() => { flushQueue(); });
+refreshPendingCount().then(() => { flushIndexedQueue(); });
 updateHud();
 autoStartCamera();
 </script>
