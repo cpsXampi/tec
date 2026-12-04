@@ -47,99 +47,7 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
 
-  /* Banner discreto na primeira abertura para adicionar atalho / gadget na tela inicial */
-  #install-banner {
-    display: none;
-    position: fixed;
-    left: 12px;
-    right: 12px;
-    top: calc(var(--safe-top) + 46px);
-    z-index: 21;
-    background: rgba(12, 17, 23, 0.92);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 214, 0, 0.34);
-    border-radius: 16px;
-    padding: 12px 14px;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
-  }
 
-  #install-banner.show {
-    display: block;
-  }
-
-  .install-row {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-  }
-
-  .install-badge {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: rgba(255, 214, 0, 0.14);
-    border: 1px solid rgba(255, 214, 0, 0.45);
-    color: var(--acc);
-    font-size: 11px;
-    font-weight: 900;
-    display: grid;
-    place-items: center;
-    text-align: center;
-    line-height: 1.05;
-    flex: none;
-  }
-
-  .install-copy {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .install-title {
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--acc);
-    line-height: 1.2;
-  }
-
-  .install-sub {
-    margin-top: 3px;
-    font-size: 11.5px;
-    color: var(--muted);
-    line-height: 1.35;
-  }
-
-  .install-actions {
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-
-  .install-btn-dismiss {
-    min-height: 34px;
-    padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--muted);
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .install-btn-add {
-    min-height: 34px;
-    padding: 0 14px;
-    border-radius: 999px;
-    border: none;
-    background: var(--acc);
-    color: #06080a;
-    font-size: 11.5px;
-    font-weight: 800;
-    cursor: pointer;
-  }
 
   #stage {
     position: fixed;
@@ -323,60 +231,40 @@
     pointer-events: none;
   }
 
-  #btn-cam {
-    width: 38px;
-    height: 38px;
+  #btn-install-icon {
+    width: 34px;
+    height: 34px;
     border-radius: 50%;
-    background: var(--panel);
+    background: rgba(10, 14, 18, 0.5);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--panel-border);
-    color: var(--text);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--muted);
     cursor: pointer;
     display: grid;
     place-items: center;
     flex: none;
-    transition: transform 0.14s ease, background-color 0.12s ease;
+    transition: transform 0.12s ease, color 0.12s ease, background-color 0.12s ease;
   }
 
-  #btn-cam:active {
-    transform: scale(0.92) rotate(35deg);
-    background: rgba(255, 255, 255, 0.18);
-  }
-
-  #btn-cam svg {
-    width: 19px;
-    height: 19px;
+  #btn-install-icon svg {
+    width: 15px;
+    height: 15px;
     stroke: currentColor;
     fill: none;
-    stroke-width: 1.85;
+    stroke-width: 1.9;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  #link-index {
-    min-height: 36px;
-    padding: 0 11px;
-    border-radius: 999px;
-    background: var(--panel);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1px solid var(--panel-border);
+  #btn-install-icon:active {
+    transform: scale(0.92);
     color: var(--acc);
-    text-decoration: none;
-    font-size: 11.5px;
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    flex: none;
-    transition: transform 0.08s ease, background-color 0.12s ease;
+    background: rgba(255, 255, 255, 0.12);
   }
 
-  #link-index:active {
-    transform: scale(0.95);
-    background: rgba(255, 255, 255, 0.14);
+  #btn-install-icon.hidden {
+    display: none;
   }
 
   #hud {
@@ -628,43 +516,25 @@
 
 <header id="top-bar">
   <div class="top-left">
-    <a id="link-index" href="./index.html" title="Voltar para o Index">INDEX</a>
+    <button id="btn-install-icon" type="button" aria-label="Salvar na tela inicial" title="Salvar na tela inicial">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3v12"/>
+        <path d="M7 10l5 5 5-5"/>
+        <path d="M5 20h14"/>
+      </svg>
+    </button>
   </div>
 
   <div class="top-right">
-    <button id="btn-cam-cycle" type="button" aria-label="Ciclar opções de câmera" title="Trocar opção de câmera">
+    <button id="btn-cam-cycle" type="button" aria-label="Alternar câmera" title="Alternar câmera">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
         <circle cx="12" cy="13" r="4"/>
       </svg>
       <span id="cam-idx-dot" aria-hidden="true">1</span>
     </button>
-    <button id="btn-cam" type="button" aria-label="Alternar câmera" title="Alternar câmera">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M11 19H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2l1.5-2h5L16 5h2a2 2 0 0 1 2 2v3"/>
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M17 16l2-2 2 2"/>
-        <path d="M21 14v3a2 2 0 0 1-2 2h-3"/>
-        <path d="M17 20l-2-2 2-2"/>
-        <path d="M15 18h-2"/>
-      </svg>
-    </button>
   </div>
 </header>
-
-<aside id="install-banner" role="region" aria-label="Atalho na tela inicial">
-  <div class="install-row">
-    <div class="install-badge">KM<br>APP</div>
-    <div class="install-copy">
-      <div class="install-title">Salvar na Tela Inicial</div>
-      <div id="install-desc" class="install-sub">Adicione como atalho ou aplicativo para abrir rápido no celular.</div>
-    </div>
-  </div>
-  <div class="install-actions">
-    <button id="btn-install-later" class="install-btn-dismiss" type="button">Agora não</button>
-    <button id="btn-install-now" class="install-btn-add" type="button">ADICIONAR ATALHO</button>
-  </div>
-</aside>
 
 <section id="hud" aria-label="Dados da captura">
   <div id="hud-km">KM --</div>
@@ -721,7 +591,6 @@
   const hudCoord = $('hud-coord');
   const btnSnap = $('btn-snap');
   const btnZap = $('btn-zap');
-  const btnCam = $('btn-cam');
   const btnCamCycle = $('btn-cam-cycle');
   const camIdxDot = $('cam-idx-dot');
   const permGate = $('perm-gate');
@@ -1325,7 +1194,6 @@
     await startCamera(state.selectedDeviceId || null, false);
   });
 
-  btnCam.addEventListener('click', cycleCameraOption);
 
   /* Gera imagem de mapa tipo satélite (Esri World Imagery) marcado no ponto da foto */
   function latLonToTile(lat, lon, zoom) {
@@ -1705,12 +1573,8 @@
     if (state.db) state.db.close();
   });
 
-  /* Atalho / Gadget na Tela Inicial na primeira abertura */
-  const INSTALL_DISMISSED_KEY = 'km_report_shortcut_prompt_seen_v1';
-  const installBanner = $('install-banner');
-  const installDesc = $('install-desc');
-  const btnInstallLater = $('btn-install-later');
-  const btnInstallNow = $('btn-install-now');
+  /* Ícone discreto de download para salvar na tela inicial */
+  const btnInstallIcon = $('btn-install-icon');
   let deferredInstallPrompt = null;
 
   const isStandaloneApp =
@@ -1741,69 +1605,41 @@
     } catch (_) {}
   }
 
-  function showFirstTimeShortcutPrompt() {
-    if (isStandaloneApp) return;
-    try {
-      if (localStorage.getItem(INSTALL_DISMISSED_KEY)) return;
-    } catch (_) {}
-
-    const ua = navigator.userAgent || '';
-    const isIos = /iphone|ipad|ipod/i.test(ua);
-    if (isIos && !deferredInstallPrompt) {
-      installDesc.textContent = 'No Safari, toque em Compartilhar (↑) e depois em "Adicionar à Tela de Início".';
-    }
-    installBanner.classList.add('show');
-  }
-
-  function markShortcutPromptHandled() {
-    installBanner.classList.remove('show');
-    try {
-      localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
-    } catch (_) {}
+  function syncInstallIconVisibility() {
+    if (!btnInstallIcon) return;
+    btnInstallIcon.classList.toggle('hidden', Boolean(isStandaloneApp));
   }
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    installDesc.textContent = 'Toque em Adicionar Atalho para fixar o KM Report na tela inicial como um app.';
-    if (!isStandaloneApp) {
-      installBanner.classList.add('show');
-    }
+    syncInstallIconVisibility();
   });
 
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
-    markShortcutPromptHandled();
-    showToast('Atalho adicionado à tela inicial');
+    btnInstallIcon?.classList.add('hidden');
+    showToast('Salvo na tela inicial');
   });
 
-  btnInstallLater.addEventListener('click', () => {
-    markShortcutPromptHandled();
-  });
-
-  btnInstallNow.addEventListener('click', async () => {
+  btnInstallIcon?.addEventListener('click', async () => {
     if (deferredInstallPrompt) {
       const promptEvent = deferredInstallPrompt;
       deferredInstallPrompt = null;
       promptEvent.prompt();
-      const choice = await promptEvent.userChoice.catch(() => null);
-      if (choice?.outcome === 'accepted') {
-        markShortcutPromptHandled();
-      } else {
-        installBanner.classList.remove('show');
-      }
+      await promptEvent.userChoice.catch(() => null);
       return;
     }
     const ua = navigator.userAgent || '';
     if (/iphone|ipad|ipod/i.test(ua)) {
-      showToast('Use Compartilhar → Adicionar à Tela de Início');
+      showToast('Compartilhar → Adicionar à Tela de Início');
     } else {
-      showToast('Abra o menu do navegador (⋮) → Adicionar à tela inicial');
+      showToast('Menu do navegador → Adicionar à tela inicial');
     }
-    markShortcutPromptHandled();
   });
 
   setupAppManifest();
+  syncInstallIconVisibility();
   renderHud();
   syncMemoryUi();
   restorePhotosFromSystem();
@@ -1811,7 +1647,6 @@
   initKmDatabase();
   initGeolocation();
   startCamera();
-  setTimeout(showFirstTimeShortcutPrompt, 900);
 })();
 </script>
 </body>
