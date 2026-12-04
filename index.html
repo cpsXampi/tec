@@ -18,15 +18,21 @@ button{border:0;background:none;cursor:pointer}
 #cam{flex-direction:column;background:#000}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
-.hud{position:absolute;z-index:5;max-width:min(76vw,340px);background:rgba(4,90,64,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:13px;padding:7px 12px;top:calc(12px + var(--st));left:12px}
+.hud{position:absolute;z-index:5;max-width:min(76vw,345px);background:rgba(4,90,64,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.15);border-radius:13px;padding:7px 12px;top:calc(12px + var(--st));left:12px}
 .hud small{display:block;font-size:10px;color:#bbf7d0;letter-spacing:.02em}
 .hud b{display:block;font-size:24px;line-height:1.12;overflow-wrap:anywhere}
 .hud .acc{font-size:11px;color:#bbf7d0;margin-top:3px;line-height:1.25}
 .hud .coords{font-size:11px;color:#dcfce7;margin-top:2px;line-height:1.25}
+.hud .addr{font-size:11px;color:#fef08a;margin-top:3px;line-height:1.25;overflow-wrap:anywhere}
+.hud .addr.off{display:none}
 
 .top-right{position:absolute;z-index:5;top:calc(12px + var(--st));right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.mem-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:rgba(16,20,26,.82);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);font-size:12px;font-weight:800;color:#e5e7eb}
-.mem-pill.has{background:rgba(255,214,0,.2);border-color:rgba(255,214,0,.7);color:#fef08a}
+.mem-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;background:rgba(16,20,26,.84);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);font-size:12px;font-weight:800;color:#e5e7eb}
+.mem-pill.has{background:rgba(255,214,0,.22);border-color:rgba(255,214,0,.72);color:#fef08a}
+.mem-pill.full{background:rgba(239,68,68,.24);border-color:rgba(239,68,68,.75);color:#fecaca}
+
+.addr-quick{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:17px;background:rgba(16,20,26,.8);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:11.5px;font-weight:800;color:#e5e7eb}
+.addr-quick.on{background:rgba(52,211,153,.2);border-color:rgba(52,211,153,.65);color:#d1fae5}
 
 .cam-strip{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
 .cam-strip:empty{display:none}
@@ -34,7 +40,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cam-ico svg{width:12px;height:12px;flex:none}
 .cam-ico[aria-pressed="true"]{background:rgba(255,214,0,.88);color:#000;border-color:rgba(255,214,0,.95);opacity:1}
 
-.bar{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:18px 16px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;flex-direction:column;gap:10px;align-items:center}
+.bar{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:18px 16px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;flex-direction:column;gap:10px;align-items:center}
+.done-btn{width:100%;max-width:360px;min-height:46px;border-radius:13px;background:var(--wa);color:#052e16;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.done-btn[disabled]{opacity:.45;background:var(--s2);color:var(--mu);border:1px solid var(--line)}
 .row{display:flex;align-items:center;justify-content:center;gap:28px;width:100%}
 .rb{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid var(--line);display:grid;place-items:center}
 .rb svg{width:20px;height:20px}
@@ -42,10 +50,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #shut i{width:60px;height:60px;border-radius:50%;background:#fff;transition:transform .08s ease}
 #shut:active i{transform:scale(.88)}
 
-.done-btn{width:100%;max-width:360px;min-height:46px;border-radius:13px;background:var(--wa);color:#052e16;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
-.done-btn[disabled]{opacity:.45;background:var(--s2);color:var(--mu);border:1px solid var(--line)}
-
-.modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.76);display:none;align-items:center;justify-content:center;padding:18px}
+.modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:18px}
 .modal.on{display:flex}
 .card{width:100%;max-width:460px;max-height:88vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:22px 18px}
 .card h1{font-size:19px;letter-spacing:-.02em}
@@ -53,6 +58,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .fld{margin-top:12px}
 .fld label{display:block;font-size:12px;color:var(--mu);margin-bottom:5px}
 .inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px}
+.chk-row{margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
+.chk-row label{font-size:13px;font-weight:700;cursor:pointer}
+.chk-row input{width:20px;height:20px;accent-color:var(--acc);cursor:pointer;flex:none}
 .btn{width:100%;min-height:44px;border-radius:12px;font-weight:800;font-size:13.5px;margin-top:10px;background:var(--s2);border:1px solid var(--line)}
 .btn.pri{background:var(--acc);color:#000;border-color:var(--acc)}
 .btn.wa{background:var(--wa);color:#052e16;border-color:var(--wa)}
@@ -91,19 +99,23 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     <b id="km">KM ---</b>
     <div class="acc" id="gps">GPS: aguardando…</div>
     <div class="coords" id="coords">Coord: ---</div>
+    <div class="addr off" id="addrHud"></div>
   </div>
 
   <div class="top-right">
-    <button type="button" class="mem-pill" id="memPill" aria-label="Ver fotos memorizadas">
-      <span id="memLabel">0 fotos na memória</span>
+    <button type="button" class="mem-pill" id="memPill" aria-label="Fotos na memória">
+      <span id="memLabel">0 / 100 na memória</span>
+    </button>
+    <button type="button" class="addr-quick" id="addrQuickBtn" aria-label="Endereço fora da rodovia">
+      <span id="addrQuickLabel">End. fora: OFF</span>
     </button>
     <div class="cam-strip" id="camStrip" aria-label="Câmeras disponíveis"></div>
   </div>
 
   <div class="bar">
-    <button type="button" class="done-btn" id="finishBtn" disabled>Concluir e mandar no WhatsApp (0)</button>
+    <button type="button" class="done-btn" id="finishBtn" disabled>Concluir e mandar lote no WhatsApp (0/100)</button>
     <div class="row">
-      <button type="button" class="rb" id="gear" aria-label="Ajustes">
+      <button type="button" class="rb" id="gear" aria-label="Ajustes e endereço">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
       </button>
       <button type="button" id="shut" aria-label="Tirar foto"><i></i></button>
@@ -120,32 +132,58 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   </div>
 </div>
 
+<div class="modal" id="addrModal">
+  <div class="card">
+    <h1>Endereço Real Fora da Rodovia</h1>
+    <p class="sub">Ative para buscar endereço real pelo GPS atual ou digitar manualmente quando estiver fora da rodovia.</p>
+    <div class="chk-row">
+      <label for="offRoadEnabled">Incluir endereço real fora da rodovia</label>
+      <input id="offRoadEnabled" type="checkbox">
+    </div>
+    <div class="fld">
+      <label for="offRoadText">Endereço real (automático ou manual)</label>
+      <input id="offRoadText" class="inp" maxlength="220" placeholder="Ex.: Av. São José, 450 - Moreira César" autocomplete="off">
+    </div>
+    <button type="button" class="btn" id="fetchAddrBtn">Buscar endereço real pelo GPS agora</button>
+    <button type="button" class="btn" id="clearAddrBtn">Limpar endereço</button>
+    <button type="button" class="btn pri" id="saveAddrBtn">Aplicar e fechar</button>
+  </div>
+</div>
+
 <div class="modal" id="finishModal">
   <div class="card">
-    <h1>Concluir e Enviar ao WhatsApp</h1>
-    <p class="sub" id="finishSub">Todas as fotos memorizadas serão enviadas juntas para você escolher o chat/grupo no WhatsApp.</p>
+    <h1>Concluir Lote no WhatsApp</h1>
+    <p class="sub" id="finishSub">Até 100 fotos memorizadas prontas para enviar todas de uma vez no WhatsApp.</p>
     <div id="thumbs" class="thumbs"></div>
-    <div id="emptyMem" class="empty-box" style="display:none">Nenhuma foto memorizada no momento.</div>
-    <button type="button" class="btn wa" id="sendAllWaBtn">Mandar todas no WhatsApp agora</button>
-    <button type="button" class="btn" id="clearMemAfterBtn">Limpar memória após envio</button>
-    <button type="button" class="btn bad" id="discardMemBtn">Apagar fotos memorizadas</button>
-    <button type="button" class="btn pri" id="closeFinishModal">Voltar para câmera</button>
+    <div id="emptyMem" class="empty-box" style="display:none">Nenhuma foto memorizada no lote.</div>
+    <button type="button" class="btn wa" id="sendBatchWaBtn">Enviar lote todo no WhatsApp</button>
+    <button type="button" class="btn" id="toggleAutoClearBtn">Limpar memória após envio: ON</button>
+    <button type="button" class="btn bad" id="discardBatchBtn">Apagar lote da memória</button>
+    <button type="button" class="btn pri" id="closeFinishModal">Continuar tirando fotos</button>
   </div>
 </div>
 
 <div class="modal" id="set">
   <div class="card">
     <h1>Ajustes</h1>
-    <p class="sub">As fotos ficam memorizadas no aparelho e vão todas de uma vez quando você tocar em Concluir.</p>
+    <p class="sub">Guarda até 100 fotos na memória do aparelho e envia o lote completo ao concluir.</p>
     <div class="status-box">
       <div class="st"><span class="dot warn" id="dKm"></span><span id="tKm">Carregando base de KM…</span></div>
-      <div class="st"><span class="dot warn" id="dMem"></span><span id="tMem">0 fotos na memória</span></div>
+      <div class="st"><span class="dot warn" id="dMem"></span><span id="tMem">0 / 100 fotos na memória</span></div>
+    </div>
+    <div class="chk-row">
+      <label for="setOffRoad">Endereço real fora da rodovia</label>
+      <input id="setOffRoad" type="checkbox">
+    </div>
+    <div class="fld">
+      <label for="setOffRoadText">Endereço real</label>
+      <input id="setOffRoadText" class="inp" maxlength="220" placeholder="Ex.: Rua dos Ipês, 120" autocomplete="off">
     </div>
     <div class="fld">
       <label for="camSel">Câmera</label>
       <select id="camSel" class="inp"></select>
     </div>
-    <button type="button" class="btn" id="openFinishFromSet">Ver fotos memorizadas e concluir</button>
+    <button type="button" class="btn" id="openFinishFromSet">Ver lote memorizado e concluir</button>
     <button type="button" class="btn pri" id="closeSet">Salvar e fechar</button>
   </div>
 </div>
@@ -155,8 +193,10 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <script>
 const $ = id => document.getElementById(id);
-const DB_NAME = 'kmr_session_memory_v1';
-const STORE_NAME = 'session_photos';
+const MAX_PHOTOS = 100;
+const CFG_KEY = 'kmr_offroad_batch_v1';
+const DB_NAME = 'kmr_batch_100_v1';
+const STORE_NAME = 'batch_photos';
 
 const S = {
   db: [],
@@ -169,6 +209,11 @@ const S = {
   activeCamId: '',
   tt: 0,
   photos: [],
+  offRoadEnabled: false,
+  offRoadAddress: '',
+  autoClearAfterSend: true,
+  lastGeocodeKey: '',
+  geocoding: false,
   idb: null,
   opChain: Promise.resolve()
 };
@@ -207,8 +252,102 @@ const safeName = (s = '') =>
     .replace(/[<>:"/\\|?*,]+/g, '-')
     .replace(/_+/g, '_') || 'foto';
 
-/* Memória persistente das fotos (IndexedDB) */
-function openMemoryDb() {
+function loadConfig() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+    S.offRoadEnabled = Boolean(raw.offRoadEnabled);
+    S.offRoadAddress = typeof raw.offRoadAddress === 'string' ? raw.offRoadAddress.trim() : '';
+    if (typeof raw.autoClearAfterSend === 'boolean') S.autoClearAfterSend = raw.autoClearAfterSend;
+  } catch (_) {}
+}
+
+function saveConfig() {
+  try {
+    localStorage.setItem(CFG_KEY, JSON.stringify({
+      offRoadEnabled: S.offRoadEnabled,
+      offRoadAddress: S.offRoadAddress,
+      autoClearAfterSend: S.autoClearAfterSend
+    }));
+  } catch (_) {}
+}
+
+function getActiveAddressText() {
+  if (!S.offRoadEnabled) return '';
+  return (S.offRoadAddress || '').trim();
+}
+
+function updateAddressUi() {
+  const activeAddr = getActiveAddressText();
+  const quick = $('addrQuickBtn');
+  const lbl = $('addrQuickLabel');
+  const hudAddr = $('addrHud');
+
+  quick.classList.toggle('on', S.offRoadEnabled);
+  if (!S.offRoadEnabled) {
+    lbl.textContent = 'End. fora: OFF';
+  } else {
+    lbl.textContent = activeAddr ? `End.: ${activeAddr}` : 'End. fora: ON';
+  }
+
+  if (S.offRoadEnabled && activeAddr) {
+    hudAddr.textContent = `End.: ${activeAddr}`;
+    hudAddr.classList.remove('off');
+  } else if (S.offRoadEnabled) {
+    hudAddr.textContent = 'End.: aguardando…';
+    hudAddr.classList.remove('off');
+  } else {
+    hudAddr.textContent = '';
+    hudAddr.classList.add('off');
+  }
+}
+
+function formatNominatimAddress(data) {
+  if (!data) return '';
+  if (data.display_name) {
+    const parts = String(data.display_name).split(',').map(s => s.trim()).filter(Boolean);
+    return parts.slice(0, 4).join(', ');
+  }
+  return '';
+}
+
+async function fetchRealAddressFromGps(showFeedback = true) {
+  if (S.acc === null) {
+    if (showFeedback) toast('Aguardando sinal GPS…', 1);
+    return '';
+  }
+  if (S.geocoding) return S.offRoadAddress;
+  S.geocoding = true;
+  if (showFeedback) toast('Buscando endereço real…');
+  try {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(S.lat)}&lon=${encodeURIComponent(S.lon)}&addressdetails=1`;
+    const resp = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const data = await resp.json();
+    const formatted = formatNominatimAddress(data);
+    if (formatted) {
+      S.offRoadAddress = formatted;
+      $('offRoadText').value = formatted;
+      $('setOffRoadText').value = formatted;
+      saveConfig();
+      updateAddressUi();
+      if (showFeedback) toast('Endereço real atualizado');
+      return formatted;
+    }
+    if (showFeedback) toast('Endereço não encontrado, digite manual', 1);
+    return '';
+  } catch (_) {
+    if (showFeedback) toast('Sem rede para buscar endereço, digite manual', 1);
+    return '';
+  } finally {
+    S.geocoding = false;
+  }
+}
+
+loadConfig();
+updateAddressUi();
+
+/* Memória de até 100 fotos (IndexedDB) */
+function openBatchDb() {
   return new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
     const req = indexedDB.open(DB_NAME, 1);
@@ -225,12 +364,13 @@ function openMemoryDb() {
 }
 
 async function ensureDb() {
-  if (!S.idb) S.idb = await openMemoryDb();
+  if (!S.idb) S.idb = await openBatchDb();
   return S.idb;
 }
 
-function addPhotoToMemory(rec) {
+function addPhotoToBatch(rec) {
   S.opChain = S.opChain.then(async () => {
+    if (S.photos.length >= MAX_PHOTOS) return { full: true };
     const db = await ensureDb();
     await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
@@ -238,12 +378,13 @@ function addPhotoToMemory(rec) {
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
-    await reloadMemoryPhotos();
+    await reloadBatchPhotos();
+    return { full: false };
   });
   return S.opChain;
 }
 
-function clearPhotoMemory() {
+function clearBatchMemory() {
   S.opChain = S.opChain.then(async () => {
     const db = await ensureDb();
     await new Promise((resolve, reject) => {
@@ -252,12 +393,12 @@ function clearPhotoMemory() {
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
-    await reloadMemoryPhotos();
+    await reloadBatchPhotos();
   });
   return S.opChain;
 }
 
-async function reloadMemoryPhotos() {
+async function reloadBatchPhotos() {
   try {
     const db = await ensureDb();
     const list = await new Promise((resolve, reject) => {
@@ -267,29 +408,32 @@ async function reloadMemoryPhotos() {
       req.onerror = () => reject(req.error);
     });
     list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-    S.photos = list;
+    S.photos = list.slice(0, MAX_PHOTOS);
   } catch (_) {
     S.photos = [];
   }
-  updateMemoryUi();
+  updateBatchUi();
   if ($('finishModal').classList.contains('on')) renderFinishModal();
 }
 
-function updateMemoryUi() {
+function updateBatchUi() {
   const count = S.photos.length;
+  const isFull = count >= MAX_PHOTOS;
   const pill = $('memPill');
   const lbl = $('memLabel');
   const fin = $('finishBtn');
   const dot = $('dMem');
   const txt = $('tMem');
 
-  lbl.textContent = count === 1 ? '1 foto na memória' : `${count} fotos na memória`;
-  pill.classList.toggle('has', count > 0);
-  fin.disabled = count === 0;
-  fin.textContent = `Concluir e mandar no WhatsApp (${count})`;
+  lbl.textContent = `${count} / ${MAX_PHOTOS} na memória`;
+  pill.classList.toggle('has', count > 0 && !isFull);
+  pill.classList.toggle('full', isFull);
 
-  if (dot) dot.className = count > 0 ? 'dot ok' : 'dot warn';
-  if (txt) txt.textContent = count === 1 ? '1 foto memorizada' : `${count} fotos memorizadas`;
+  fin.disabled = count === 0;
+  fin.textContent = `Concluir e mandar lote no WhatsApp (${count}/${MAX_PHOTOS})`;
+
+  if (dot) dot.className = isFull ? 'dot err' : (count > 0 ? 'dot ok' : 'dot warn');
+  if (txt) txt.textContent = `${count} / ${MAX_PHOTOS} fotos memorizadas`;
 }
 
 let activeThumbUrls = [];
@@ -299,13 +443,14 @@ function renderFinishModal() {
 
   const count = S.photos.length;
   $('finishSub').textContent = count
-    ? `${count} foto(s) memorizada(s) prontas para ir todas juntas ao WhatsApp.`
-    : 'Nenhuma foto memorizada no momento.';
+    ? `${count} de ${MAX_PHOTOS} foto(s) memorizada(s) prontas para enviar todas de uma vez no WhatsApp.`
+    : `Nenhuma foto memorizada no lote (limite: ${MAX_PHOTOS} fotos).`;
+
+  $('toggleAutoClearBtn').textContent = `Limpar memória após envio: ${S.autoClearAfterSend ? 'ON' : 'OFF'}`;
+  $('sendBatchWaBtn').disabled = count === 0;
 
   const box = $('thumbs');
   const empty = $('emptyMem');
-  $('sendAllWaBtn').disabled = count === 0;
-
   if (!count) {
     box.innerHTML = '';
     empty.style.display = 'block';
@@ -336,17 +481,20 @@ function downloadAllFiles(files) {
   });
 }
 
-async function sendAllPhotosToWhatsApp() {
+async function sendBatchToWhatsApp() {
   if (!S.photos.length) return toast('Nenhuma foto na memória', 1);
 
   const files = S.photos.map((p, i) => {
     const blob = p.blob;
-    const name = p.fileName || `KM_${i + 1}.jpg`;
+    const name = p.fileName || `LOTE_${i + 1}.jpg`;
     return new File([blob], name, { type: blob?.type || 'image/jpeg' });
   });
 
   const summary = S.photos
-    .map((p, i) => `${i + 1}. ${p.kmText || 'KM ---'} (${p.nowStr || ''})`)
+    .map((p, i) => {
+      const endPart = p.addressText ? ` | ${p.addressText}` : '';
+      return `${i + 1}. ${p.kmText || 'KM ---'}${endPart} (${p.nowStr || ''})`;
+    })
     .join('\n');
 
   let shared = false;
@@ -355,13 +503,13 @@ async function sendAllPhotosToWhatsApp() {
       if (navigator.canShare && navigator.canShare({ files })) {
         await navigator.share({
           files,
-          title: 'KM Report',
+          title: 'KM Report - Lote',
           text: summary
         });
         shared = true;
       } else {
         await navigator.share({
-          title: 'KM Report',
+          title: 'KM Report - Lote',
           text: summary
         });
         downloadAllFiles(files);
@@ -380,13 +528,13 @@ async function sendAllPhotosToWhatsApp() {
       if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(summary);
     } catch (_) {}
     window.open('https://wa.me/?text=' + encodeURIComponent(summary), '_blank', 'noopener');
-    toast('Fotos baixadas para anexar no WhatsApp');
+    toast('Lote baixado para anexar no WhatsApp');
   } else {
-    toast(`${files.length} foto(s) enviada(s) ao compartilhamento`);
+    toast(`${files.length} foto(s) enviadas ao WhatsApp`);
   }
 
-  if ($('clearMemAfterBtn').dataset.autoClear !== 'false') {
-    await clearPhotoMemory();
+  if (S.autoClearAfterSend) {
+    await clearBatchMemory();
     $('finishModal').classList.remove('on');
   }
 }
@@ -473,7 +621,8 @@ function getHudTexts() {
   const kmText = S.km === '---' ? 'KM ---' : `KM ${S.km}`;
   const gpsText = S.acc === null ? 'GPS: aguardando…' : `Precisão GPS: ±${Math.round(S.acc)} m`;
   const coordsText = S.acc === null ? 'Coord: aguardando…' : `${S.lat.toFixed(6)}, ${S.lon.toFixed(6)}`;
-  return { kmText, gpsText, coordsText };
+  const addrText = getActiveAddressText() ? `End.: ${getActiveAddressText()}` : '';
+  return { kmText, gpsText, coordsText, addrText };
 }
 
 function updateHud() {
@@ -481,6 +630,7 @@ function updateHud() {
   $('km').textContent = kmText;
   $('gps').textContent = gpsText;
   $('coords').textContent = coordsText;
+  updateAddressUi();
 }
 
 function refreshNearest() {
@@ -512,6 +662,14 @@ if ('geolocation' in navigator) {
       S.lon = p.coords.longitude;
       S.acc = p.coords.accuracy;
       refreshNearest();
+
+      if (S.offRoadEnabled && !S.offRoadAddress) {
+        const key = `${S.lat.toFixed(3)}_${S.lon.toFixed(3)}`;
+        if (key !== S.lastGeocodeKey) {
+          S.lastGeocodeKey = key;
+          fetchRealAddressFromGps(false);
+        }
+      }
     },
     () => { $('gps').textContent = 'GPS: indisponível'; },
     { enableHighAccuracy: true, maximumAge: 500, timeout: 15000 }
@@ -650,7 +808,7 @@ if (navigator.mediaDevices?.addEventListener) {
   navigator.mediaDevices.addEventListener('devicechange', () => { refreshCameraList().catch(() => {}); });
 }
 
-/* Grava na foto apenas KM, data/hora, coordenadas e precisão GPS */
+/* Grava na foto KM, data/hora, coordenadas, precisão GPS e (opcional) endereço fora da rodovia */
 function frame(maxWidth = 1920) {
   const v = $('v');
   if (!v || !v.videoWidth || !v.videoHeight) return null;
@@ -659,7 +817,7 @@ function frame(maxWidth = 1920) {
   const h = cv.height = Math.round(v.videoHeight * scale);
   cx.drawImage(v, 0, 0, w, h);
 
-  const { kmText, coordsText } = getHudTexts();
+  const { kmText, coordsText, addrText } = getHudTexts();
   const dateText = new Date().toLocaleString('pt-BR');
   const accText = S.acc === null ? 'Precisão GPS: aguardando…' : `Precisão GPS: ±${Math.round(S.acc)} m`;
 
@@ -669,8 +827,11 @@ function frame(maxWidth = 1920) {
     { text: coordsText },
     { text: accText, small: true }
   ];
+  if (addrText) {
+    lines.push({ text: addrText, small: true });
+  }
 
-  const bh = Math.round(h * 0.22);
+  const bh = Math.round(h * (addrText ? 0.25 : 0.22));
   const g = cx.createLinearGradient(0, h - bh, 0, h);
   g.addColorStop(0, 'rgba(0,0,0,0)');
   g.addColorStop(0.25, 'rgba(0,0,0,.58)');
@@ -683,13 +844,13 @@ function frame(maxWidth = 1920) {
   let y = h - Math.round(h * 0.022);
   for (let i = lines.length - 1; i >= 0; i--) {
     const line = lines[i];
-    cx.fillStyle = line.large ? '#fff' : (line.small ? 'rgba(255,255,255,.78)' : 'rgba(255,255,255,.94)');
-    let fontSize = Math.round(bh * 0.145);
-    if (line.large) fontSize = Math.round(bh * 0.23);
-    if (line.small) fontSize = Math.round(bh * 0.125);
+    cx.fillStyle = line.large ? '#fff' : (line.small ? 'rgba(255,255,255,.82)' : 'rgba(255,255,255,.94)');
+    let fontSize = Math.round(bh * 0.14);
+    if (line.large) fontSize = Math.round(bh * 0.21);
+    if (line.small) fontSize = Math.round(bh * 0.12);
     cx.font = line.large ? `bold ${fontSize}px Arial,sans-serif` : `${fontSize}px Arial,sans-serif`;
     cx.fillText(line.text, 20, y, w - 40);
-    y -= line.large ? Math.round(bh * 0.28) : (line.small ? Math.round(bh * 0.15) : Math.round(bh * 0.185));
+    y -= line.large ? Math.round(bh * 0.25) : (line.small ? Math.round(bh * 0.145) : Math.round(bh * 0.17));
   }
 
   return cv;
@@ -698,6 +859,10 @@ function frame(maxWidth = 1920) {
 const toBlob = q => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
 
 async function takePhoto() {
+  if (S.photos.length >= MAX_PHOTOS) {
+    toast(`Limite de ${MAX_PHOTOS} fotos atingido. Conclua o lote!`, 1);
+    return;
+  }
   if (!frame(1920)) return toast('Câmera ainda iniciando…', 1);
   navigator.vibrate?.(15);
   flashShutter();
@@ -705,25 +870,56 @@ async function takePhoto() {
   if (!b) return;
 
   const { kmText, gpsText, coordsText } = getHudTexts();
+  const addressText = getActiveAddressText();
   const nowStr = new Date().toLocaleString('pt-BR');
   const fileKm = kmText.replace(/\s+/g, '_');
   const numOrd = S.photos.length + 1;
-  const fileName = safeName(`FOTO_${numOrd}_${fileKm}_${stamp()}.jpg`);
+  const fileName = safeName(`LOTE_${String(numOrd).padStart(3, '0')}_${fileKm}_${stamp()}.jpg`);
 
-  await addPhotoToMemory({
+  const res = await addPhotoToBatch({
     blob: b,
     fileName,
     kmText,
+    addressText,
     nowStr,
     coordsText,
     gpsText,
     createdAt: Date.now()
   });
 
-  toast(`Memorizada #${numOrd} (${kmText})`);
+  if (res?.full) {
+    toast(`Limite de ${MAX_PHOTOS} fotos atingido`, 1);
+  } else {
+    toast(`Memorizada ${numOrd}/${MAX_PHOTOS} (${kmText})`);
+  }
 }
 
 $('shut').onclick = takePhoto;
+
+function openAddrModal() {
+  $('offRoadEnabled').checked = S.offRoadEnabled;
+  $('offRoadText').value = S.offRoadAddress;
+  $('addrModal').classList.add('on');
+}
+
+$('addrQuickBtn').onclick = openAddrModal;
+$('fetchAddrBtn').onclick = () => fetchRealAddressFromGps(true);
+$('clearAddrBtn').onclick = () => {
+  S.offRoadAddress = '';
+  $('offRoadText').value = '';
+  saveConfig();
+  updateAddressUi();
+  toast('Endereço limpo');
+};
+$('saveAddrBtn').onclick = () => {
+  S.offRoadEnabled = Boolean($('offRoadEnabled').checked);
+  S.offRoadAddress = $('offRoadText').value.trim();
+  saveConfig();
+  updateAddressUi();
+  $('addrModal').classList.remove('on');
+  toast(S.offRoadEnabled ? 'Endereço fora da rodovia ativo' : 'Endereço fora da rodovia desligado');
+  if (S.offRoadEnabled && !S.offRoadAddress) fetchRealAddressFromGps(false);
+};
 
 function openFinishModal() {
   renderFinishModal();
@@ -733,35 +929,38 @@ function openFinishModal() {
 $('finishBtn').onclick = openFinishModal;
 $('memPill').onclick = openFinishModal;
 $('closeFinishModal').onclick = () => $('finishModal').classList.remove('on');
-$('sendAllWaBtn').onclick = sendAllPhotosToWhatsApp;
-
-$('clearMemAfterBtn').onclick = () => {
-  const btn = $('clearMemAfterBtn');
-  const next = btn.dataset.autoClear === 'false' ? 'true' : 'false';
-  btn.dataset.autoClear = next;
-  btn.textContent = next === 'false'
-    ? 'Manter memória após envio (OFF)'
-    : 'Limpar memória após envio (ON)';
-  toast(next === 'false' ? 'Fotos serão mantidas após envio' : 'Memória será limpa após envio');
+$('sendBatchWaBtn').onclick = sendBatchToWhatsApp;
+$('toggleAutoClearBtn').onclick = () => {
+  S.autoClearAfterSend = !S.autoClearAfterSend;
+  saveConfig();
+  renderFinishModal();
 };
-
-$('discardMemBtn').onclick = async () => {
+$('discardBatchBtn').onclick = async () => {
   if (!S.photos.length) return;
-  await clearPhotoMemory();
-  toast('Memória de fotos apagada');
+  await clearBatchMemory();
+  toast('Lote apagado da memória');
 };
 
 $('gear').onclick = () => {
-  updateMemoryUi();
+  $('setOffRoad').checked = S.offRoadEnabled;
+  $('setOffRoadText').value = S.offRoadAddress;
+  updateBatchUi();
   $('set').classList.add('on');
 };
 $('openFinishFromSet').onclick = () => {
   $('set').classList.remove('on');
   openFinishModal();
 };
-$('closeSet').onclick = () => $('set').classList.remove('on');
+$('closeSet').onclick = () => {
+  S.offRoadEnabled = Boolean($('setOffRoad').checked);
+  S.offRoadAddress = $('setOffRoadText').value.trim();
+  saveConfig();
+  updateAddressUi();
+  $('set').classList.remove('on');
+  toast('Ajustes salvos');
+};
 
-reloadMemoryPhotos();
+reloadBatchPhotos();
 updateHud();
 autoStartCamera();
 </script>
