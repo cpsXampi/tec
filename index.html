@@ -25,7 +25,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hud .coords{font-size:11px;color:#dcfce7;margin-top:2px;line-height:1.25}
 
 .top-right{position:absolute;z-index:5;top:calc(12px + var(--st));right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.idx-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:17px;background:rgba(16,20,26,.78);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:11.5px;font-weight:800;color:#e5e7eb;max-width:225px}
+.idx-pill{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;border-radius:17px;background:rgba(16,20,26,.78);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(10px);font-size:11.5px;font-weight:800;color:#e5e7eb;max-width:240px}
 .idx-pill.on{background:rgba(37,211,102,.22);border-color:rgba(37,211,102,.65);color:#dcfce7}
 .idx-pill.err{border-color:rgba(239,68,68,.75);color:#fca5a5}
 .idx-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -46,13 +46,13 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 .modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.74);display:none;align-items:center;justify-content:center;padding:18px}
 .modal.on{display:flex}
-.card{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:22px 18px}
+.card{width:100%;max-width:450px;max-height:88vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:22px 18px}
 .card h1{font-size:19px;letter-spacing:-.02em}
 .card p.sub{color:var(--mu);font-size:13px;line-height:1.4;margin-top:6px}
-.fld{margin-top:13px}
+.fld{margin-top:12px}
 .fld label{display:block;font-size:12px;color:var(--mu);margin-bottom:5px}
 .inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px}
-.chk-row{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
+.chk-row{margin-top:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px}
 .chk-row label{font-size:13px;font-weight:700;cursor:pointer}
 .chk-row input{width:20px;height:20px;accent-color:var(--acc);cursor:pointer;flex:none}
 .btn{width:100%;min-height:44px;border-radius:12px;font-weight:800;font-size:13.5px;margin-top:10px;background:var(--s2);border:1px solid var(--line)}
@@ -64,6 +64,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .dot.ok{background:var(--ok)}
 .dot.warn{background:var(--warn)}
 .dot.err{background:var(--bad)}
+.hint{margin-top:8px;font-size:11.5px;color:var(--mu);line-height:1.35}
+.hint code{color:#e5e7eb}
 
 #toast{position:fixed;z-index:40;left:50%;top:calc(64px + var(--st));transform:translate(-50%,-10px);background:rgba(16,20,26,.94);border:1px solid var(--line);border-radius:11px;padding:8px 14px;font-size:12px;font-weight:600;opacity:0;transition:all .14s ease;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 28px);overflow:hidden;text-overflow:ellipsis}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -88,8 +90,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   </div>
 
   <div class="top-right">
-    <button type="button" class="idx-pill" id="idxPill" aria-label="Configurar indexação e grupo WhatsApp">
-      <span id="idxLabel">Index: OFF</span>
+    <button type="button" class="idx-pill" id="idxPill" aria-label="Configurar teste de envio ao grupo WhatsApp">
+      <span id="idxLabel">Teste OFF</span>
     </button>
     <div class="cam-strip" id="camStrip" aria-label="Câmeras disponíveis"></div>
   </div>
@@ -115,32 +117,34 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <div class="modal" id="set">
   <div class="card">
-    <h1>Ajustes e Grupo WhatsApp</h1>
-    <p class="sub">Com a indexação ativa, cada foto ganha índice sequencial e é enviada direto ao grupo selecionado sem confirmação.</p>
+    <h1>Teste: Envio Direto ao Grupo</h1>
+    <p class="sub">Modo de teste com ponte HTTP/Webhook (ex.: n8n / Evolution API / servidor) para enviar a foto indexada ao grupo sem confirmação.</p>
     <div class="status-box">
       <div class="st"><span class="dot warn" id="dKm"></span><span id="tKm">Carregando base de KM…</span></div>
-      <div class="st"><span class="dot warn" id="dIdx"></span><span id="tIdx">Indexação desativada</span></div>
+      <div class="st"><span class="dot warn" id="dBridge"></span><span id="tBridge">Teste desativado</span></div>
     </div>
     <div class="chk-row">
-      <label for="indexEnabled">Indexar foto e enviar direto ao grupo</label>
-      <input id="indexEnabled" type="checkbox">
+      <label for="testEnabled">Indexar e enviar direto no teste</label>
+      <input id="testEnabled" type="checkbox">
     </div>
     <div class="fld">
-      <label for="selectedGroup">Grupo WhatsApp selecionado</label>
-      <select id="selectedGroup" class="inp"></select>
+      <label for="webhookUrl">URL do Webhook / Ponte WhatsApp (POST)</label>
+      <input id="webhookUrl" class="inp" maxlength="300" placeholder="https://seu-n8n-ou-api/webhook/grupo" autocomplete="off">
     </div>
     <div class="fld">
-      <label for="groupNameInput">Nome do grupo</label>
-      <input id="groupNameInput" class="inp" maxlength="80" placeholder="Ex.: Manutenção Via Dutra" autocomplete="off">
+      <label for="groupJid">ID / Endereço do grupo WhatsApp</label>
+      <input id="groupJid" class="inp" maxlength="160" placeholder="Ex.: 120363000000000000@g.us" autocomplete="off">
     </div>
     <div class="fld">
-      <label for="groupAddrInput">Endereço / endpoint do grupo WhatsApp</label>
-      <input id="groupAddrInput" class="inp" maxlength="300" placeholder="https://seu-endpoint/grupo-whatsapp" autocomplete="off">
+      <label for="apiKey">Token / API Key (opcional, enviado em x-api-key)</label>
+      <input id="apiKey" class="inp" type="password" maxlength="200" placeholder="Opcional" autocomplete="off">
     </div>
     <div class="fld">
       <label for="camSel">Câmera</label>
       <select id="camSel" class="inp"></select>
     </div>
+    <p class="hint">Envia <code>file</code> (JPEG carimbado), <code>indice</code>, <code>indiceFormatado</code>, <code>grupoId</code>, <code>km</code>, <code>dataHora</code>, <code>coordenadas</code> e <code>precisaoGps</code>.</p>
+    <button type="button" class="btn" id="sendSampleTest">Testar envio com foto atual</button>
     <button type="button" class="btn" id="resetSeq">Zerar índice (próxima = #001)</button>
     <button type="button" class="btn pri" id="closeSet">Salvar e fechar</button>
   </div>
@@ -151,9 +155,9 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <script>
 const $ = id => document.getElementById(id);
-const CFG_KEY = 'kmr_index_group_v1';
-const DB_NAME = 'kmr_index_queue_v1';
-const STORE_NAME = 'indexed_photos';
+const CFG_KEY = 'kmr_test_bridge_v1';
+const DB_NAME = 'kmr_test_outbox_v1';
+const STORE_NAME = 'test_photos';
 
 const S = {
   db: [],
@@ -165,12 +169,14 @@ const S = {
   stream: null,
   activeCamId: '',
   tt: 0,
-  indexEnabled: false,
+  testEnabled: false,
   seq: 0,
-  groups: [],
-  selectedGroupId: '',
+  webhookUrl: '',
+  groupJid: '',
+  apiKey: '',
   pendingCount: 0,
   flushing: false,
+  lastStatus: '',
   idb: null,
   opChain: Promise.resolve()
 };
@@ -180,105 +186,81 @@ const cx = cv.getContext('2d', { alpha: false });
 const GRID_DEG = 0.01;
 const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>';
 
-function makeId() {
-  return 'grp_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
-}
-
-function getSelectedGroup() {
-  return S.groups.find(g => g.id === S.selectedGroupId) || null;
-}
-
 function loadConfig() {
   try {
     const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
-    S.indexEnabled = Boolean(raw.indexEnabled);
+    S.testEnabled = Boolean(raw.testEnabled);
     S.seq = Number.isFinite(Number(raw.seq)) && Number(raw.seq) >= 0 ? Math.floor(Number(raw.seq)) : 0;
-    if (Array.isArray(raw.groups)) {
-      S.groups = raw.groups
-        .filter(g => g && typeof g.addr === 'string')
-        .map(g => ({
-          id: String(g.id || makeId()),
-          name: String(g.name || '').trim() || 'Grupo WhatsApp',
-          addr: String(g.addr || '').trim()
-        }));
-    }
-    if (typeof raw.selectedGroupId === 'string') {
-      S.selectedGroupId = raw.selectedGroupId;
-    }
+    if (typeof raw.webhookUrl === 'string') S.webhookUrl = raw.webhookUrl.trim();
+    if (typeof raw.groupJid === 'string') S.groupJid = raw.groupJid.trim();
+    if (typeof raw.apiKey === 'string') S.apiKey = raw.apiKey.trim();
   } catch (_) {}
-
-  if (!S.selectedGroupId && S.groups.length) {
-    S.selectedGroupId = S.groups[0].id;
-  }
 }
 
 function saveConfig() {
   try {
     localStorage.setItem(CFG_KEY, JSON.stringify({
-      indexEnabled: S.indexEnabled,
+      testEnabled: S.testEnabled,
       seq: S.seq,
-      groups: S.groups,
-      selectedGroupId: S.selectedGroupId
+      webhookUrl: S.webhookUrl,
+      groupJid: S.groupJid,
+      apiKey: S.apiKey
     }));
   } catch (_) {}
 }
 
-function renderGroupSelect() {
-  const sel = $('selectedGroup');
-  if (!S.groups.length) {
-    sel.innerHTML = '<option value="">Nenhum grupo cadastrado</option>';
-    $('groupNameInput').value = '';
-    $('groupAddrInput').value = '';
-    return;
-  }
-  sel.innerHTML = S.groups
-    .map(g => `<option value="${escapeHtml(g.id)}" ${g.id === S.selectedGroupId ? 'selected' : ''}>${escapeHtml(g.name)} (${escapeHtml(g.addr)})</option>`)
-    .join('');
-  const cur = getSelectedGroup();
-  $('groupNameInput').value = cur ? cur.name : '';
-  $('groupAddrInput').value = cur ? cur.addr : '';
+function applyFormToConfig() {
+  S.testEnabled = Boolean($('testEnabled').checked);
+  S.webhookUrl = $('webhookUrl').value.trim();
+  S.groupJid = $('groupJid').value.trim();
+  S.apiKey = $('apiKey').value.trim();
+  saveConfig();
+  updateTestUi();
 }
 
-function updateIndexUi() {
+function updateTestUi() {
   const pill = $('idxPill');
   const lbl = $('idxLabel');
-  const dot = $('dIdx');
-  const txt = $('tIdx');
-  const cur = getSelectedGroup();
+  const dot = $('dBridge');
+  const txt = $('tBridge');
   const nextCode = '#' + String(S.seq + 1).padStart(3, '0');
 
   pill.classList.remove('on', 'err');
-  if (!S.indexEnabled) {
-    lbl.textContent = `Index: OFF (${nextCode})`;
+  if (!S.testEnabled) {
+    lbl.textContent = `Teste OFF (${nextCode})`;
     dot.className = 'dot warn';
-    txt.textContent = `Indexação desligada (próximo: ${nextCode})`;
+    txt.textContent = `Teste desligado · Próximo: ${nextCode}`;
     return;
   }
 
-  if (!cur || !cur.addr) {
+  if (!S.webhookUrl) {
     pill.classList.add('err');
-    lbl.textContent = `${nextCode} · Sem grupo`;
+    lbl.textContent = `${nextCode} · Sem URL`;
     dot.className = 'dot err';
-    txt.textContent = 'Indexação ativa, mas sem grupo selecionado';
+    txt.textContent = 'Informe a URL do Webhook/Ponte para testar';
     return;
   }
 
   pill.classList.add('on');
-  lbl.textContent = `${nextCode} → ${cur.name}${S.pendingCount ? ` (${S.pendingCount})` : ''}`;
-  dot.className = 'dot ok';
-  txt.textContent = `Ativo ${nextCode} → ${cur.name} (${S.pendingCount} pendentes)`;
+  const qPart = S.pendingCount ? ` (${S.pendingCount})` : '';
+  const stPart = S.lastStatus ? ` · ${S.lastStatus}` : '';
+  lbl.textContent = `${nextCode} · Auto${qPart}`;
+  dot.className = S.pendingCount ? 'dot warn' : 'dot ok';
+  txt.textContent = `Ativo ${nextCode}${qPart}${stPart}`;
 }
 
-function syncSettingsUi() {
-  $('indexEnabled').checked = S.indexEnabled;
-  renderGroupSelect();
-  updateIndexUi();
+function syncFormUi() {
+  $('testEnabled').checked = S.testEnabled;
+  $('webhookUrl').value = S.webhookUrl;
+  $('groupJid').value = S.groupJid;
+  $('apiKey').value = S.apiKey;
+  updateTestUi();
 }
 
 loadConfig();
-syncSettingsUi();
+syncFormUi();
 
-function openIndexDb() {
+function openTestDb() {
   return new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
     const req = indexedDB.open(DB_NAME, 1);
@@ -295,11 +277,11 @@ function openIndexDb() {
 }
 
 async function ensureDb() {
-  if (!S.idb) S.idb = await openIndexDb();
+  if (!S.idb) S.idb = await openTestDb();
   return S.idb;
 }
 
-function enqueueIndexedPhoto(rec) {
+function enqueueTestPhoto(rec) {
   S.opChain = S.opChain.then(async () => {
     const db = await ensureDb();
     await new Promise((resolve, reject) => {
@@ -313,7 +295,7 @@ function enqueueIndexedPhoto(rec) {
   return S.opChain;
 }
 
-function readAllIndexedPhotos() {
+function readAllTestPhotos() {
   return new Promise(async (resolve, reject) => {
     try {
       const db = await ensureDb();
@@ -327,7 +309,7 @@ function readAllIndexedPhotos() {
   });
 }
 
-function deleteIndexedPhoto(id) {
+function deleteTestPhoto(id) {
   return new Promise(async (resolve, reject) => {
     try {
       const db = await ensureDb();
@@ -343,73 +325,52 @@ function deleteIndexedPhoto(id) {
 
 async function refreshPendingCount() {
   try {
-    const items = await readAllIndexedPhotos();
+    const items = await readAllTestPhotos();
     S.pendingCount = items.length;
   } catch (_) {}
-  updateIndexUi();
+  updateTestUi();
 }
 
-function applyGroupChangesFromForm() {
-  S.indexEnabled = Boolean($('indexEnabled').checked);
-  const nameVal = $('groupNameInput').value.trim();
-  const addrVal = $('groupAddrInput').value.trim();
-  const cur = getSelectedGroup();
+async function postToBridge(rec) {
+  const url = rec.webhookUrl || S.webhookUrl;
+  if (!url) throw new Error('Sem URL de webhook');
 
-  if (cur) {
-    if (addrVal) {
-      cur.name = nameVal || cur.name || 'Grupo WhatsApp';
-      cur.addr = addrVal;
-    } else if (!nameVal) {
-      S.groups = S.groups.filter(g => g.id !== cur.id);
-      S.selectedGroupId = S.groups[0]?.id || '';
-    } else {
-      cur.addr = '';
-    }
-  } else if (addrVal) {
-    const newGrp = { id: makeId(), name: nameVal || 'Grupo WhatsApp', addr: addrVal };
-    S.groups.push(newGrp);
-    S.selectedGroupId = newGrp.id;
-  }
-
-  saveConfig();
-  renderGroupSelect();
-  updateIndexUi();
-}
-
-async function postPhotoToGroup(rec) {
-  if (!rec.groupAddr) throw new Error('Grupo sem endereço');
   const fd = new FormData();
   fd.append('file', rec.blob, rec.fileName);
   fd.append('fileName', rec.fileName);
   fd.append('indice', String(rec.indexNumber));
   fd.append('indiceFormatado', rec.indexTag);
-  fd.append('grupoNome', rec.groupName || '');
-  fd.append('grupoEndereco', rec.groupAddr);
+  fd.append('grupoId', rec.groupJid || '');
   fd.append('km', rec.kmText || '');
   fd.append('dataHora', rec.nowStr || '');
   fd.append('coordenadas', rec.coordsText || '');
   fd.append('precisaoGps', rec.gpsText || '');
 
-  const resp = await fetch(rec.groupAddr, {
+  const headers = {};
+  if (rec.apiKey || S.apiKey) headers['x-api-key'] = rec.apiKey || S.apiKey;
+
+  const resp = await fetch(url, {
     method: 'POST',
     body: fd,
+    headers,
     keepalive: true
   });
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
 }
 
-async function flushIndexedQueue() {
+async function flushTestQueue() {
   if (S.flushing) return;
   S.flushing = true;
   try {
-    const items = await readAllIndexedPhotos();
+    const items = await readAllTestPhotos();
     items.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
     for (const item of items) {
-      if (!item.groupAddr) continue;
       try {
-        await postPhotoToGroup(item);
-        await deleteIndexedPhoto(item.id);
-      } catch (_) {
+        await postToBridge(item);
+        await deleteTestPhoto(item.id);
+        S.lastStatus = `${item.indexTag} enviado`;
+      } catch (err) {
+        S.lastStatus = err?.message || 'falha envio';
         break;
       }
       await refreshPendingCount();
@@ -709,30 +670,31 @@ if (navigator.mediaDevices?.addEventListener) {
 }
 
 $('gear').onclick = () => {
-  syncSettingsUi();
+  syncFormUi();
   $('set').classList.add('on');
 };
 $('idxPill').onclick = () => {
-  syncSettingsUi();
+  syncFormUi();
   $('set').classList.add('on');
-};
-$('selectedGroup').onchange = e => {
-  S.selectedGroupId = e.target.value;
-  saveConfig();
-  renderGroupSelect();
-  updateIndexUi();
 };
 $('resetSeq').onclick = () => {
   S.seq = 0;
   saveConfig();
-  updateIndexUi();
+  updateTestUi();
   toast('Índice zerado (#001)');
 };
+$('sendSampleTest').onclick = async () => {
+  applyFormToConfig();
+  if (!S.webhookUrl) return toast('Informe a URL do Webhook', 1);
+  await triggerCapture({ forceSend: true });
+  await flushTestQueue();
+  toast(S.lastStatus || 'Teste enviado');
+};
 $('closeSet').onclick = () => {
-  applyGroupChangesFromForm();
+  applyFormToConfig();
   $('set').classList.remove('on');
-  toast(S.indexEnabled ? 'Indexação e envio direto ativos' : 'Ajustes salvos');
-  if (S.indexEnabled) flushIndexedQueue();
+  toast(S.testEnabled ? 'Teste direto ativado' : 'Configuração salva');
+  if (S.testEnabled) flushTestQueue();
 };
 
 /* Grava na foto apenas KM, data/hora, coordenadas e precisão GPS */
@@ -794,7 +756,7 @@ function saveLocalFile(blob, fileName) {
   setTimeout(() => URL.revokeObjectURL(url), 3000);
 }
 
-async function takePhoto() {
+async function triggerCapture({ forceSend = false } = {}) {
   if (!frame(1920)) return toast('Câmera ainda iniciando…', 1);
   navigator.vibrate?.(15);
   flashShutter();
@@ -810,42 +772,42 @@ async function takePhoto() {
   const indexTag = '#' + String(indexNumber).padStart(3, '0');
   saveConfig();
 
-  const fileName = safeName(`IDX_${String(indexNumber).padStart(3, '0')}_${fileKm}_${stamp()}.jpg`);
+  const fileName = safeName(`TEST_${String(indexNumber).padStart(3, '0')}_${fileKm}_${stamp()}.jpg`);
   saveLocalFile(b, fileName);
 
-  const curGroup = getSelectedGroup();
-  if (S.indexEnabled && curGroup && curGroup.addr) {
-    await enqueueIndexedPhoto({
+  const shouldSend = (S.testEnabled || forceSend) && Boolean(S.webhookUrl);
+  if (shouldSend) {
+    await enqueueTestPhoto({
       blob: b,
       fileName,
       indexNumber,
       indexTag,
-      groupId: curGroup.id,
-      groupName: curGroup.name,
-      groupAddr: curGroup.addr,
+      webhookUrl: S.webhookUrl,
+      groupJid: S.groupJid,
+      apiKey: S.apiKey,
       kmText,
       nowStr,
       coordsText,
       gpsText,
       createdAt: Date.now()
     });
-    updateIndexUi();
-    toast(`${indexTag} → ${curGroup.name}`);
-    flushIndexedQueue();
+    updateTestUi();
+    toast(`${indexTag} → enviando`);
+    flushTestQueue();
   } else {
-    updateIndexUi();
+    updateTestUi();
     toast(`Salvo ${indexTag}: ${fileName}`);
   }
 }
 
-$('shut').onclick = takePhoto;
+$('shut').onclick = () => triggerCapture({ forceSend: false });
 
-window.addEventListener('online', () => { flushIndexedQueue(); });
+window.addEventListener('online', () => { flushTestQueue(); });
 setInterval(() => {
-  if (S.pendingCount > 0 && navigator.onLine !== false) flushIndexedQueue();
+  if (S.pendingCount > 0 && navigator.onLine !== false) flushTestQueue();
 }, 15000);
 
-refreshPendingCount().then(() => { flushIndexedQueue(); });
+refreshPendingCount().then(() => { flushTestQueue(); });
 updateHud();
 autoStartCamera();
 </script>
