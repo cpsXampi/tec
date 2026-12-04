@@ -6,17 +6,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#06080a">
-<title>KM Report — Lote</title>
+<title>KM Report</title>
 <style>
   :root {
     --bg: #06080a;
-    --panel: rgba(10, 14, 18, 0.76);
-    --panel-border: rgba(255, 255, 255, 0.16);
+    --panel: rgba(10, 14, 18, 0.72);
+    --panel-border: rgba(255, 255, 255, 0.14);
     --acc: #ffd600;
     --wa: #25d366;
     --text: #f8fafc;
     --muted: #cbd5e1;
-    --danger: #f87171;
     --safe-top: max(12px, env(safe-area-inset-top));
     --safe-bottom: max(18px, env(safe-area-inset-bottom));
   }
@@ -48,17 +47,11 @@
     justify-content: center;
   }
 
-  video, #preview-img {
+  video {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-  }
-
-  #preview-img {
-    display: none;
-    object-fit: contain;
-    background: #000;
   }
 
   #flash {
@@ -72,7 +65,7 @@
   }
 
   #flash.on {
-    opacity: 0.7;
+    opacity: 0.72;
     transition: none;
   }
 
@@ -85,60 +78,64 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
+    pointer-events: none;
   }
 
-  .btn-pill {
-    min-height: 38px;
-    padding: 0 11px;
-    border-radius: 11px;
+  #top-bar > * {
+    pointer-events: auto;
+  }
+
+  #mem-pill {
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
     background: var(--panel);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--panel-border);
     color: var(--text);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.02em;
-    cursor: pointer;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 5px;
-    transition: transform 0.08s ease, background-color 0.12s ease, border-color 0.12s ease;
+    gap: 6px;
   }
 
-  .btn-pill:active {
-    transform: scale(0.96);
+  #mem-count {
+    color: var(--acc);
+    font-weight: 800;
+  }
+
+  #btn-cam {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--panel);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 0.14s ease, background-color 0.12s ease;
+  }
+
+  #btn-cam:active {
+    transform: scale(0.92) rotate(35deg);
     background: rgba(255, 255, 255, 0.18);
   }
 
-  .btn-pill.active {
-    border-color: rgba(37, 211, 102, 0.65);
-    color: #bbf7d0;
-  }
-
-  #km-input {
-    width: 122px;
-    min-height: 38px;
-    padding: 0 8px;
-    border-radius: 11px;
-    background: rgba(10, 14, 18, 0.84);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border: 1.5px solid rgba(255, 214, 0, 0.7);
-    color: var(--acc);
-    font-size: 14.5px;
-    font-weight: 800;
-    text-align: center;
-    letter-spacing: 0.02em;
-    user-select: text;
-  }
-
-  #km-input::placeholder {
-    color: rgba(248, 250, 252, 0.55);
-    font-weight: 600;
-    font-size: 12px;
+  #btn-cam svg {
+    width: 19px;
+    height: 19px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   #hud {
@@ -153,7 +150,7 @@
     -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--panel-border);
     border-radius: 14px;
-    padding: 11px 14px;
+    padding: 10px 14px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
   }
 
@@ -166,7 +163,7 @@
   }
 
   #hud-dt {
-    margin-top: 4px;
+    margin-top: 3px;
     font-size: 13.5px;
     font-weight: 600;
     color: var(--text);
@@ -190,13 +187,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 14px;
-    padding: 0 14px;
-    flex-wrap: nowrap;
+    gap: 18px;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+
+  #controls > * {
+    pointer-events: auto;
   }
 
   .side-slot {
-    min-width: 84px;
+    min-width: 96px;
     display: flex;
     justify-content: center;
   }
@@ -232,11 +233,13 @@
     transform: scale(0.86);
   }
 
-  .action-btn {
+  #btn-zap {
     min-height: 46px;
-    padding: 0 14px;
-    border-radius: 12px;
+    padding: 0 16px;
+    border-radius: 13px;
     border: none;
+    background: var(--wa);
+    color: #052e16;
     font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.02em;
@@ -246,174 +249,21 @@
     white-space: nowrap;
   }
 
-  .action-btn:disabled {
-    opacity: 0.38;
-    cursor: not-allowed;
-  }
-
-  .action-btn:active:not(:disabled) {
-    transform: scale(0.96);
-  }
-
-  #btn-zap {
-    background: var(--wa);
-    color: #052e16;
-  }
-
-  #btn-batch {
-    background: rgba(18, 22, 28, 0.92);
-    color: var(--text);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-  }
-
-  #btn-retake {
-    display: none;
-    background: rgba(18, 22, 28, 0.92);
-    color: var(--text);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-  }
-
-  /* Gaveta simples do lote (até 50 fotos) */
-  #batch-sheet {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 25;
-    background: rgba(6, 8, 10, 0.94);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    flex-direction: column;
-    padding: var(--safe-top) 14px var(--safe-bottom);
-  }
-
-  #batch-sheet.show {
-    display: flex;
-  }
-
-  .batch-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--panel-border);
-  }
-
-  .batch-title {
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--acc);
-  }
-
-  .batch-sub {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  #batch-grid {
-    flex: 1;
-    overflow-y: auto;
-    margin-top: 12px;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    align-content: start;
-  }
-
-  .batch-card {
-    position: relative;
-    aspect-ratio: 4 / 3;
-    border-radius: 10px;
-    overflow: hidden;
-    background: #11161d;
-    border: 1px solid var(--panel-border);
-  }
-
-  .batch-card img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    cursor: pointer;
-  }
-
-  .batch-badge {
-    position: absolute;
-    left: 6px;
-    bottom: 6px;
-    background: rgba(0, 0, 0, 0.75);
-    color: #fff;
-    font-size: 10.5px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 6px;
-    pointer-events: none;
-  }
-
-  .batch-del {
-    position: absolute;
-    top: 5px;
-    right: 5px;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    border: none;
-    background: rgba(0, 0, 0, 0.78);
-    color: var(--danger);
-    font-size: 14px;
-    font-weight: 800;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .batch-empty {
-    grid-column: 1 / -1;
-    text-align: center;
-    padding: 40px 16px;
-    color: var(--muted);
-    font-size: 13.5px;
-  }
-
-  .batch-foot {
-    padding-top: 12px;
-    border-top: 1px solid var(--panel-border);
-    display: flex;
-    gap: 10px;
-  }
-
-  .batch-foot button {
-    flex: 1;
-    min-height: 46px;
-    border-radius: 12px;
-    border: none;
-    font-size: 13.5px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  #btn-clear-batch {
-    background: rgba(248, 113, 113, 0.16);
-    color: #fecaca;
-    border: 1px solid rgba(248, 113, 113, 0.4);
-  }
-
-  #btn-send-batch {
-    background: var(--wa);
-    color: #052e16;
-  }
-
-  #btn-send-batch:disabled, #btn-clear-batch:disabled {
+  #btn-zap:disabled {
     opacity: 0.35;
     cursor: not-allowed;
+  }
+
+  #btn-zap:active:not(:disabled) {
+    transform: scale(0.96);
   }
 
   #toast {
     position: fixed;
     left: 50%;
-    top: calc(var(--safe-top) + 50px);
+    top: calc(var(--safe-top) + 48px);
     transform: translate(-50%, -8px);
-    z-index: 35;
+    z-index: 30;
     pointer-events: none;
     background: rgba(15, 20, 26, 0.94);
     border: 1px solid var(--panel-border);
@@ -447,16 +297,27 @@
 <body>
 <div id="stage">
   <video id="video" autoplay playsinline muted></video>
-  <img id="preview-img" alt="Foto capturada">
 </div>
 
 <div id="flash" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <header id="top-bar">
-  <button id="btn-fs" class="btn-pill" type="button" aria-pressed="false">FULL OK</button>
-  <input id="km-input" type="text" inputmode="decimal" maxlength="16" placeholder="KM (ex: 123,4)" aria-label="Informar KM">
-  <button id="btn-cam" class="btn-pill" type="button">CAM</button>
+  <div id="mem-pill" aria-live="polite">
+    <span>MEMÓRIA</span>
+    <span id="mem-count">0/50</span>
+  </div>
+
+  <button id="btn-cam" type="button" aria-label="Trocar câmera" title="Trocar câmera">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M11 19H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2l1.5-2h5L16 5h2a2 2 0 0 1 2 2v3"/>
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M17 16l2-2 2 2"/>
+      <path d="M21 14v3a2 2 0 0 1-2 2h-3"/>
+      <path d="M17 20l-2-2 2-2"/>
+      <path d="M15 18h-2"/>
+    </svg>
+  </button>
 </header>
 
 <section id="hud" aria-label="Dados da captura">
@@ -466,32 +327,12 @@
 </section>
 
 <footer id="controls">
-  <div class="side-slot">
-    <button id="btn-retake" class="action-btn" type="button">NOVA</button>
-    <button id="btn-batch" class="action-btn" type="button" style="display:inline-flex;align-items:center;justify-content:center;">LOTE (0/50)</button>
-  </div>
+  <div class="side-slot"></div>
   <button id="btn-snap" type="button" aria-label="Tirar foto"></button>
   <div class="side-slot">
-    <button id="btn-zap" class="action-btn" type="button" style="display:inline-flex;align-items:center;justify-content:center;" disabled>WHATSAPP</button>
+    <button id="btn-zap" type="button" disabled>WHATSAPP</button>
   </div>
 </footer>
-
-<section id="batch-sheet" aria-label="Fotos do lote">
-  <div class="batch-head">
-    <div>
-      <div id="batch-count-title" class="batch-title">Lote: 0 / 50 fotos</div>
-      <div class="batch-sub">Toque na foto para ver ou use o X para remover</div>
-    </div>
-    <button id="btn-close-batch" class="btn-pill" type="button">FECHAR</button>
-  </div>
-
-  <div id="batch-grid"></div>
-
-  <div class="batch-foot">
-    <button id="btn-clear-batch" type="button" disabled>LIMPAR</button>
-    <button id="btn-send-batch" type="button" disabled>ENVIAR LOTE</button>
-  </div>
-</section>
 
 <canvas id="canvas"></canvas>
 
@@ -499,33 +340,23 @@
 (() => {
   'use strict';
 
-  const MAX_BATCH = 50;
-  const STORAGE_KM_KEY = 'kmr_batch_km_v1';
+  const MAX_PHOTOS = 50;
   const GRID_DEG = 0.01;
+  const DOUBLE_TAP_MS = 320;
 
   const $ = (id) => document.getElementById(id);
   const video = $('video');
-  const previewImg = $('preview-img');
   const canvas = $('canvas');
   const ctx = canvas.getContext('2d', { alpha: false });
   const flashEl = $('flash');
   const toastEl = $('toast');
-  const kmInput = $('km-input');
+  const memCount = $('mem-count');
   const hudKm = $('hud-km');
   const hudDt = $('hud-dt');
   const hudCoord = $('hud-coord');
   const btnSnap = $('btn-snap');
   const btnZap = $('btn-zap');
-  const btnRetake = $('btn-retake');
-  const btnBatch = $('btn-batch');
-  const btnFs = $('btn-fs');
   const btnCam = $('btn-cam');
-  const batchSheet = $('batch-sheet');
-  const batchGrid = $('batch-grid');
-  const batchCountTitle = $('batch-count-title');
-  const btnCloseBatch = $('btn-close-batch');
-  const btnClearBatch = $('btn-clear-batch');
-  const btnSendBatch = $('btn-send-batch');
 
   const state = {
     stream: null,
@@ -534,9 +365,8 @@
     gpsKm: null,
     kmDb: [],
     kmGrid: new Map(),
-    items: [], // { id, blob, file, url, kmText, dtText, coordText }
-    activeIndex: -1,
-    previewOpen: false,
+    photos: [], // { file, blob }
+    lastTapTime: 0,
     toastTimer: 0,
     clockTimer: 0
   };
@@ -545,7 +375,7 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
+    state.toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
   }
 
   function triggerFlash() {
@@ -565,10 +395,6 @@
   }
 
   function getKmText() {
-    const manual = kmInput.value.trim();
-    if (manual) {
-      return /^km\b/i.test(manual) ? manual.toUpperCase() : `KM ${manual}`;
-    }
     if (state.gpsKm !== null) {
       return `KM ${formatKmNumber(state.gpsKm)}`;
     }
@@ -586,31 +412,40 @@
     hudCoord.textContent = getCoordText();
   }
 
-  function loadSavedKm() {
+  function syncMemoryUi() {
+    const n = state.photos.length;
+    memCount.textContent = `${n}/${MAX_PHOTOS}`;
+    btnZap.disabled = n === 0;
+  }
+
+  /* Duplo clique na tela entra em tela cheia; duplo clique novamente sai */
+  async function toggleFullscreenByDoubleClick() {
     try {
-      const saved = localStorage.getItem(STORAGE_KM_KEY);
-      if (saved) kmInput.value = saved;
+      if (document.fullscreenElement) {
+        if (document.exitFullscreen) await document.exitFullscreen();
+        showToast('Tela cheia desativada');
+      } else {
+        const el = document.documentElement;
+        if (el.requestFullscreen) {
+          await el.requestFullscreen({ navigationUI: 'hide' }).catch(() => el.requestFullscreen());
+        }
+        showToast('Tela cheia ativada');
+      }
     } catch (_) {}
   }
 
-  function saveKmInput() {
-    const val = kmInput.value.trim();
-    try {
-      if (val) localStorage.setItem(STORAGE_KM_KEY, val);
-      else localStorage.removeItem(STORAGE_KM_KEY);
-    } catch (_) {}
-  }
-
-  kmInput.addEventListener('input', () => {
-    saveKmInput();
-    renderHud();
+  document.addEventListener('click', (ev) => {
+    if (ev.target.closest('button, input, a')) return;
+    const now = Date.now();
+    if (now - state.lastTapTime <= DOUBLE_TAP_MS) {
+      state.lastTapTime = 0;
+      toggleFullscreenByDoubleClick();
+    } else {
+      state.lastTapTime = now;
+    }
   });
 
-  kmInput.addEventListener('focus', () => {
-    requestAnimationFrame(() => kmInput.select());
-  });
-
-  /* Base CSV opcional para KM por GPS */
+  /* Base local de KM por coordenada (SNVBR116SPRJ.csv) */
   const parseNum = (v) => {
     const s = String(v ?? '').trim();
     if (!s) return NaN;
@@ -683,9 +518,6 @@
     }
     if (best) {
       state.gpsKm = best.km;
-      if (!kmInput.value.trim()) {
-        kmInput.placeholder = `GPS: ${formatKmNumber(state.gpsKm)}`;
-      }
       renderHud();
     }
   }
@@ -716,27 +548,6 @@
       { enableHighAccuracy: true, maximumAge: 1500, timeout: 12000 }
     );
   }
-
-  /* Tela cheia padrão */
-  function syncFullscreenUi() {
-    const active = Boolean(document.fullscreenElement);
-    btnFs.classList.toggle('active', active);
-    btnFs.setAttribute('aria-pressed', active ? 'true' : 'false');
-    btnFs.textContent = active ? 'FULL OK' : 'TELA CHEIA';
-  }
-
-  async function ensureFullscreen() {
-    const el = document.documentElement;
-    try {
-      if (!document.fullscreenElement && el.requestFullscreen) {
-        await el.requestFullscreen({ navigationUI: 'hide' }).catch(() => el.requestFullscreen());
-      }
-    } catch (_) {}
-    syncFullscreenUi();
-  }
-
-  document.addEventListener('fullscreenchange', syncFullscreenUi);
-  btnFs.addEventListener('click', ensureFullscreen);
 
   /* Câmera */
   async function startCamera() {
@@ -771,106 +582,10 @@
     showToast(state.facingMode === 'environment' ? 'Câmera traseira' : 'Câmera frontal');
   });
 
-  function syncControlsUi() {
-    const count = state.items.length;
-    btnBatch.textContent = `LOTE (${count}/${MAX_BATCH})`;
-    btnZap.disabled = count === 0;
-    btnClearBatch.disabled = count === 0;
-    btnSendBatch.disabled = count === 0;
-    batchCountTitle.textContent = `Lote: ${count} / ${MAX_BATCH} fotos`;
-
-    if (state.previewOpen && state.activeIndex >= 0 && state.items[state.activeIndex]) {
-      previewImg.src = state.items[state.activeIndex].url;
-      previewImg.style.display = 'block';
-      video.style.display = 'none';
-      btnRetake.style.display = 'inline-flex';
-      btnBatch.style.display = 'none';
-    } else {
-      previewImg.src = '';
-      previewImg.style.display = 'none';
-      video.style.display = 'block';
-      btnRetake.style.display = 'none';
-      btnBatch.style.display = 'inline-flex';
-    }
-  }
-
-  function renderBatchGrid() {
-    batchGrid.innerHTML = '';
-    if (!state.items.length) {
-      const empty = document.createElement('div');
-      empty.className = 'batch-empty';
-      empty.textContent = 'Nenhuma foto no lote ainda. Tire fotos normalmente na câmera.';
-      batchGrid.appendChild(empty);
-      return;
-    }
-
-    state.items.forEach((item, idx) => {
-      const card = document.createElement('div');
-      card.className = 'batch-card';
-
-      const img = document.createElement('img');
-      img.src = item.url;
-      img.alt = `${item.kmText} — foto ${idx + 1}`;
-      img.addEventListener('click', () => {
-        state.activeIndex = idx;
-        state.previewOpen = true;
-        batchSheet.classList.remove('show');
-        syncControlsUi();
-      });
-
-      const badge = document.createElement('span');
-      badge.className = 'batch-badge';
-      badge.textContent = `#${idx + 1} ${item.kmText}`;
-
-      const del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'batch-del';
-      del.textContent = '×';
-      del.setAttribute('aria-label', `Remover foto ${idx + 1}`);
-      del.addEventListener('click', (ev) => {
-        ev.stopPropagation();
-        removeBatchItem(idx);
-      });
-
-      card.append(img, badge, del);
-      batchGrid.appendChild(card);
-    });
-  }
-
-  function removeBatchItem(idx) {
-    const removed = state.items[idx];
-    if (!removed) return;
-    URL.revokeObjectURL(removed.url);
-    state.items.splice(idx, 1);
-
-    if (state.items.length === 0) {
-      state.activeIndex = -1;
-      state.previewOpen = false;
-    } else if (state.activeIndex >= state.items.length) {
-      state.activeIndex = state.items.length - 1;
-    }
-
-    syncControlsUi();
-    renderBatchGrid();
-    showToast('Foto removida');
-  }
-
-  function clearBatchItems() {
-    for (const item of state.items) {
-      URL.revokeObjectURL(item.url);
-    }
-    state.items = [];
-    state.activeIndex = -1;
-    state.previewOpen = false;
-    syncControlsUi();
-    renderBatchGrid();
-    showToast('Lote limpo');
-  }
-
-  /* Captura com marcação limpa (KM, data/hora, coordenadas) */
-  function captureStampedPhoto() {
-    if (state.items.length >= MAX_BATCH) {
-      showToast(`Limite de ${MAX_BATCH} fotos atingido`);
+  /* Captura foto com KM, data/hora e coordenadas gravados na imagem */
+  function capturePhoto() {
+    if (state.photos.length >= MAX_PHOTOS) {
+      showToast(`Limite de ${MAX_PHOTOS} fotos na memória`);
       return;
     }
     if (!video.videoWidth || !video.videoHeight) {
@@ -941,63 +656,39 @@
     ctx.fillText(coordLine, textX, curY, maxTextW);
 
     canvas.toBlob((blob) => {
-      if (!blob || state.items.length >= MAX_BATCH) return;
-      const seq = state.items.length + 1;
+      if (!blob || state.photos.length >= MAX_PHOTOS) return;
+      const seq = state.photos.length + 1;
       const safeKm = kmLine.replace(/\s+/g, '_').replace(/[^\w,-]/g, '');
       const file = new File([blob], `${safeKm}_${String(seq).padStart(2, '0')}_${Date.now()}.jpg`, {
         type: 'image/jpeg'
       });
-      const url = URL.createObjectURL(blob);
-
-      state.items.push({
-        id: `${Date.now()}_${seq}`,
-        blob,
-        file,
-        url,
-        kmText: kmLine,
-        dtText: dtLine,
-        coordText: coordLine
-      });
-
-      state.activeIndex = state.items.length - 1;
-      state.previewOpen = false;
-      syncControlsUi();
+      state.photos.push({ file, blob });
+      syncMemoryUi();
       navigator.vibrate?.(15);
       triggerFlash();
-      showToast(`Foto ${state.items.length}/${MAX_BATCH} salva no lote`);
+      showToast(`Salva (${state.photos.length}/${MAX_PHOTOS})`);
     }, 'image/jpeg', 0.92);
   }
 
-  function buildSummaryText(list) {
-    if (list.length === 1) {
-      const it = list[0];
-      return `${it.kmText} | ${it.dtText} | ${it.coordText}`;
-    }
-    const lines = list.map((it, i) => `${i + 1}. ${it.kmText} | ${it.dtText} | ${it.coordText}`);
-    return `Lote (${list.length} fotos):\n${lines.join('\n')}`;
-  }
-
-  async function sendBatchToWhatsApp() {
-    if (!state.items.length) return;
-    const list = state.items.slice(0, MAX_BATCH);
-    const files = list.map((it) => it.file);
-    const summary = buildSummaryText(list);
+  /* Envia as fotos sem legenda de texto (dados já estão gravados nas fotos) */
+  async function sendNowToWhatsApp() {
+    if (!state.photos.length) return;
+    const files = state.photos.map((p) => p.file);
 
     if (navigator.canShare && navigator.canShare({ files })) {
       try {
-        await navigator.share({ files, text: summary });
+        await navigator.share({ files });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
     }
 
-    // Fallback: baixa as fotos e abre o WhatsApp com o resumo
-    for (const it of list) {
-      const dlUrl = URL.createObjectURL(it.blob);
+    for (const p of state.photos) {
+      const dlUrl = URL.createObjectURL(p.blob);
       const a = document.createElement('a');
       a.href = dlUrl;
-      a.download = it.file.name;
+      a.download = p.file.name;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -1005,49 +696,19 @@
       await new Promise((r) => setTimeout(r, 120));
     }
 
-    window.open(`https://wa.me/?text=${encodeURIComponent(summary)}`, '_blank', 'noopener');
+    window.open('https://wa.me/', '_blank', 'noopener');
   }
 
-  btnSnap.addEventListener('click', async () => {
-    await ensureFullscreen();
-    if (state.previewOpen) {
-      state.previewOpen = false;
-      syncControlsUi();
-    }
-    captureStampedPhoto();
-  });
-
-  btnRetake.addEventListener('click', () => {
-    state.previewOpen = false;
-    syncControlsUi();
-  });
-
-  btnBatch.addEventListener('click', () => {
-    renderBatchGrid();
-    batchSheet.classList.add('show');
-  });
-
-  btnCloseBatch.addEventListener('click', () => {
-    batchSheet.classList.remove('show');
-  });
-
-  btnClearBatch.addEventListener('click', clearBatchItems);
-  btnSendBatch.addEventListener('click', sendBatchToWhatsApp);
-  btnZap.addEventListener('click', sendBatchToWhatsApp);
-
-  document.addEventListener('pointerdown', () => {
-    ensureFullscreen();
-  }, { once: true });
+  btnSnap.addEventListener('click', capturePhoto);
+  btnZap.addEventListener('click', sendNowToWhatsApp);
 
   window.addEventListener('pagehide', () => {
     clearInterval(state.clockTimer);
-    for (const item of state.items) URL.revokeObjectURL(item.url);
     if (state.stream) state.stream.getTracks().forEach((t) => t.stop());
   });
 
-  loadSavedKm();
   renderHud();
-  syncControlsUi();
+  syncMemoryUi();
   state.clockTimer = setInterval(renderHud, 1000);
   initKmDatabase();
   initGeolocation();
