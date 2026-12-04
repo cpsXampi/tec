@@ -848,6 +848,44 @@
     color: var(--muted);
   }
 
+  .mode-choice-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .mode-choice-btn {
+    width: 100%;
+    min-height: 38px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mode-choice-btn.active {
+    border-color: var(--acc);
+    background: rgba(255, 214, 0, 0.16);
+    color: var(--acc);
+  }
+
+  .mode-choice-tag {
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       transition: none !important;
@@ -957,12 +995,27 @@
     <div class="settings-label">Câmera</div>
     <div id="settings-cam-list" class="cam-list"></div>
     <div class="settings-section-divider"></div>
-    <div class="settings-label">Localização e exibição</div>
+    <div class="settings-label">Fora da rodovia</div>
     <button id="btn-toggle-real-address" type="button" class="settings-toggle-btn">
-      <span>Mostrar localização (endereço real)</span>
+      <span>Endereço real fora da rodovia</span>
       <span id="real-address-state-label">ATIVAR</span>
     </button>
-    <div class="settings-hint">Exibe o endereço real da via/rua quando disponível.</div>
+    <div class="settings-hint">Busca e exibe o endereço real da rua/via quando você estiver fora da rodovia.</div>
+    <div class="settings-label" style="margin-top:10px;">Exibição do KM fora da rodovia</div>
+    <div id="offroad-km-options" class="mode-choice-group">
+      <button type="button" class="mode-choice-btn" data-offroad-km="nearest">
+        <span>Mostrar KM mais próximo + bolinha</span>
+        <span class="mode-choice-tag">Padrão</span>
+      </button>
+      <button type="button" class="mode-choice-btn" data-offroad-km="only_label">
+        <span>Mostrar só "Fora da rodovia"</span>
+        <span class="mode-choice-tag">Sem KM</span>
+      </button>
+      <button type="button" class="mode-choice-btn" data-offroad-km="address_only">
+        <span>Mostrar só endereço (ocultar KM)</span>
+        <span class="mode-choice-tag">Endereço</span>
+      </button>
+    </div>
     <div class="settings-section-divider"></div>
     <div class="settings-label">Modo de operação</div>
     <button id="btn-toggle-km-display" type="button" class="settings-toggle-btn">
@@ -1013,6 +1066,7 @@
   const hudAddress = $('hud-address');
   const btnToggleRealAddress = $('btn-toggle-real-address');
   const realAddressStateLabel = $('real-address-state-label');
+  const offroadKmOptions = $('offroad-km-options');
   const btnToggleKmDisplay = $('btn-toggle-km-display');
   const kmDisplayStateLabel = $('km-display-state-label');
   const kmDispValue = $('km-disp-value');
@@ -1064,6 +1118,7 @@
     clockTimer: 0,
     geoWatchId: null,
     showRealAddress: false,
+    offroadKmMode: 'nearest', // 'nearest' | 'only_label' | 'address_only'
     kmDisplayMode: false,
     wakeLockSentinel: null,
     noSleepAudioCtx: null,
@@ -1101,12 +1156,25 @@
     return (Math.round(val * 100) / 100).toFixed(2).replace('.', ',');
   }
 
+  function hasNearestKm() {
+    return typeof state.gpsKm === 'number' && Number.isFinite(state.gpsKm);
+  }
+
   function getKmText() {
-    if (typeof state.gpsKm === 'number' && Number.isFinite(state.gpsKm)) {
-      return `KM ${formatKmNumber(state.gpsKm)}`;
+    if (state.offHighway) {
+      if (state.offroadKmMode === 'address_only') {
+        return '';
+      }
+      if (state.offroadKmMode === 'only_label') {
+        return 'Fora da rodovia';
+      }
+      if (hasNearestKm()) {
+        return `KM ${formatKmNumber(state.gpsKm)}`;
+      }
+      return 'Fora da rodovia';
     }
-    if (typeof state.gpsKm === 'string' && state.gpsKm.trim()) {
-      return state.gpsKm;
+    if (hasNearestKm()) {
+      return `KM ${formatKmNumber(state.gpsKm)}`;
     }
     return 'KM --';
   }
@@ -1116,7 +1184,8 @@
   }
 
   function getRealAddressText() {
-    if (!state.showRealAddress) return '';
+    if (!state.offHighway) return '';
+    if (!state.showRealAddress && state.offroadKmMode !== 'address_only') return '';
     return state.streetAddress || '';
   }
 
@@ -1150,11 +1219,15 @@
     const coordStr = getCoordText();
     const gpsOk = isGpsActiveAndOk();
     const isOffRoad = Boolean(state.offHighway);
+    const showDot = isOffRoad && state.offroadKmMode !== 'address_only';
 
-    hudKm.textContent = kmStr;
+    if (hudKm) {
+      hudKm.textContent = kmStr;
+      hudKm.style.display = kmStr ? '' : 'none';
+    }
     if (hudOffroadDot) {
-      hudOffroadDot.classList.toggle('show', isOffRoad);
-      hudOffroadDot.title = isOffRoad ? 'Fora da rodovia' : '';
+      hudOffroadDot.classList.toggle('show', showDot);
+      hudOffroadDot.title = showDot ? 'Fora da rodovia' : '';
     }
     if (hudCity) hudCity.textContent = cityStr;
     if (hudAddress) {
@@ -1165,10 +1238,13 @@
     hudCoord.textContent = coordStr;
     syncGpsIndicator();
 
-    if (kmDispValue) kmDispValue.textContent = kmStr;
+    if (kmDispValue) {
+      kmDispValue.textContent = kmStr;
+      kmDispValue.style.display = kmStr ? '' : 'none';
+    }
     if (kmDispOffroadDot) {
-      kmDispOffroadDot.classList.toggle('show', isOffRoad);
-      kmDispOffroadDot.title = isOffRoad ? 'Fora da rodovia' : '';
+      kmDispOffroadDot.classList.toggle('show', showDot);
+      kmDispOffroadDot.title = showDot ? 'Fora da rodovia' : '';
     }
     if (kmDispCity) kmDispCity.textContent = cityStr;
     if (kmDispAddress) {
@@ -1587,7 +1663,7 @@
 
     if (res.dist > effectiveThreshold) {
       state.offHighway = true;
-      renderHud();
+      syncRealAddressUi();
       updateCityFromApi(state.coords.lat, state.coords.lon, true);
       return;
     }
@@ -1642,7 +1718,10 @@
 
   async function updateCityFromApi(lat, lon, forceDetail = false) {
     if (typeof lat !== 'number' || typeof lon !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lon)) return;
-    const needAddr = Boolean(forceDetail || state.offHighway || state.showRealAddress);
+    const needAddr = Boolean(
+      forceDetail ||
+      (state.offHighway && (state.showRealAddress || state.offroadKmMode === 'address_only'))
+    );
     const prec = needAddr ? 4 : 3;
     const key = `${lat.toFixed(prec)}_${lon.toFixed(prec)}_${needAddr ? 'addr' : 'city'}`;
 
@@ -2447,7 +2526,12 @@
       ctx.drawImage(video, 0, 0, vw, vh);
     }
 
-    const kmLine = getKmText() + (state.offHighway ? ' (Fora da rodovia)' : '');
+    const rawKm = getKmText();
+    const kmLine = state.offHighway
+      ? (state.offroadKmMode === 'address_only'
+          ? ''
+          : (rawKm === 'Fora da rodovia' ? 'Fora da rodovia' : `${rawKm} (Fora da rodovia)`))
+      : rawKm;
     const cityLine = getCityText();
     const addrLine = getRealAddressText() ? `Endereço: ${getRealAddressText()}` : '';
     const dtLine = formatDateTime();
@@ -2477,9 +2561,18 @@
     const wCoord = ctx.measureText(coordLine).width;
 
     const extraLines = addrLine ? 1 : 0;
+    const hasKmLine = Boolean(kmLine);
     const maxW = Math.max(wKm, wCity, wAddr, wDt, wCoord);
     const boxW = Math.min(vw - margin * 2, maxW + padX * 2);
-    const boxH = padY * 2 + kmSize + gap + subSize + (extraLines ? gap + subSize : 0) + gap + subSize + gap + subSize;
+    const boxH =
+      padY * 2 +
+      (hasKmLine ? kmSize + gap : 0) +
+      subSize +
+      (extraLines ? gap + subSize : 0) +
+      gap +
+      subSize +
+      gap +
+      subSize;
     const boxX = margin;
     const boxY = vh - margin - boxH;
     const radius = Math.round(baseSize * 0.5);
@@ -2498,10 +2591,12 @@
     const maxTextW = boxW - padX * 2;
 
     ctx.textBaseline = 'top';
-    ctx.fillStyle = '#ffd600';
-    ctx.font = `800 ${kmSize}px ${fontStack}`;
-    ctx.fillText(kmLine, textX, curY, maxTextW);
-    curY += kmSize + gap;
+    if (hasKmLine) {
+      ctx.fillStyle = '#ffd600';
+      ctx.font = `800 ${kmSize}px ${fontStack}`;
+      ctx.fillText(kmLine, textX, curY, maxTextW);
+      curY += kmSize + gap;
+    }
 
     ctx.fillStyle = '#ffffff';
     ctx.font = `700 ${subSize}px ${fontStack}`;
@@ -2670,6 +2765,14 @@
     }
   }
 
+  function syncOffroadOptionsUi() {
+    if (!offroadKmOptions) return;
+    offroadKmOptions.querySelectorAll('.mode-choice-btn').forEach((btn) => {
+      const mode = btn.getAttribute('data-offroad-km');
+      btn.classList.toggle('active', mode === state.offroadKmMode);
+    });
+  }
+
   function syncRealAddressUi() {
     if (btnToggleRealAddress) {
       btnToggleRealAddress.classList.toggle('active', Boolean(state.showRealAddress));
@@ -2677,6 +2780,7 @@
     if (realAddressStateLabel) {
       realAddressStateLabel.textContent = state.showRealAddress ? 'ATIVADO' : 'ATIVAR';
     }
+    syncOffroadOptionsUi();
     renderHud();
   }
 
@@ -2687,7 +2791,29 @@
     if (state.showRealAddress && state.coords.lat !== null && state.coords.lon !== null) {
       updateCityFromApi(state.coords.lat, state.coords.lon, true);
     }
-    showToast(state.showRealAddress ? 'Endereço real ativado' : 'Endereço real oculto');
+    showToast(state.showRealAddress ? 'Endereço fora da rodovia ativado' : 'Endereço fora da rodovia oculto');
+  });
+
+  offroadKmOptions?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.mode-choice-btn');
+    if (!btn) return;
+    const mode = btn.getAttribute('data-offroad-km');
+    if (!mode) return;
+    state.offroadKmMode = mode;
+    if (mode === 'address_only') {
+      state.showRealAddress = true;
+    }
+    syncRealAddressUi();
+    closeSettingsModal();
+    if (state.coords.lat !== null && state.coords.lon !== null) {
+      updateCityFromApi(state.coords.lat, state.coords.lon, true);
+    }
+    const labels = {
+      nearest: 'Fora da rodovia: KM mais próximo',
+      only_label: 'Fora da rodovia: só aviso',
+      address_only: 'Fora da rodovia: só endereço'
+    };
+    showToast(labels[mode] || 'Atualizado');
   });
 
   btnToggleKmDisplay?.addEventListener('click', () => {
