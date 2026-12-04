@@ -1,1445 +1,388 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07090c">
-<title>KM Report — Registro de Evento</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>KM</title>
 <style>
-:root{
-  --bg:#07090c;
-  --s1:#10141a;
-  --s2:#171c24;
-  --line:rgba(255,255,255,.13);
-  --acc:#ffd600;
-  --wa:#25d366;
-  --ok:#34d399;
-  --warn:#fbbf24;
-  --bad:#ef4444;
-  --tx:#f2f2f4;
-  --mu:#9ca3af;
-  --sb:max(env(safe-area-inset-bottom),16px);
-  --st:env(safe-area-inset-top,0px);
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#000;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none}
-button,input,select{font:inherit;color:inherit}
-button{border:0;background:none;cursor:pointer}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-
-.screen{position:fixed;inset:0;display:none}
-.screen.on{display:flex}
-#cam{flex-direction:column;background:#000}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-
-.hud{
-  position:absolute;z-index:5;max-width:min(76vw,345px);
-  background:rgba(4,90,64,.82);backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,.15);border-radius:13px;
-  padding:8px 12px;top:calc(12px + var(--st));left:12px;
-}
-.hud small{display:block;font-size:10px;color:#bbf7d0;letter-spacing:.02em}
-.hud b{display:block;font-size:24px;line-height:1.12;overflow-wrap:anywhere}
-.hud .acc{font-size:11px;color:#bbf7d0;margin-top:3px;line-height:1.25}
-.hud .coords{font-size:11px;color:#dcfce7;margin-top:2px;line-height:1.25}
-.hud .evt-badge{
-  display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;
-  background:rgba(255,214,0,.2);border:1px solid rgba(255,214,0,.55);
-  color:#fef08a;font-size:10.5px;font-weight:800;
-}
-.hud .addr{font-size:11px;color:#fef08a;margin-top:4px;line-height:1.25;overflow-wrap:anywhere}
-.hud .addr.off{display:none}
-
-.top-right{
-  position:absolute;z-index:5;top:calc(12px + var(--st));right:12px;
-  display:flex;flex-direction:column;align-items:flex-end;gap:8px;
-}
-.mem-pill{
-  display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;
-  border-radius:18px;background:rgba(16,20,26,.85);border:1px solid rgba(255,255,255,.18);
-  backdrop-filter:blur(10px);font-size:12px;font-weight:800;color:#e5e7eb;
-}
-.mem-pill.has{background:rgba(255,214,0,.22);border-color:rgba(255,214,0,.72);color:#fef08a}
-.mem-pill.full{background:rgba(239,68,68,.24);border-color:rgba(239,68,68,.75);color:#fecaca}
-
-.addr-quick{
-  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px;
-  border-radius:17px;background:rgba(16,20,26,.82);border:1px solid rgba(255,255,255,.16);
-  backdrop-filter:blur(10px);font-size:11.5px;font-weight:800;color:#e5e7eb;
-}
-.addr-quick.on{background:rgba(52,211,153,.2);border-color:rgba(52,211,153,.65);color:#d1fae5}
-
-.cam-strip{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
-.cam-strip:empty{display:none}
-.cam-ico{
-  min-width:30px;height:28px;padding:0 7px;border-radius:9px;
-  background:rgba(0,0,0,.48);border:1px solid rgba(255,255,255,.14);
-  backdrop-filter:blur(8px);display:inline-flex;align-items:center;justify-content:center;
-  gap:3px;font-size:10.5px;font-weight:700;color:rgba(255,255,255,.84);opacity:.8;
-}
-.cam-ico svg{width:12px;height:12px;flex:none}
-.cam-ico[aria-pressed="true"]{background:rgba(255,214,0,.9);color:#000;border-color:rgba(255,214,0,.95);opacity:1}
-
-.bar{
-  position:absolute;z-index:6;left:0;right:0;bottom:0;
-  padding:14px 14px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.94));
-  display:flex;flex-direction:column;gap:8px;align-items:center;
-}
-
-.quick-tags{
-  width:100%;max-width:440px;display:flex;gap:6px;overflow-x:auto;
-  scrollbar-width:none;padding-bottom:2px;
-}
-.quick-tags::-webkit-scrollbar{display:none}
-.qtag{
-  flex:none;height:30px;padding:0 11px;border-radius:999px;
-  background:rgba(16,20,26,.85);border:1px solid rgba(255,255,255,.16);
-  font-size:11.5px;font-weight:800;color:#e5e7eb;white-space:nowrap;
-}
-.qtag.on{background:var(--acc);color:#000;border-color:var(--acc)}
-
-.done-btn{
-  width:100%;max-width:440px;min-height:48px;border-radius:13px;
-  background:var(--wa);color:#052e16;font-weight:900;font-size:13.5px;
-  display:flex;align-items:center;justify-content:center;gap:8px;
-  box-shadow:0 6px 20px rgba(0,0,0,.45);
-}
-.done-btn[disabled]{opacity:.45;background:var(--s2);color:var(--mu);border:1px solid var(--line)}
-.row{display:flex;align-items:center;justify-content:center;gap:28px;width:100%}
-.rb{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.64);border:1px solid var(--line);display:grid;place-items:center}
-.rb svg{width:20px;height:20px}
-#shut{width:78px;height:78px;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;box-shadow:0 4px 20px rgba(0,0,0,.5)}
-#shut i{width:60px;height:60px;border-radius:50%;background:#fff;transition:transform .08s ease}
-#shut:active i{transform:scale(.88)}
-
-.modal{position:fixed;inset:0;z-index:25;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:14px}
-.modal.on{display:flex}
-.card{width:100%;max-width:500px;max-height:92vh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:20px 16px}
-.card h1{font-size:19px;letter-spacing:-.02em}
-.card p.sub{color:var(--mu);font-size:12.5px;line-height:1.4;margin-top:5px}
-
-.fld{margin-top:12px}
-.fld label{display:block;font-size:12px;color:var(--mu);margin-bottom:5px}
-.inp{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:14px}
-
-.tag-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
-.tag-opt{
-  min-height:34px;padding:0 11px;border-radius:10px;
-  background:var(--bg);border:1px solid var(--line);
-  font-size:12px;font-weight:800;color:var(--tx);
-}
-.tag-opt.on{background:var(--acc);color:#000;border-color:var(--acc)}
-
-.preview-msg{
-  margin-top:12px;padding:11px 12px;border-radius:12px;
-  background:var(--bg);border:1px solid var(--line);
-  font-size:12px;line-height:1.45;color:#e5e7eb;white-space:pre-line;
-  user-select:text;
-}
-.preview-msg b{color:#fef08a}
-
-.chk-row{
-  margin-top:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;
-  background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:11px 12px;
-}
-.chk-row label{font-size:13px;font-weight:700;cursor:pointer}
-.chk-row input{width:20px;height:20px;accent-color:var(--acc);cursor:pointer;flex:none}
-
-.btn{width:100%;min-height:42px;border-radius:12px;font-weight:800;font-size:13px;margin-top:9px;background:var(--s2);border:1px solid var(--line)}
-.btn.pri{background:var(--acc);color:#000;border-color:var(--acc)}
-.btn.wa{background:var(--wa);color:#052e16;border-color:var(--wa)}
-.btn.bad{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.4)}
-.btn:active{transform:scale(.98)}
-
-.status-box{margin-top:12px;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
-.st{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--mu)}
-.dot{width:8px;height:8px;border-radius:50%;background:#555;flex:none}
-.dot.ok{background:var(--ok)}
-.dot.warn{background:var(--warn)}
-.dot.err{background:var(--bad)}
-
-.toolbar-mini{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px}
-.chip-btn{min-height:34px;padding:0 10px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-size:11.5px;font-weight:800;color:var(--tx)}
-.chip-btn.on{background:rgba(255,214,0,.18);border-color:rgba(255,214,0,.6);color:#fef08a}
-
-.review-list{margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:34vh;overflow-y:auto;padding-right:2px}
-.rev-item{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:7px}
-.rev-item.selected{border-color:rgba(255,214,0,.65);background:rgba(255,214,0,.05)}
-.rev-item.excluded{opacity:.48;border-style:dashed}
-.rev-chk{width:19px;height:19px;accent-color:var(--wa);cursor:pointer;flex:none}
-.rev-thumb{width:56px;height:42px;border-radius:8px;object-fit:cover;background:#111;flex:none}
-.rev-meta{flex:1;min-width:0}
-.rev-meta b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rev-meta small{display:block;font-size:10.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rev-opt{margin-top:4px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:#fde047;cursor:pointer}
-.rev-opt input{width:15px;height:15px;accent-color:var(--acc);cursor:pointer}
-.rev-actions{display:flex;flex-direction:column;gap:4px;flex:none}
-.mini-act{min-width:30px;height:24px;padding:0 6px;border-radius:7px;background:var(--s2);border:1px solid var(--line);font-size:11px;font-weight:800}
-.mini-act.del{color:#fca5a5;border-color:rgba(239,68,68,.35)}
-
-.empty-box{margin-top:12px;padding:16px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);text-align:center;font-size:12.5px;color:var(--mu)}
-
-#toast{
-  position:fixed;z-index:40;left:50%;top:calc(64px + var(--st));
-  transform:translate(-50%,-10px);background:rgba(16,20,26,.94);
-  border:1px solid var(--line);border-radius:11px;padding:8px 14px;
-  font-size:12px;font-weight:600;opacity:0;transition:all .14s ease;
-  pointer-events:none;white-space:nowrap;max-width:calc(100vw - 28px);
-  overflow:hidden;text-overflow:ellipsis;
-}
-#toast.show{opacity:1;transform:translate(-50%,0)}
-#toast.err{color:#fca5a5;border-color:rgba(239,68,68,.5)}
-
-.flash{position:fixed;inset:0;z-index:12;background:#fff;opacity:0;pointer-events:none;transition:opacity .1s ease-out}
-.flash.on{opacity:.65;transition:none}
-
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+    font-family: system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  #stage {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  video, #preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  #preview-img {
+    display: none;
+    object-fit: contain;
+    background: #000;
+  }
+  #hud {
+    position: fixed;
+    left: 12px;
+    bottom: 104px;
+    z-index: 10;
+    pointer-events: none;
+    background: rgba(0, 0, 0, 0.58);
+    padding: 8px 11px;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #fff;
+    text-shadow: 0 1px 2px #000;
+  }
+  #top-bar {
+    position: fixed;
+    top: max(12px, env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    z-index: 15;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill {
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .pill:active {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  #km-input {
+    width: 112px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    user-select: text;
+  }
+  #controls {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: 15;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 24px;
+    padding: 0 20px;
+  }
+  #btn-snap {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    background: rgba(255, 255, 255, 0.25);
+    cursor: pointer;
+  }
+  #btn-snap:active {
+    background: #fff;
+  }
+  .action-btn {
+    display: none;
+    padding: 14px 20px;
+    border-radius: 8px;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #btn-zap {
+    background: #25d366;
+    color: #000;
+  }
+  #btn-retake {
+    background: #333;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  canvas {
+    display: none;
+  }
 </style>
 </head>
 <body>
-<section id="cam" class="screen on">
-  <video id="v" autoplay playsinline muted></video>
-  <div class="flash" id="flash"></div>
-
-  <div class="hud" id="hud">
-    <small>KM atual</small>
-    <b id="km">KM ---</b>
-    <div class="acc" id="gps">GPS: aguardando…</div>
-    <div class="coords" id="coords">Coord: ---</div>
-    <div class="evt-badge" id="evtBadge">Evento: Geral</div>
-    <div class="addr off" id="addrHud"></div>
-  </div>
-
-  <div class="top-right">
-    <button type="button" class="mem-pill" id="memPill" aria-label="Fotos na memória">
-      <span id="memLabel">0 / 100 na memória</span>
-    </button>
-    <button type="button" class="addr-quick" id="addrQuickBtn" aria-label="Endereço fora da rodovia">
-      <span id="addrQuickLabel">End. fora: OFF</span>
-    </button>
-    <div class="cam-strip" id="camStrip" aria-label="Câmeras disponíveis"></div>
-  </div>
-
-  <div class="bar">
-    <div class="quick-tags" id="quickTags" aria-label="Tipo de evento rápido"></div>
-    <button type="button" class="done-btn" id="finishBtn" disabled>Concluir e informar evento (0/100)</button>
-    <div class="row">
-      <button type="button" class="rb" id="gear" aria-label="Ajustes e contato">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
-      </button>
-      <button type="button" id="shut" aria-label="Registrar foto do evento"><i></i></button>
-      <div style="width:46px;height:46px" aria-hidden="true"></div>
-    </div>
-  </div>
-</section>
-
-<div class="modal" id="camBanner">
-  <div class="card">
-    <h1>KM Report</h1>
-    <p class="sub" id="camMsg">Abrindo câmera traseira padrão…</p>
-    <button type="button" class="btn pri" id="retryCam">Ativar câmera</button>
-  </div>
+<div id="stage">
+  <video id="video" autoplay playsinline muted></video>
+  <img id="preview-img" alt="">
 </div>
 
-<div class="modal" id="addrModal">
-  <div class="card">
-    <h1>Endereço Real Fora da Rodovia</h1>
-    <p class="sub">Ative para buscar endereço real pelo GPS atual ou digitar manualmente quando estiver fora da rodovia.</p>
-    <div class="chk-row">
-      <label for="offRoadEnabled">Incluir endereço real fora da rodovia</label>
-      <input id="offRoadEnabled" type="checkbox">
-    </div>
-    <div class="fld">
-      <label for="offRoadText">Endereço real (automático ou manual)</label>
-      <input id="offRoadText" class="inp" maxlength="220" placeholder="Ex.: Av. São José, 450 - Moreira César" autocomplete="off">
-    </div>
-    <button type="button" class="btn" id="fetchAddrBtn">Buscar endereço real pelo GPS agora</button>
-    <button type="button" class="btn" id="clearAddrBtn">Limpar endereço</button>
-    <button type="button" class="btn pri" id="saveAddrBtn">Aplicar e fechar</button>
-  </div>
+<div id="top-bar">
+  <button class="pill" id="btn-fs" type="button">TELA CHEIA</button>
+  <input id="km-input" type="text" inputmode="decimal" placeholder="KM (ex: 123.4)">
+  <button class="pill" id="btn-cam" type="button">TROCAR CAM</button>
 </div>
 
-<div class="modal" id="finishModal">
-  <div class="card">
-    <h1>Informar Evento na Rodovia</h1>
-    <p class="sub" id="finishSub">Confirme o tipo de evento, sentido/pista, observação rápida e fotos antes de enviar.</p>
-
-    <div class="fld">
-      <label>Tipo de evento</label>
-      <div class="tag-grid" id="modalEventGrid"></div>
-    </div>
-
-    <div class="fld">
-      <label>Sentido / pista</label>
-      <div class="tag-grid" id="dirGrid"></div>
-    </div>
-
-    <div class="fld">
-      <label for="eventNoteInp">Observação rápida (opcional)</label>
-      <input id="eventNoteInp" class="inp" maxlength="160" placeholder="Ex.: Faixa da direita interditada, poste apagado, risco na pista…">
-    </div>
-
-    <div class="toolbar-mini">
-      <button type="button" class="chip-btn" id="selAllBtn">Marcar todas</button>
-      <button type="button" class="chip-btn" id="unselAllBtn">Desmarcar todas</button>
-      <button type="button" class="chip-btn" id="reverseOrderBtn">Inverter ordem</button>
-      <button type="button" class="chip-btn" id="delUncheckedBtn">Excluir desmarcadas</button>
-      <button type="button" class="chip-btn" id="toggleAllStampBtn">Legenda: ESCOLHA</button>
-    </div>
-
-    <div id="reviewList" class="review-list"></div>
-    <div id="emptyMem" class="empty-box" style="display:none">Nenhuma foto memorizada no lote.</div>
-
-    <div class="fld">
-      <label>Prévia estruturada para quem recebe</label>
-      <div class="preview-msg" id="reportPreview"></div>
-    </div>
-
-    <div class="fld">
-      <label for="waContactPhone">Número WhatsApp de destino (opcional)</label>
-      <input id="waContactPhone" class="inp" type="tel" inputmode="tel" maxlength="30" placeholder="Ex.: 5512999998888 ou deixe vazio p/ escolher">
-    </div>
-
-    <button type="button" class="btn" id="copyReportBtn">Copiar informe estruturado</button>
-    <button type="button" class="btn wa" id="sendSelectedWaBtn">Enviar informe e fotos no WhatsApp</button>
-    <button type="button" class="btn" id="toggleAutoClearBtn">Limpar enviadas após envio: ON</button>
-    <button type="button" class="btn bad" id="discardBatchBtn">Apagar todas as fotos</button>
-    <button type="button" class="btn pri" id="closeFinishModal">Voltar para câmera</button>
-  </div>
+<div id="hud">
+  <div id="line-km">KM: --</div>
+  <div id="line-dt">--/--/---- --:--:--</div>
+  <div id="line-coord">LAT: -- | LON: --</div>
 </div>
 
-<div class="modal" id="set">
-  <div class="card">
-    <h1>Ajustes</h1>
-    <p class="sub">Configuração rápida para registro e envio estruturado de eventos na rodovia.</p>
-    <div class="status-box">
-      <div class="st"><span class="dot warn" id="dKm"></span><span id="tKm">Carregando base de KM…</span></div>
-      <div class="st"><span class="dot warn" id="dMem"></span><span id="tMem">0 / 100 fotos na memória</span></div>
-    </div>
-    <div class="chk-row">
-      <label for="setOffRoad">Endereço real fora da rodovia</label>
-      <input id="setOffRoad" type="checkbox">
-    </div>
-    <div class="fld">
-      <label for="setOffRoadText">Endereço real</label>
-      <input id="setOffRoadText" class="inp" maxlength="220" placeholder="Ex.: Rua dos Ipês, 120" autocomplete="off">
-    </div>
-    <div class="fld">
-      <label for="setWaPhone">Número padrão do contato WhatsApp (opcional)</label>
-      <input id="setWaPhone" class="inp" type="tel" inputmode="tel" maxlength="30" placeholder="Ex.: 5512999998888">
-    </div>
-    <div class="fld">
-      <label for="camSel">Câmera</label>
-      <select id="camSel" class="inp"></select>
-    </div>
-    <button type="button" class="btn" id="openFinishFromSet">Abrir resumo do evento e lote</button>
-    <button type="button" class="btn pri" id="closeSet">Salvar e fechar</button>
-  </div>
+<div id="controls">
+  <button id="btn-retake" class="action-btn" type="button">NOVA</button>
+  <button id="btn-snap" type="button" aria-label="Capturar"></button>
+  <button id="btn-zap" class="action-btn" type="button">WHATSAPP</button>
 </div>
 
-<div id="toast" role="status"></div>
-<canvas id="c" hidden></canvas>
+<canvas id="canvas"></canvas>
 
 <script>
-const $ = id => document.getElementById(id);
-const MAX_PHOTOS = 100;
-const CFG_KEY = 'kmr_event_report_v1';
-const DB_NAME = 'kmr_batch_100_v2';
-const STORE_NAME = 'batch_photos';
-const GRID_DEG = 0.01;
-const EVENT_TYPES = ['Geral', 'Acidente', 'Pane / Parado', 'Iluminação', 'Via / Pista', 'Obra / Risco'];
-const DIRECTIONS = ['Não informado', 'Sentido SP', 'Sentido RJ', 'Marginal / Acesso'];
-const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>';
+(function () {
+  const video = document.getElementById('video');
+  const previewImg = document.getElementById('preview-img');
+  const canvas = document.getElementById('canvas');
+  const kmInput = document.getElementById('km-input');
+  const lineKm = document.getElementById('line-km');
+  const lineDt = document.getElementById('line-dt');
+  const lineCoord = document.getElementById('line-coord');
+  const btnSnap = document.getElementById('btn-snap');
+  const btnZap = document.getElementById('btn-zap');
+  const btnRetake = document.getElementById('btn-retake');
+  const btnFs = document.getElementById('btn-fs');
+  const btnCam = document.getElementById('btn-cam');
 
-const S = {
-  db: [],
-  kmGrid: new Map(),
-  km: '---',
-  lat: 0,
-  lon: 0,
-  acc: null,
-  stream: null,
-  activeCamId: '',
-  tt: 0,
-  photos: [],
-  selectedIds: new Set(),
-  eventType: 'Geral',
-  direction: 'Não informado',
-  eventNote: '',
-  offRoadEnabled: false,
-  offRoadAddress: '',
-  waContactPhone: '',
-  autoClearAfterSend: true,
-  lastGeocodeKey: '',
-  geocoding: false,
-  idb: null,
-  opChain: Promise.resolve(),
-  thumbUrls: []
-};
+  let stream = null;
+  let facingMode = 'environment';
+  let coords = { lat: null, lon: null };
+  let lastBlob = null;
+  let lastFile = null;
 
-const cv = $('c');
-const cx = cv.getContext('2d', { alpha: false });
+  const savedKm = localStorage.getItem('km_val');
+  if (savedKm) kmInput.value = savedKm;
 
-function toast(m, err = false) {
-  const t = $('toast');
-  t.textContent = m;
-  t.className = err ? 'err show' : 'show';
-  clearTimeout(S.tt);
-  S.tt = setTimeout(() => { t.className = ''; }, 1500);
-}
+  function pad(n) {
+    return String(n).padStart(2, '0');
+  }
 
-function flashShutter() {
-  const f = $('flash');
-  f.classList.add('on');
-  requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('on')));
-}
+  function formatDateTime(d) {
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
+  function getKmText() {
+    const v = kmInput.value.trim();
+    return v ? `KM ${v}` : 'KM --';
+  }
 
-const pad = n => String(n).padStart(2, '0');
-const stamp = (d = new Date()) =>
-  `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+  function getCoordText() {
+    if (coords.lat === null || coords.lon === null) return 'LAT: -- | LON: --';
+    return `${coords.lat.toFixed(6)}, ${coords.lon.toFixed(6)}`;
+  }
 
-const safeName = (s = '') =>
-  String(s)
-    .trim()
-    .replace(/\s+/g, '_')
-    .replace(/[<>:"/\\|?*,]+/g, '-')
-    .replace(/_+/g, '_') || 'foto';
+  function updateHud() {
+    lineKm.textContent = getKmText();
+    lineDt.textContent = formatDateTime(new Date());
+    lineCoord.textContent = getCoordText();
+  }
 
-const sanitizePhone = raw => String(raw || '').replace(/\D+/g, '');
-
-function revokeThumbUrls() {
-  S.thumbUrls.forEach(u => URL.revokeObjectURL(u));
-  S.thumbUrls = [];
-}
-
-function loadConfig() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
-    if (EVENT_TYPES.includes(raw.eventType)) S.eventType = raw.eventType;
-    if (DIRECTIONS.includes(raw.direction)) S.direction = raw.direction;
-    S.eventNote = typeof raw.eventNote === 'string' ? raw.eventNote.trim() : '';
-    S.offRoadEnabled = Boolean(raw.offRoadEnabled);
-    S.offRoadAddress = typeof raw.offRoadAddress === 'string' ? raw.offRoadAddress.trim() : '';
-    S.waContactPhone = typeof raw.waContactPhone === 'string' ? raw.waContactPhone.trim() : '';
-    if (typeof raw.autoClearAfterSend === 'boolean') S.autoClearAfterSend = raw.autoClearAfterSend;
-  } catch (_) {}
-}
-
-function saveConfig() {
-  try {
-    localStorage.setItem(CFG_KEY, JSON.stringify({
-      eventType: S.eventType,
-      direction: S.direction,
-      eventNote: S.eventNote,
-      offRoadEnabled: S.offRoadEnabled,
-      offRoadAddress: S.offRoadAddress,
-      waContactPhone: S.waContactPhone,
-      autoClearAfterSend: S.autoClearAfterSend
-    }));
-  } catch (_) {}
-}
-
-function getActiveAddressText() {
-  return S.offRoadEnabled ? (S.offRoadAddress || '').trim() : '';
-}
-
-function setEventType(type) {
-  if (!EVENT_TYPES.includes(type)) return;
-  S.eventType = type;
-  saveConfig();
-  renderEventControls();
-  updateReportPreview();
-}
-
-function setDirection(dir) {
-  if (!DIRECTIONS.includes(dir)) return;
-  S.direction = dir;
-  saveConfig();
-  renderEventControls();
-  updateReportPreview();
-}
-
-function renderEventControls() {
-  $('evtBadge').textContent = `Evento: ${S.eventType}`;
-
-  $('quickTags').innerHTML = EVENT_TYPES.map(t =>
-    `<button type="button" class="qtag ${t === S.eventType ? 'on' : ''}" data-evt="${escapeHtml(t)}">${escapeHtml(t)}</button>`
-  ).join('');
-  $('quickTags').querySelectorAll('.qtag').forEach(btn => {
-    btn.onclick = () => {
-      setEventType(btn.dataset.evt);
-      toast(`Evento: ${btn.dataset.evt}`);
-    };
+  kmInput.addEventListener('input', () => {
+    localStorage.setItem('km_val', kmInput.value.trim());
+    updateHud();
   });
 
-  $('modalEventGrid').innerHTML = EVENT_TYPES.map(t =>
-    `<button type="button" class="tag-opt ${t === S.eventType ? 'on' : ''}" data-evt="${escapeHtml(t)}">${escapeHtml(t)}</button>`
-  ).join('');
-  $('modalEventGrid').querySelectorAll('.tag-opt').forEach(btn => {
-    btn.onclick = () => setEventType(btn.dataset.evt);
-  });
-
-  $('dirGrid').innerHTML = DIRECTIONS.map(d =>
-    `<button type="button" class="tag-opt ${d === S.direction ? 'on' : ''}" data-dir="${escapeHtml(d)}">${escapeHtml(d)}</button>`
-  ).join('');
-  $('dirGrid').querySelectorAll('.tag-opt').forEach(btn => {
-    btn.onclick = () => setDirection(btn.dataset.dir);
-  });
-}
-
-function updateAddressUi() {
-  const activeAddr = getActiveAddressText();
-  const quick = $('addrQuickBtn');
-  const lbl = $('addrQuickLabel');
-  const hudAddr = $('addrHud');
-
-  quick.classList.toggle('on', S.offRoadEnabled);
-  lbl.textContent = !S.offRoadEnabled
-    ? 'End. fora: OFF'
-    : (activeAddr ? `End.: ${activeAddr}` : 'End. fora: ON');
-
-  if (!S.offRoadEnabled) {
-    hudAddr.textContent = '';
-    hudAddr.classList.add('off');
-  } else {
-    hudAddr.textContent = activeAddr ? `End.: ${activeAddr}` : 'End.: aguardando…';
-    hudAddr.classList.remove('off');
-  }
-}
-
-function formatNominatimAddress(data) {
-  if (!data?.display_name) return '';
-  return String(data.display_name)
-    .split(',')
-    .map(s => s.trim())
-    .filter(Boolean)
-    .slice(0, 4)
-    .join(', ');
-}
-
-async function fetchRealAddressFromGps(showFeedback = true) {
-  if (S.acc === null) {
-    if (showFeedback) toast('Aguardando sinal GPS…', 1);
-    return '';
-  }
-  if (S.geocoding) return S.offRoadAddress;
-  S.geocoding = true;
-  if (showFeedback) toast('Buscando endereço real…');
-  try {
-    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(S.lat)}&lon=${encodeURIComponent(S.lon)}&addressdetails=1`;
-    const resp = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (!resp.ok) throw new Error('HTTP ' + resp.status);
-    const data = await resp.json();
-    const formatted = formatNominatimAddress(data);
-    if (formatted) {
-      S.offRoadAddress = formatted;
-      $('offRoadText').value = formatted;
-      $('setOffRoadText').value = formatted;
-      saveConfig();
-      updateAddressUi();
-      if (showFeedback) toast('Endereço real atualizado');
-      return formatted;
-    }
-    if (showFeedback) toast('Endereço não encontrado, digite manual', 1);
-    return '';
-  } catch (_) {
-    if (showFeedback) toast('Sem rede para buscar endereço, digite manual', 1);
-    return '';
-  } finally {
-    S.geocoding = false;
-  }
-}
-
-function cellKey(lat, lon) {
-  return `${Math.floor(lat / GRID_DEG)}_${Math.floor(lon / GRID_DEG)}`;
-}
-
-function buildGrid(items, map) {
-  map.clear();
-  for (const item of items) {
-    const key = cellKey(item.lat, item.lon);
-    let arr = map.get(key);
-    if (!arr) { arr = []; map.set(key, arr); }
-    arr.push(item);
-  }
-}
-
-function queryCandidates(lat, lon, map, fallbackList, radiusCells = 2) {
-  const cxIdx = Math.floor(lat / GRID_DEG);
-  const cyIdx = Math.floor(lon / GRID_DEG);
-  const out = [];
-  for (let dx = -radiusCells; dx <= radiusCells; dx++) {
-    for (let dy = -radiusCells; dy <= radiusCells; dy++) {
-      const bucket = map.get(`${cxIdx + dx}_${cyIdx + dy}`);
-      if (bucket) out.push(...bucket);
-    }
-  }
-  return out.length ? out : fallbackList;
-}
-
-const num = v => {
-  const s = String(v ?? '').trim();
-  if (!s) return NaN;
-  return /,\d+$/.test(s) ? Number(s.replace(/\./g, '').replace(',', '.')) : Number(s);
-};
-
-const col = (h, c) => {
-  const m = h.map(s => String(s).trim().toLowerCase());
-  for (const x of c) { const i = m.indexOf(x); if (i >= 0) return i; }
-  return -1;
-};
-
-function parseCsv(t) {
-  if (!t) return [];
-  if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);
-  const lines = t.split(/\r?\n/).filter(l => l.trim());
-  if (!lines.length) return [];
-  const sep = lines[0].includes(';') ? ';' : ',';
-  const headers = lines.shift().split(sep);
-  const iKm = col(headers, ['km']);
-  const iLat = col(headers, ['lat', 'latitude']);
-  const iLon = col(headers, ['lon', 'long', 'longitude']);
-  if (iKm < 0 || iLat < 0 || iLon < 0) return [];
-  return lines
-    .map(l => {
-      const r = l.split(sep);
-      return { km: num(r[iKm]), lat: num(r[iLat]), lon: num(r[iLon]) };
-    })
-    .filter(p => [p.km, p.lat, p.lon].every(Number.isFinite));
-}
-
-function haversineM(la1, lo1, la2, lo2) {
-  const rad = Math.PI / 180;
-  const R = 6371000;
-  const dLat = (la2 - la1) * rad;
-  const dLon = (lo2 - lo1) * rad;
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(la1 * rad) * Math.cos(la2 * rad) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function nearest(la, lo) {
-  const pool = queryCandidates(la, lo, S.kmGrid, S.db, 2);
-  let best = null;
-  let min = Infinity;
-  for (const p of pool) {
-    const dist = haversineM(la, lo, p.lat, p.lon);
-    if (dist < min) { min = dist; best = p; }
-  }
-  return best ? { km: best.km, dist: min } : null;
-}
-
-function getHudTexts() {
-  const kmText = S.km === '---' ? 'KM ---' : `KM ${S.km}`;
-  const gpsText = S.acc === null ? 'GPS: aguardando…' : `Precisão GPS: ±${Math.round(S.acc)} m`;
-  const coordsText = S.acc === null ? 'Coord: aguardando…' : `${S.lat.toFixed(6)}, ${S.lon.toFixed(6)}`;
-  const addrText = getActiveAddressText() ? `End.: ${getActiveAddressText()}` : '';
-  return { kmText, gpsText, coordsText, addrText };
-}
-
-function updateHud() {
-  const { kmText, gpsText, coordsText } = getHudTexts();
-  $('km').textContent = kmText;
-  $('gps').textContent = gpsText;
-  $('coords').textContent = coordsText;
-  updateAddressUi();
-}
-
-function refreshNearest() {
-  if (S.db.length && S.acc !== null) {
-    const n = nearest(S.lat, S.lon);
-    if (n) S.km = (Math.round(n.km * 100) / 100).toFixed(2).replace('.', ',');
-  }
+  setInterval(updateHud, 1000);
   updateHud();
-}
-
-function openBatchDb() {
-  return new Promise((resolve, reject) => {
-    if (!('indexedDB' in window)) return reject(new Error('IndexedDB indisponível'));
-    const req = indexedDB.open(DB_NAME, 1);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(STORE_NAME)) {
-        const st = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
-        st.createIndex('orderIndex', 'orderIndex');
-      }
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error || new Error('Falha ao abrir IndexedDB'));
-  });
-}
-
-async function ensureDb() {
-  if (!S.idb) S.idb = await openBatchDb();
-  return S.idb;
-}
-
-function enqueueDb(fn) {
-  S.opChain = S.opChain.then(fn, fn);
-  return S.opChain;
-}
-
-function persistOrderAndSet(newList, newSelectedSet) {
-  return enqueueDb(async () => {
-    const db = await ensureDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      newList.forEach((rec, idx) => {
-        rec.orderIndex = idx;
-        store.put(rec);
-      });
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    S.photos = newList;
-    if (newSelectedSet) S.selectedIds = newSelectedSet;
-    updateBatchUi();
-    if ($('finishModal').classList.contains('on')) renderFinishModal();
-  });
-}
-
-function addPhotoToBatch(rec) {
-  return enqueueDb(async () => {
-    if (S.photos.length >= MAX_PHOTOS) return { full: true };
-    rec.orderIndex = S.photos.length;
-    const db = await ensureDb();
-    const insertedId = await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const req = tx.objectStore(STORE_NAME).add(rec);
-      req.onsuccess = () => resolve(req.result);
-      tx.onerror = () => reject(tx.error);
-    });
-    await reloadBatchPhotos([insertedId]);
-    return { full: false };
-  });
-}
-
-function deletePhotoById(photoId) {
-  return enqueueDb(async () => {
-    const db = await ensureDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).delete(photoId);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    S.selectedIds.delete(photoId);
-    await reloadBatchPhotos();
-  });
-}
-
-function deletePhotosByIds(idsToDelete) {
-  if (!idsToDelete.length) return Promise.resolve();
-  return enqueueDb(async () => {
-    const db = await ensureDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
-      idsToDelete.forEach(id => store.delete(id));
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    idsToDelete.forEach(id => S.selectedIds.delete(id));
-    await reloadBatchPhotos();
-  });
-}
-
-function clearBatchMemory() {
-  return enqueueDb(async () => {
-    const db = await ensureDb();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).clear();
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
-    });
-    S.selectedIds.clear();
-    await reloadBatchPhotos();
-  });
-}
-
-async function reloadBatchPhotos(autoSelectIds = []) {
-  try {
-    const db = await ensureDb();
-    const list = await new Promise((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, 'readonly');
-      const req = tx.objectStore(STORE_NAME).getAll();
-      req.onsuccess = () => resolve(req.result || []);
-      req.onerror = () => reject(req.error);
-    });
-    list.sort((a, b) => {
-      const oa = typeof a.orderIndex === 'number' ? a.orderIndex : Infinity;
-      const ob = typeof b.orderIndex === 'number' ? b.orderIndex : Infinity;
-      if (oa !== ob) return oa - ob;
-      return (a.createdAt || 0) - (b.createdAt || 0);
-    });
-    S.photos = list.slice(0, MAX_PHOTOS);
-    const validIds = new Set(S.photos.map(p => p.id));
-    const nextSel = new Set([...S.selectedIds].filter(id => validIds.has(id)));
-    if (!nextSel.size && S.photos.length) {
-      S.photos.forEach(p => nextSel.add(p.id));
-    }
-    autoSelectIds.forEach(id => {
-      if (validIds.has(id)) nextSel.add(id);
-    });
-    S.selectedIds = nextSel;
-  } catch (_) {
-    S.photos = [];
-    S.selectedIds.clear();
-  }
-  updateBatchUi();
-  if ($('finishModal').classList.contains('on')) renderFinishModal();
-}
-
-function getSelectedPhotosInOrder() {
-  return S.photos.filter(p => S.selectedIds.has(p.id));
-}
-
-function updateBatchUi() {
-  const total = S.photos.length;
-  const selCount = getSelectedPhotosInOrder().length;
-  const isFull = total >= MAX_PHOTOS;
-  const pill = $('memPill');
-
-  $('memLabel').textContent = `${total} / ${MAX_PHOTOS} na memória`;
-  pill.classList.toggle('has', total > 0 && !isFull);
-  pill.classList.toggle('full', isFull);
-
-  $('finishBtn').disabled = total === 0;
-  $('finishBtn').textContent = total === 0
-    ? `Concluir e informar evento (0/${MAX_PHOTOS})`
-    : `Concluir e informar (${selCount} de ${total})`;
-
-  if ($('dMem')) $('dMem').className = isFull ? 'dot err' : (total > 0 ? 'dot ok' : 'dot warn');
-  if ($('tMem')) $('tMem').textContent = `${total} / ${MAX_PHOTOS} fotos (${selCount} selecionadas)`;
-  updateReportPreview();
-}
-
-function scoreNormalRearCamera(label = '', idx = 0) {
-  const s = String(label || '').toLowerCase();
-  let score = 0;
-  if (s.includes('back') || s.includes('rear') || s.includes('traseira') || s.includes('environment')) score += 100;
-  if (s.includes('front') || s.includes('user') || s.includes('frontal')) score -= 120;
-  if (s.includes('ultra') || s.includes('0.5') || s.includes('0.6') || s.includes('macro') || s.includes('tele') || s.includes('2x') || s.includes('3x') || s.includes('5x')) score -= 80;
-  if (s.includes('wide') && !s.includes('ultra')) score += 25;
-  if (s.includes('main') || s.includes('principal') || s.includes('1x')) score += 45;
-  return score - idx;
-}
-
-function pickDefaultCameraId(devs) {
-  if (!devs.length) return '';
-  const rear = devs.filter(d => {
-    const l = (d.label || '').toLowerCase();
-    return !l.includes('front') && !l.includes('user') && !l.includes('frontal');
-  });
-  const pool = rear.length ? rear : devs;
-  let best = pool[0];
-  let bestScore = -Infinity;
-  pool.forEach((d, i) => {
-    const sc = scoreNormalRearCamera(d.label, i);
-    if (sc > bestScore) { bestScore = sc; best = d; }
-  });
-  return best?.deviceId || '';
-}
-
-function shortCamTag(label = '', idx = 0) {
-  const s = String(label || '').toLowerCase();
-  if (s.includes('ultra') || s.includes('0.5') || s.includes('0.6')) return 'UW';
-  if (s.includes('tele') || s.includes('3x') || s.includes('5x')) return 'T';
-  if (s.includes('front') || s.includes('frontal')) return 'F';
-  return String(idx + 1);
-}
-
-function renderCameraStrip(devs, curId) {
-  const strip = $('camStrip');
-  if (!Array.isArray(devs) || devs.length <= 1) {
-    strip.innerHTML = '';
-    return;
-  }
-  strip.innerHTML = devs.map((d, idx) => {
-    const active = Boolean(d.deviceId && d.deviceId === curId);
-    const title = escapeHtml(d.label || `Câmera ${idx + 1}`);
-    const tag = escapeHtml(shortCamTag(d.label, idx));
-    return `<button type="button" class="cam-ico" data-cam-id="${escapeHtml(d.deviceId)}" aria-pressed="${active ? 'true' : 'false'}" title="${title}" aria-label="${title}">${CAM_SVG}<span>${tag}</span></button>`;
-  }).join('');
-
-  strip.querySelectorAll('.cam-ico').forEach(btn => {
-    btn.onclick = () => {
-      const targetId = btn.dataset.camId;
-      if (!targetId || targetId === S.activeCamId) return;
-      openCam(targetId).catch(() => toast('Erro ao trocar câmera', 1));
-    };
-  });
-}
-
-async function refreshCameraList() {
-  if (!navigator.mediaDevices?.enumerateDevices) {
-    renderCameraStrip([], '');
-    return;
-  }
-  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-  const cur = S.stream?.getVideoTracks?.()[0]?.getSettings?.()?.deviceId || S.activeCamId || '';
-  S.activeCamId = cur;
-
-  $('camSel').innerHTML = devs.length
-    ? devs.map((d, i) => `<option value="${escapeHtml(d.deviceId)}" ${d.deviceId === cur ? 'selected' : ''}>${escapeHtml(d.label || 'Câmera ' + (i + 1))}</option>`).join('')
-    : '<option value="">Câmera padrão</option>';
-
-  renderCameraStrip(devs, cur);
-}
-
-async function resetZoomToNormal(track) {
-  if (!track?.getCapabilities || !track?.applyConstraints) return;
-  const caps = track.getCapabilities();
-  if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number') {
-    const targetZoom = (caps.zoom.min <= 1 && caps.zoom.max >= 1) ? 1 : caps.zoom.min;
-    await track.applyConstraints({ advanced: [{ zoom: targetZoom }] }).catch(() => {});
-  }
-}
-
-async function openCam(id) {
-  S.stream?.getTracks().forEach(t => t.stop());
-  const constraints = id
-    ? { deviceId: { exact: id }, width: { ideal: 1920 }, height: { ideal: 1080 } }
-    : { facingMode: { exact: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } };
-
-  let stream;
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: constraints, audio: false });
-  } catch (_) {
-    stream = await navigator.mediaDevices.getUserMedia({
-      video: id ? { deviceId: { exact: id } } : { facingMode: { ideal: 'environment' } },
-      audio: false
-    });
-  }
-
-  S.stream = stream;
-  const track = stream.getVideoTracks()[0];
-  await resetZoomToNormal(track);
-  $('v').srcObject = stream;
-  S.activeCamId = track?.getSettings?.()?.deviceId || id || '';
-  $('camBanner').classList.remove('on');
-
-  await refreshCameraList();
-
-  if (!id) {
-    const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-    const preferredId = pickDefaultCameraId(devs);
-    if (preferredId && preferredId !== S.activeCamId) {
-      await openCam(preferredId);
-    }
-  }
-}
-
-async function autoStartCamera() {
-  try {
-    await openCam();
-  } catch (e) {
-    $('camMsg').textContent = 'Toque abaixo para liberar a câmera (' + (e?.message || 'permissão necessária') + ').';
-    $('camBanner').classList.add('on');
-  }
-}
-
-function captureRawFrame(maxWidth = 1920) {
-  const v = $('v');
-  if (!v || !v.videoWidth || !v.videoHeight) return null;
-  const scale = v.videoWidth > maxWidth ? maxWidth / v.videoWidth : 1;
-  cv.width = Math.round(v.videoWidth * scale);
-  cv.height = Math.round(v.videoHeight * scale);
-  cx.drawImage(v, 0, 0, cv.width, cv.height);
-  return cv;
-}
-
-const toBlob = q => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
-
-async function renderPhotoForExport(photo) {
-  const blob = photo?.blob;
-  if (!blob) return null;
-  if (!photo.includeCaption) return blob;
-
-  const img = await new Promise((resolve, reject) => {
-    const im = new Image();
-    const url = URL.createObjectURL(blob);
-    im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
-    im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Falha ao carregar imagem')); };
-    im.src = url;
-  });
-
-  const w = cv.width = img.naturalWidth || img.width;
-  const h = cv.height = img.naturalHeight || img.height;
-  cx.drawImage(img, 0, 0, w, h);
-
-  const kmText = photo.kmText || 'KM ---';
-  const evtLine = `Evento: ${photo.eventType || S.eventType}`;
-  const dateText = photo.nowStr || new Date().toLocaleString('pt-BR');
-  const coordsText = photo.coordsText || 'Coord: ---';
-  const accText = photo.gpsText || 'Precisão GPS: ---';
-  const addrText = photo.addressText ? `End.: ${photo.addressText}` : '';
-
-  const lines = [
-    { text: kmText, large: true },
-    { text: evtLine },
-    { text: dateText },
-    { text: coordsText },
-    { text: accText, small: true }
-  ];
-  if (addrText) lines.push({ text: addrText, small: true });
-
-  const bh = Math.round(h * (addrText ? 0.28 : 0.25));
-  const g = cx.createLinearGradient(0, h - bh, 0, h);
-  g.addColorStop(0, 'rgba(0,0,0,0)');
-  g.addColorStop(0.25, 'rgba(0,0,0,.62)');
-  g.addColorStop(1, 'rgba(0,0,0,.92)');
-  cx.fillStyle = g;
-  cx.fillRect(0, h - bh, w, bh);
-  cx.textAlign = 'left';
-  cx.textBaseline = 'alphabetic';
-
-  let y = h - Math.round(h * 0.02);
-  for (let i = lines.length - 1; i >= 0; i--) {
-    const line = lines[i];
-    cx.fillStyle = line.large ? '#fff' : (line.small ? 'rgba(255,255,255,.82)' : 'rgba(255,255,255,.95)');
-    let fontSize = Math.round(bh * 0.125);
-    if (line.large) fontSize = Math.round(bh * 0.19);
-    if (line.small) fontSize = Math.round(bh * 0.11);
-    cx.font = line.large ? `bold ${fontSize}px Arial,sans-serif` : `${fontSize}px Arial,sans-serif`;
-    cx.fillText(line.text, 20, y, w - 40);
-    y -= line.large ? Math.round(bh * 0.225) : (line.small ? Math.round(bh * 0.13) : Math.round(bh * 0.15));
-  }
-
-  return await toBlob(0.9) || blob;
-}
-
-async function takePhoto() {
-  if (S.photos.length >= MAX_PHOTOS) {
-    toast(`Limite de ${MAX_PHOTOS} fotos atingido. Revise o lote!`, 1);
-    return;
-  }
-  if (!captureRawFrame(1920)) return toast('Câmera ainda iniciando…', 1);
-  navigator.vibrate?.(15);
-  flashShutter();
-  const b = await toBlob(0.9);
-  if (!b) return;
-
-  const { kmText, gpsText, coordsText } = getHudTexts();
-  const addressText = getActiveAddressText();
-  const nowStr = new Date().toLocaleString('pt-BR');
-  const fileKm = kmText.replace(/\s+/g, '_');
-  const fileEvt = safeName(S.eventType);
-  const numOrd = S.photos.length + 1;
-  const fileName = safeName(`FOTO_${String(numOrd).padStart(3, '0')}_${fileEvt}_${fileKm}_${stamp()}.jpg`);
-
-  const res = await addPhotoToBatch({
-    blob: b,
-    fileName,
-    kmText,
-    eventType: S.eventType,
-    addressText,
-    nowStr,
-    coordsText,
-    gpsText,
-    includeCaption: false,
-    createdAt: Date.now()
-  });
-
-  if (res?.full) toast(`Limite de ${MAX_PHOTOS} fotos atingido`, 1);
-  else toast(`Registrada ${numOrd}/${MAX_PHOTOS} · ${S.eventType} (${kmText})`);
-}
-
-function buildStructuredReport(chosen) {
-  const currentHud = getHudTexts();
-  const first = chosen[0] || {};
-  const last = chosen[chosen.length - 1] || {};
-  const refKm = first.kmText || currentHud.kmText;
-  const endKm = chosen.length > 1 && last.kmText && last.kmText !== refKm ? ` até ${last.kmText}` : '';
-  const refCoord = first.coordsText && first.coordsText !== 'Coord: aguardando…' ? first.coordsText : currentHud.coordsText;
-  const activeAddr = first.addressText || getActiveAddressText();
-  const note = ($('eventNoteInp')?.value ?? S.eventNote).trim();
-
-  const lines = [
-    `*INFORME DE EVENTO — KM REPORT*`,
-    `• *Evento:* ${S.eventType}`,
-    `• *Local:* ${refKm}${endKm}${S.direction !== 'Não informado' ? ` (${S.direction})` : ''}`,
-    `• *Coordenadas:* ${refCoord}`
-  ];
-  if (activeAddr) lines.push(`• *Endereço:* ${activeAddr}`);
-  lines.push(`• *Registro:* ${first.nowStr || new Date().toLocaleString('pt-BR')}`);
-  lines.push(`• *Fotos anexadas:* ${chosen.length}`);
-  if (note) lines.push(`• *Observação:* ${note}`);
-
-  chosen.forEach((p, i) => {
-    const pAddr = p.addressText ? ` | ${p.addressText}` : '';
-    const pEvt = p.eventType && p.eventType !== S.eventType ? ` [${p.eventType}]` : '';
-    lines.push(`${i + 1}. ${p.kmText || 'KM ---'}${pEvt}${pAddr} (${p.nowStr || ''})`);
-  });
-
-  return lines.join('\n');
-}
-
-function updateReportPreview() {
-  const el = $('reportPreview');
-  if (!el) return;
-  const chosen = getSelectedPhotosInOrder();
-  el.textContent = buildStructuredReport(chosen);
-}
-
-function renderFinishModal() {
-  revokeThumbUrls();
-  renderEventControls();
-
-  const total = S.photos.length;
-  const selected = getSelectedPhotosInOrder();
-  const selCount = selected.length;
-
-  $('finishSub').textContent = total
-    ? `${selCount} de ${total} foto(s) selecionada(s) para envio na ordem exibida.`
-    : `Nenhuma foto memorizada no lote (limite: ${MAX_PHOTOS} fotos).`;
-
-  if ($('eventNoteInp').value !== S.eventNote && document.activeElement !== $('eventNoteInp')) {
-    $('eventNoteInp').value = S.eventNote;
-  }
-  if (!$('waContactPhone').value && S.waContactPhone) {
-    $('waContactPhone').value = S.waContactPhone;
-  }
-
-  const allStamped = total > 0 && S.photos.every(p => Boolean(p.includeCaption));
-  $('toggleAllStampBtn').textContent = allStamped ? 'Legenda: TODAS' : 'Legenda: ESCOLHA';
-  $('toggleAllStampBtn').classList.toggle('on', S.photos.some(p => Boolean(p.includeCaption)));
-  $('toggleAutoClearBtn').textContent = `Limpar enviadas após envio: ${S.autoClearAfterSend ? 'ON' : 'OFF'}`;
-  $('sendSelectedWaBtn').disabled = selCount === 0;
-  $('sendSelectedWaBtn').textContent = `Enviar informe e ${selCount} foto(s) no WhatsApp`;
-
-  updateReportPreview();
-
-  const listEl = $('reviewList');
-  const emptyEl = $('emptyMem');
-  if (!total) {
-    listEl.innerHTML = '';
-    emptyEl.style.display = 'block';
-    return;
-  }
-
-  emptyEl.style.display = 'none';
-  listEl.innerHTML = S.photos.map((p, idx) => {
-    const isSel = S.selectedIds.has(p.id);
-    const url = p.blob ? URL.createObjectURL(p.blob) : '';
-    if (url) S.thumbUrls.push(url);
-    const addrInfo = p.addressText ? ` · ${p.addressText}` : '';
-    const evtLabel = p.eventType ? `${p.eventType} · ` : '';
-    return `
-      <div class="rev-item ${isSel ? 'selected' : 'excluded'}" data-id="${p.id}">
-        <input type="checkbox" class="rev-chk" data-act="chk" data-id="${p.id}" ${isSel ? 'checked' : ''} aria-label="Selecionar foto ${idx + 1}">
-        ${url ? `<img class="rev-thumb" src="${url}" alt="Foto ${idx + 1}">` : '<div class="rev-thumb"></div>'}
-        <div class="rev-meta">
-          <b>#${idx + 1} · ${escapeHtml(evtLabel)}${escapeHtml(p.kmText || 'KM ---')}</b>
-          <small>${escapeHtml(p.nowStr || '')}${escapeHtml(addrInfo)}</small>
-          <label class="rev-opt"><input type="checkbox" data-act="cap" data-id="${p.id}" ${p.includeCaption ? 'checked' : ''}> Incluir legenda na foto</label>
-        </div>
-        <div class="rev-actions">
-          <button type="button" class="mini-act" data-act="up" data-id="${p.id}" ${idx === 0 ? 'disabled' : ''} title="Subir ordem">↑</button>
-          <button type="button" class="mini-act" data-act="down" data-id="${p.id}" ${idx === total - 1 ? 'disabled' : ''} title="Descer ordem">↓</button>
-          <button type="button" class="mini-act del" data-act="del" data-id="${p.id}" title="Excluir foto">✕</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  listEl.querySelectorAll('.rev-chk').forEach(chk => {
-    chk.onchange = () => {
-      const id = Number(chk.dataset.id);
-      if (chk.checked) S.selectedIds.add(id);
-      else S.selectedIds.delete(id);
-      updateBatchUi();
-      renderFinishModal();
-    };
-  });
-
-  listEl.querySelectorAll('input[data-act="cap"]').forEach(capChk => {
-    capChk.onchange = async () => {
-      const id = Number(capChk.dataset.id);
-      const copy = S.photos.map(item => item.id === id ? { ...item, includeCaption: Boolean(capChk.checked) } : item);
-      await persistOrderAndSet(copy);
-    };
-  });
-
-  listEl.querySelectorAll('.mini-act').forEach(btn => {
-    btn.onclick = async () => {
-      const id = Number(btn.dataset.id);
-      const act = btn.dataset.act;
-      const idx = S.photos.findIndex(p => p.id === id);
-      if (idx < 0) return;
-
-      if (act === 'del') {
-        await deletePhotoById(id);
-        toast('Foto excluída');
-        return;
-      }
-
-      const targetIdx = act === 'up' ? idx - 1 : idx + 1;
-      if (targetIdx < 0 || targetIdx >= S.photos.length) return;
-      const copy = [...S.photos];
-      const [moved] = copy.splice(idx, 1);
-      copy.splice(targetIdx, 0, moved);
-      await persistOrderAndSet(copy);
-    };
-  });
-}
-
-function downloadAllFiles(files) {
-  files.forEach((file, idx) => {
-    setTimeout(() => {
-      const url = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.name;
-      a.style.display = 'none';
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-    }, idx * 220);
-  });
-}
-
-function openWhatsAppForContact(summary, phoneDigits) {
-  const encodedText = encodeURIComponent(summary);
-  if (phoneDigits) {
-    window.open(`https://wa.me/${phoneDigits}?text=${encodedText}`, '_blank', 'noopener');
-    return;
-  }
-  const isAndroid = /android/i.test(navigator.userAgent || '');
-  if (isAndroid) {
-    window.location.href = `intent://send?text=${encodedText}#Intent;scheme=whatsapp;package=com.whatsapp;end`;
-    return;
-  }
-  const a = document.createElement('a');
-  a.href = `whatsapp://send?text=${encodedText}`;
-  a.style.display = 'none';
-  document.body.append(a);
-  a.click();
-  a.remove();
-}
-
-async function copyReportText() {
-  const chosen = getSelectedPhotosInOrder();
-  const report = buildStructuredReport(chosen);
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(report);
-      toast('Informe copiado');
-      return;
-    }
-  } catch (_) {}
-  toast('Selecione o texto da prévia para copiar', 1);
-}
-
-async function sendSelectedToWhatsApp() {
-  const chosen = getSelectedPhotosInOrder();
-  if (!chosen.length) return toast('Marque ao menos 1 foto para enviar', 1);
-
-  S.eventNote = $('eventNoteInp').value.trim();
-  const typedPhone = sanitizePhone($('waContactPhone').value);
-  S.waContactPhone = typedPhone;
-  saveConfig();
-
-  const files = [];
-  for (let i = 0; i < chosen.length; i++) {
-    const p = chosen[i];
-    const blob = await renderPhotoForExport(p);
-    if (!blob) continue;
-    const prefix = String(i + 1).padStart(3, '0');
-    const baseName = p.fileName || `FOTO_${prefix}.jpg`;
-    files.push(new File([blob], safeName(`${prefix}_${baseName}`), { type: blob.type || 'image/jpeg' }));
-  }
-
-  const summary = buildStructuredReport(chosen);
-
-  let sharedFiles = false;
-  if (!typedPhone && navigator.share) {
-    try {
-      if (navigator.canShare && navigator.canShare({ files })) {
-        await navigator.share({ files, title: `Evento ${S.eventType} — KM Report`, text: summary });
-        sharedFiles = true;
-      }
-    } catch (err) {
-      if (err?.name === 'AbortError') return toast('Envio cancelado');
-    }
-  }
-
-  if (!sharedFiles) {
-    downloadAllFiles(files);
-    try {
-      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(summary);
-    } catch (_) {}
-    openWhatsAppForContact(summary, typedPhone);
-    toast(typedPhone
-      ? `Abrindo conversa ${typedPhone} com informe e fotos`
-      : 'Abrindo WhatsApp com informe e fotos');
-  } else {
-    toast(`${files.length} foto(s) enviadas com o informe`);
-  }
-
-  if (S.autoClearAfterSend) {
-    await deletePhotosByIds(chosen.map(p => p.id));
-    if (!S.photos.length) $('finishModal').classList.remove('on');
-  }
-}
-
-function bindEvents() {
-  $('shut').onclick = takePhoto;
-  $('retryCam').onclick = autoStartCamera;
-  $('camSel').onchange = e => openCam(e.target.value).catch(() => toast('Erro ao trocar câmera', 1));
-
-  if (navigator.mediaDevices?.addEventListener) {
-    navigator.mediaDevices.addEventListener('devicechange', () => { refreshCameraList().catch(() => {}); });
-  }
-
-  $('addrQuickBtn').onclick = () => {
-    $('offRoadEnabled').checked = S.offRoadEnabled;
-    $('offRoadText').value = S.offRoadAddress;
-    $('addrModal').classList.add('on');
-  };
-  $('fetchAddrBtn').onclick = () => fetchRealAddressFromGps(true);
-  $('clearAddrBtn').onclick = () => {
-    S.offRoadAddress = '';
-    $('offRoadText').value = '';
-    saveConfig();
-    updateAddressUi();
-    toast('Endereço limpo');
-  };
-  $('saveAddrBtn').onclick = () => {
-    S.offRoadEnabled = Boolean($('offRoadEnabled').checked);
-    S.offRoadAddress = $('offRoadText').value.trim();
-    saveConfig();
-    updateAddressUi();
-    $('addrModal').classList.remove('on');
-    toast(S.offRoadEnabled ? 'Endereço fora da rodovia ativo' : 'Endereço fora da rodovia desligado');
-    if (S.offRoadEnabled && !S.offRoadAddress) fetchRealAddressFromGps(false);
-  };
-
-  $('eventNoteInp').oninput = () => {
-    S.eventNote = $('eventNoteInp').value;
-    saveConfig();
-    updateReportPreview();
-  };
-  $('copyReportBtn').onclick = copyReportText;
-
-  const openReview = () => {
-    renderFinishModal();
-    $('finishModal').classList.add('on');
-  };
-  $('finishBtn').onclick = openReview;
-  $('memPill').onclick = openReview;
-  $('closeFinishModal').onclick = () => $('finishModal').classList.remove('on');
-
-  $('selAllBtn').onclick = () => {
-    S.selectedIds = new Set(S.photos.map(p => p.id));
-    updateBatchUi();
-    renderFinishModal();
-    toast('Todas marcadas');
-  };
-  $('unselAllBtn').onclick = () => {
-    S.selectedIds.clear();
-    updateBatchUi();
-    renderFinishModal();
-    toast('Todas desmarcadas');
-  };
-  $('reverseOrderBtn').onclick = async () => {
-    if (S.photos.length < 2) return;
-    await persistOrderAndSet([...S.photos].reverse());
-    toast('Ordem invertida');
-  };
-  $('delUncheckedBtn').onclick = async () => {
-    const unchecked = S.photos.filter(p => !S.selectedIds.has(p.id)).map(p => p.id);
-    if (!unchecked.length) return toast('Nenhuma foto desmarcada');
-    await deletePhotosByIds(unchecked);
-    toast(`${unchecked.length} desmarcada(s) excluída(s)`);
-  };
-  $('toggleAllStampBtn').onclick = async () => {
-    if (!S.photos.length) return;
-    const enableAll = !S.photos.every(p => Boolean(p.includeCaption));
-    await persistOrderAndSet(S.photos.map(item => ({ ...item, includeCaption: enableAll })));
-    toast(enableAll ? 'Legenda ativada em todas' : 'Legenda removida de todas');
-  };
-  $('sendSelectedWaBtn').onclick = sendSelectedToWhatsApp;
-  $('toggleAutoClearBtn').onclick = () => {
-    S.autoClearAfterSend = !S.autoClearAfterSend;
-    saveConfig();
-    renderFinishModal();
-  };
-  $('discardBatchBtn').onclick = async () => {
-    if (!S.photos.length) return;
-    await clearBatchMemory();
-    toast('Todas as fotos apagadas');
-  };
-
-  $('gear').onclick = () => {
-    $('setOffRoad').checked = S.offRoadEnabled;
-    $('setOffRoadText').value = S.offRoadAddress;
-    $('setWaPhone').value = S.waContactPhone;
-    updateBatchUi();
-    $('set').classList.add('on');
-  };
-  $('openFinishFromSet').onclick = () => {
-    $('set').classList.remove('on');
-    openReview();
-  };
-  $('closeSet').onclick = () => {
-    S.offRoadEnabled = Boolean($('setOffRoad').checked);
-    S.offRoadAddress = $('setOffRoadText').value.trim();
-    S.waContactPhone = sanitizePhone($('setWaPhone').value);
-    saveConfig();
-    updateAddressUi();
-    $('set').classList.remove('on');
-    toast('Ajustes salvos');
-  };
-
-  fetch('SNVBR116SPRJ.csv?v=' + Date.now(), { cache: 'no-store' })
-    .then(r => { if (!r.ok) throw new Error(); return r.text(); })
-    .then(t => {
-      S.db = parseCsv(t);
-      buildGrid(S.db, S.kmGrid);
-      $('dKm').className = S.db.length ? 'dot ok' : 'dot err';
-      $('tKm').textContent = S.db.length ? `Base de KM pronta (${S.db.length.toLocaleString('pt-BR')} pontos)` : 'Base de KM vazia';
-      refreshNearest();
-    })
-    .catch(() => {
-      $('dKm').className = 'dot err';
-      $('tKm').textContent = 'Falha ao carregar SNVBR116SPRJ.csv';
-    });
 
   if ('geolocation' in navigator) {
     navigator.geolocation.watchPosition(
-      p => {
-        S.lat = p.coords.latitude;
-        S.lon = p.coords.longitude;
-        S.acc = p.coords.accuracy;
-        refreshNearest();
-
-        if (S.offRoadEnabled && !S.offRoadAddress) {
-          const key = `${S.lat.toFixed(3)}_${S.lon.toFixed(3)}`;
-          if (key !== S.lastGeocodeKey) {
-            S.lastGeocodeKey = key;
-            fetchRealAddressFromGps(false);
-          }
-        }
+      (pos) => {
+        coords.lat = pos.coords.latitude;
+        coords.lon = pos.coords.longitude;
+        updateHud();
       },
-      () => { $('gps').textContent = 'GPS: indisponível'; },
-      { enableHighAccuracy: true, maximumAge: 500, timeout: 15000 }
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
     );
   }
-}
 
-loadConfig();
-renderEventControls();
-updateHud();
-bindEvents();
-reloadBatchPhotos();
-autoStartCamera();
+  async function enterFullscreen() {
+    const el = document.documentElement;
+    try {
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        await el.requestFullscreen({ navigationUI: 'hide' }).catch(() => el.requestFullscreen());
+      }
+    } catch (_) {}
+  }
+
+  btnFs.addEventListener('click', enterFullscreen);
+
+  async function startCamera() {
+    if (stream) {
+      stream.getTracks().forEach((t) => t.stop());
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: { ideal: facingMode },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        },
+        audio: false
+      });
+      video.srcObject = stream;
+      await video.play().catch(() => {});
+    } catch (_) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        video.srcObject = stream;
+        await video.play().catch(() => {});
+      } catch (err) {
+        alert('Sem acesso a camera: ' + err.message);
+      }
+    }
+  }
+
+  btnCam.addEventListener('click', () => {
+    facingMode = facingMode === 'environment' ? 'user' : 'environment';
+    startCamera();
+  });
+
+  function drawStampedImage() {
+    const vw = video.videoWidth || 1280;
+    const vh = video.videoHeight || 720;
+    canvas.width = vw;
+    canvas.height = vh;
+
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0, vw, vh);
+
+    const lines = [
+      getKmText(),
+      formatDateTime(new Date()),
+      getCoordText()
+    ];
+
+    const fontSize = Math.max(20, Math.round(Math.min(vw, vh) * 0.032));
+    const lineHeight = Math.round(fontSize * 1.32);
+    const padX = Math.round(fontSize * 0.65);
+    const padY = Math.round(fontSize * 0.5);
+    const margin = Math.round(fontSize * 0.8);
+
+    ctx.font = `700 ${fontSize}px monospace`;
+    let maxW = 0;
+    for (const t of lines) {
+      const w = ctx.measureText(t).width;
+      if (w > maxW) maxW = w;
+    }
+
+    const boxW = maxW + padX * 2;
+    const boxH = lines.length * lineHeight + padY * 2 - (lineHeight - fontSize);
+    const boxX = margin;
+    const boxY = vh - margin - boxH;
+
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textBaseline = 'top';
+    lines.forEach((t, idx) => {
+      ctx.fillText(t, boxX + padX, boxY + padY + idx * lineHeight);
+    });
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      lastBlob = blob;
+      const stamp = Date.now();
+      lastFile = new File([blob], `km_${stamp}.jpg`, { type: 'image/jpeg' });
+      const url = URL.createObjectURL(blob);
+      previewImg.src = url;
+      previewImg.style.display = 'block';
+      video.style.display = 'none';
+      btnSnap.style.display = 'none';
+      btnZap.style.display = 'inline-block';
+      btnRetake.style.display = 'inline-block';
+    }, 'image/jpeg', 0.92);
+  }
+
+  btnSnap.addEventListener('click', async () => {
+    await enterFullscreen();
+    if (!video.videoWidth) return;
+    drawStampedImage();
+  });
+
+  btnRetake.addEventListener('click', () => {
+    if (previewImg.src) URL.revokeObjectURL(previewImg.src);
+    previewImg.src = '';
+    previewImg.style.display = 'none';
+    video.style.display = 'block';
+    btnSnap.style.display = 'block';
+    btnZap.style.display = 'none';
+    btnRetake.style.display = 'none';
+    lastBlob = null;
+    lastFile = null;
+  });
+
+  btnZap.addEventListener('click', async () => {
+    const caption = `${getKmText()} | ${formatDateTime(new Date())} | ${getCoordText()}`;
+    if (lastFile && navigator.canShare && navigator.canShare({ files: [lastFile] })) {
+      try {
+        await navigator.share({
+          files: [lastFile],
+          text: caption
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (lastBlob) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(lastBlob);
+      a.download = lastFile ? lastFile.name : 'foto_km.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+    window.open('https://wa.me/?text=' + encodeURIComponent(caption), '_blank', 'noopener');
+  });
+
+  document.addEventListener('pointerdown', () => {
+    enterFullscreen();
+  }, { once: true });
+
+  startCamera();
+})();
 </script>
 </body>
 </html>
