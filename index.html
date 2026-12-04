@@ -41,7 +41,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cam-ico[aria-pressed="true"]{background:rgba(255,214,0,.88);color:#000;border-color:rgba(255,214,0,.95);opacity:1}
 
 .bar{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:18px 16px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.9));display:flex;flex-direction:column;gap:10px;align-items:center}
-.done-btn{width:100%;max-width:360px;min-height:46px;border-radius:13px;background:var(--wa);color:#052e16;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.done-btn{width:100%;max-width:360px;min-height:48px;border-radius:13px;background:var(--wa);color:#052e16;font-weight:900;font-size:13.5px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 .done-btn[disabled]{opacity:.45;background:var(--s2);color:var(--mu);border:1px solid var(--line)}
 .row{display:flex;align-items:center;justify-content:center;gap:28px;width:100%}
 .rb{width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.62);border:1px solid var(--line);display:grid;place-items:center}
@@ -113,7 +113,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   </div>
 
   <div class="bar">
-    <button type="button" class="done-btn" id="finishBtn" disabled>Concluir e mandar lote no WhatsApp (0/100)</button>
+    <button type="button" class="done-btn" id="finishBtn" disabled>Concluir e abrir WhatsApp (0/100)</button>
     <div class="row">
       <button type="button" class="rb" id="gear" aria-label="Ajustes e endereço">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
@@ -152,11 +152,11 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <div class="modal" id="finishModal">
   <div class="card">
-    <h1>Concluir Lote no WhatsApp</h1>
-    <p class="sub" id="finishSub">Até 100 fotos memorizadas prontas para enviar todas de uma vez no WhatsApp.</p>
+    <h1>Lote Pronto no WhatsApp</h1>
+    <p class="sub" id="finishSub">As fotos memorizadas foram preparadas para abrir direto no WhatsApp e enviar tudo.</p>
     <div id="thumbs" class="thumbs"></div>
     <div id="emptyMem" class="empty-box" style="display:none">Nenhuma foto memorizada no lote.</div>
-    <button type="button" class="btn wa" id="sendBatchWaBtn">Enviar lote todo no WhatsApp</button>
+    <button type="button" class="btn wa" id="sendBatchWaBtn">Abrir WhatsApp com todas as fotos</button>
     <button type="button" class="btn" id="toggleAutoClearBtn">Limpar memória após envio: ON</button>
     <button type="button" class="btn bad" id="discardBatchBtn">Apagar lote da memória</button>
     <button type="button" class="btn pri" id="closeFinishModal">Continuar tirando fotos</button>
@@ -166,7 +166,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 <div class="modal" id="set">
   <div class="card">
     <h1>Ajustes</h1>
-    <p class="sub">Guarda até 100 fotos na memória do aparelho e envia o lote completo ao concluir.</p>
+    <p class="sub">Guarda até 100 fotos na memória do aparelho e, ao concluir, abre direto o WhatsApp no jeito para enviar tudo.</p>
     <div class="status-box">
       <div class="st"><span class="dot warn" id="dKm"></span><span id="tKm">Carregando base de KM…</span></div>
       <div class="st"><span class="dot warn" id="dMem"></span><span id="tMem">0 / 100 fotos na memória</span></div>
@@ -430,7 +430,7 @@ function updateBatchUi() {
   pill.classList.toggle('full', isFull);
 
   fin.disabled = count === 0;
-  fin.textContent = `Concluir e mandar lote no WhatsApp (${count}/${MAX_PHOTOS})`;
+  fin.textContent = `Concluir e abrir WhatsApp (${count}/${MAX_PHOTOS})`;
 
   if (dot) dot.className = isFull ? 'dot err' : (count > 0 ? 'dot ok' : 'dot warn');
   if (txt) txt.textContent = `${count} / ${MAX_PHOTOS} fotos memorizadas`;
@@ -443,7 +443,7 @@ function renderFinishModal() {
 
   const count = S.photos.length;
   $('finishSub').textContent = count
-    ? `${count} de ${MAX_PHOTOS} foto(s) memorizada(s) prontas para enviar todas de uma vez no WhatsApp.`
+    ? `${count} de ${MAX_PHOTOS} foto(s) memorizada(s) prontas para ir no WhatsApp.`
     : `Nenhuma foto memorizada no lote (limite: ${MAX_PHOTOS} fotos).`;
 
   $('toggleAutoClearBtn').textContent = `Limpar memória após envio: ${S.autoClearAfterSend ? 'ON' : 'OFF'}`;
@@ -481,8 +481,26 @@ function downloadAllFiles(files) {
   });
 }
 
-async function sendBatchToWhatsApp() {
-  if (!S.photos.length) return toast('Nenhuma foto na memória', 1);
+function openWhatsAppApp(summary) {
+  const encoded = encodeURIComponent(summary);
+  const isAndroid = /android/i.test(navigator.userAgent || '');
+  if (isAndroid) {
+    window.location.href = `intent://send?text=${encoded}#Intent;scheme=whatsapp;package=com.whatsapp;end`;
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = `whatsapp://send?text=${encoded}`;
+  a.style.display = 'none';
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+
+async function openWhatsAppWithBatch(autoTriggered = false) {
+  if (!S.photos.length) {
+    if (!autoTriggered) toast('Nenhuma foto na memória', 1);
+    return;
+  }
 
   const files = S.photos.map((p, i) => {
     const blob = p.blob;
@@ -497,7 +515,7 @@ async function sendBatchToWhatsApp() {
     })
     .join('\n');
 
-  let shared = false;
+  let sharedFiles = false;
   if (navigator.share) {
     try {
       if (navigator.canShare && navigator.canShare({ files })) {
@@ -506,36 +524,36 @@ async function sendBatchToWhatsApp() {
           title: 'KM Report - Lote',
           text: summary
         });
-        shared = true;
-      } else {
-        await navigator.share({
-          title: 'KM Report - Lote',
-          text: summary
-        });
-        downloadAllFiles(files);
-        shared = true;
+        sharedFiles = true;
       }
     } catch (err) {
       if (err?.name === 'AbortError') {
+        renderFinishModal();
+        $('finishModal').classList.add('on');
         return toast('Envio cancelado');
       }
     }
   }
 
-  if (!shared) {
+  if (!sharedFiles) {
     downloadAllFiles(files);
     try {
       if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(summary);
     } catch (_) {}
-    window.open('https://wa.me/?text=' + encodeURIComponent(summary), '_blank', 'noopener');
-    toast('Lote baixado para anexar no WhatsApp');
+    openWhatsAppApp(summary);
+    setTimeout(() => {
+      if (document.visibilityState === 'visible') {
+        renderFinishModal();
+        $('finishModal').classList.add('on');
+      }
+    }, 900);
+    toast('Abrindo WhatsApp com o resumo e fotos salvas');
   } else {
-    toast(`${files.length} foto(s) enviadas ao WhatsApp`);
+    toast(`${files.length} foto(s) enviadas para o WhatsApp`);
   }
 
   if (S.autoClearAfterSend) {
     await clearBatchMemory();
-    $('finishModal').classList.remove('on');
   }
 }
 
@@ -921,15 +939,13 @@ $('saveAddrBtn').onclick = () => {
   if (S.offRoadEnabled && !S.offRoadAddress) fetchRealAddressFromGps(false);
 };
 
-function openFinishModal() {
+$('finishBtn').onclick = () => openWhatsAppWithBatch(true);
+$('memPill').onclick = () => {
   renderFinishModal();
   $('finishModal').classList.add('on');
-}
-
-$('finishBtn').onclick = openFinishModal;
-$('memPill').onclick = openFinishModal;
+};
 $('closeFinishModal').onclick = () => $('finishModal').classList.remove('on');
-$('sendBatchWaBtn').onclick = sendBatchToWhatsApp;
+$('sendBatchWaBtn').onclick = () => openWhatsAppWithBatch(false);
 $('toggleAutoClearBtn').onclick = () => {
   S.autoClearAfterSend = !S.autoClearAfterSend;
   saveConfig();
@@ -949,7 +965,7 @@ $('gear').onclick = () => {
 };
 $('openFinishFromSet').onclick = () => {
   $('set').classList.remove('on');
-  openFinishModal();
+  openWhatsAppWithBatch(true);
 };
 $('closeSet').onclick = () => {
   S.offRoadEnabled = Boolean($('setOffRoad').checked);
