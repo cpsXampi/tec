@@ -6,6 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#06080a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<link id="app-touch-icon" rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2306080a'/%3E%3Crect x='14' y='14' width='152' height='152' rx='30' fill='none' stroke='%23ffd600' stroke-width='4' stroke-opacity='0.35'/%3E%3Ccircle cx='90' cy='82' r='34' fill='none' stroke='%23ffffff' stroke-width='7'/%3E%3Ccircle cx='90' cy='82' r='13' fill='%23ffd600'/%3E%3Ctext x='90' y='142' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='900' fill='%23ffd600'%3EKM REPORT%3C/text%3E%3C/svg%3E">
+<link id="app-manifest" rel="manifest">
 <title>KM Report</title>
 <style>
   :root {
@@ -34,9 +38,107 @@
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
     background: var(--bg);
     color: var(--text);
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Banner discreto na primeira abertura para adicionar atalho / gadget na tela inicial */
+  #install-banner {
+    display: none;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    top: calc(var(--safe-top) + 46px);
+    z-index: 21;
+    background: rgba(12, 17, 23, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 214, 0, 0.34);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+  }
+
+  #install-banner.show {
+    display: block;
+  }
+
+  .install-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .install-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(255, 214, 0, 0.14);
+    border: 1px solid rgba(255, 214, 0, 0.45);
+    color: var(--acc);
+    font-size: 11px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    line-height: 1.05;
+    flex: none;
+  }
+
+  .install-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .install-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--acc);
+    line-height: 1.2;
+  }
+
+  .install-sub {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+
+  .install-actions {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .install-btn-dismiss {
+    min-height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .install-btn-add {
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: none;
+    background: var(--acc);
+    color: #06080a;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
   }
 
   #stage {
@@ -518,6 +620,20 @@
     </button>
   </div>
 </header>
+
+<aside id="install-banner" role="region" aria-label="Atalho na tela inicial">
+  <div class="install-row">
+    <div class="install-badge">KM<br>APP</div>
+    <div class="install-copy">
+      <div class="install-title">Salvar na Tela Inicial</div>
+      <div id="install-desc" class="install-sub">Adicione como atalho ou aplicativo para abrir rápido no celular.</div>
+    </div>
+  </div>
+  <div class="install-actions">
+    <button id="btn-install-later" class="install-btn-dismiss" type="button">Agora não</button>
+    <button id="btn-install-now" class="install-btn-add" type="button">ADICIONAR ATALHO</button>
+  </div>
+</aside>
 
 <section id="hud" aria-label="Dados da captura">
   <div id="hud-km">KM --</div>
@@ -1582,6 +1698,105 @@
     if (state.db) state.db.close();
   });
 
+  /* Atalho / Gadget na Tela Inicial na primeira abertura */
+  const INSTALL_DISMISSED_KEY = 'km_report_shortcut_prompt_seen_v1';
+  const installBanner = $('install-banner');
+  const installDesc = $('install-desc');
+  const btnInstallLater = $('btn-install-later');
+  const btnInstallNow = $('btn-install-now');
+  let deferredInstallPrompt = null;
+
+  const isStandaloneApp =
+    window.matchMedia?.('(display-mode: standalone)')?.matches ||
+    window.matchMedia?.('(display-mode: fullscreen)')?.matches ||
+    window.navigator.standalone === true;
+
+  function setupAppManifest() {
+    const manifestLink = $('app-manifest');
+    if (!manifestLink) return;
+    const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2306080a'/%3E%3Ccircle cx='90' cy='82' r='34' fill='none' stroke='%23ffffff' stroke-width='7'/%3E%3Ccircle cx='90' cy='82' r='13' fill='%23ffd600'/%3E%3Ctext x='90' y='142' text-anchor='middle' font-family='system-ui,sans-serif' font-size='26' font-weight='900' fill='%23ffd600'%3EKM REPORT%3C/text%3E%3C/svg%3E";
+    const manifestObj = {
+      name: 'KM Report',
+      short_name: 'KM Report',
+      start_url: window.location.href,
+      scope: './',
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#06080a',
+      theme_color: '#06080a',
+      icons: [
+        { src: iconSvg, sizes: '180x180', type: 'image/svg+xml', purpose: 'any maskable' }
+      ]
+    };
+    try {
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      manifestLink.setAttribute('href', URL.createObjectURL(blob));
+    } catch (_) {}
+  }
+
+  function showFirstTimeShortcutPrompt() {
+    if (isStandaloneApp) return;
+    try {
+      if (localStorage.getItem(INSTALL_DISMISSED_KEY)) return;
+    } catch (_) {}
+
+    const ua = navigator.userAgent || '';
+    const isIos = /iphone|ipad|ipod/i.test(ua);
+    if (isIos && !deferredInstallPrompt) {
+      installDesc.textContent = 'No Safari, toque em Compartilhar (↑) e depois em "Adicionar à Tela de Início".';
+    }
+    installBanner.classList.add('show');
+  }
+
+  function markShortcutPromptHandled() {
+    installBanner.classList.remove('show');
+    try {
+      localStorage.setItem(INSTALL_DISMISSED_KEY, '1');
+    } catch (_) {}
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    installDesc.textContent = 'Toque em Adicionar Atalho para fixar o KM Report na tela inicial como um app.';
+    if (!isStandaloneApp) {
+      installBanner.classList.add('show');
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    markShortcutPromptHandled();
+    showToast('Atalho adicionado à tela inicial');
+  });
+
+  btnInstallLater.addEventListener('click', () => {
+    markShortcutPromptHandled();
+  });
+
+  btnInstallNow.addEventListener('click', async () => {
+    if (deferredInstallPrompt) {
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice.catch(() => null);
+      if (choice?.outcome === 'accepted') {
+        markShortcutPromptHandled();
+      } else {
+        installBanner.classList.remove('show');
+      }
+      return;
+    }
+    const ua = navigator.userAgent || '';
+    if (/iphone|ipad|ipod/i.test(ua)) {
+      showToast('Use Compartilhar → Adicionar à Tela de Início');
+    } else {
+      showToast('Abra o menu do navegador (⋮) → Adicionar à tela inicial');
+    }
+    markShortcutPromptHandled();
+  });
+
+  setupAppManifest();
   renderHud();
   syncMemoryUi();
   restorePhotosFromSystem();
@@ -1589,6 +1804,7 @@
   initKmDatabase();
   initGeolocation();
   startCamera();
+  setTimeout(showFirstTimeShortcutPrompt, 900);
 })();
 </script>
 </body>
