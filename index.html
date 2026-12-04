@@ -29,8 +29,13 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hud.outside b{font-size:16px}
 
 .chip{position:absolute;z-index:5;top:calc(12px + var(--st));right:12px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
-.pill{background:rgba(0,0,0,.68);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:20px;padding:6px 12px;font-size:12px;font-weight:700}
 .lbl{width:168px;background:rgba(0,0,0,.68);border:1px solid rgba(255,214,0,.45);border-radius:11px;padding:7px 11px;font-size:12.5px}
+
+.cam-icons{position:absolute;z-index:6;left:12px;bottom:calc(108px + var(--sb));display:flex;flex-wrap:wrap;gap:7px;max-width:calc(100vw - 24px)}
+.cam-icons:empty{display:none}
+.cam-ico{min-width:40px;height:40px;padding:0 9px;border-radius:12px;background:rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(10px);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:800;color:#fff;transition:all .12s ease}
+.cam-ico svg{width:16px;height:16px;flex:none}
+.cam-ico[aria-pressed="true"]{background:var(--acc);color:#000;border-color:var(--acc)}
 
 .bar{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:24px 16px var(--sb);background:linear-gradient(transparent,rgba(0,0,0,.88));display:flex;flex-direction:column;gap:10px;align-items:center}
 .row{display:flex;align-items:center;justify-content:center;gap:28px;width:100%}
@@ -120,6 +125,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     <input id="targetId" class="target-id" placeholder="Buscar ID / Plaqueta" maxlength="40" autocomplete="off" hidden>
   </div>
 
+  <div class="cam-icons" id="camIcons" aria-label="Trocar câmera"></div>
+
   <div class="bar">
     <div class="row">
       <button class="rb" id="gear" aria-label="Ajustes">
@@ -167,14 +174,14 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
     <div class="checkgroup">
       <div class="checkgroup-title">Exibição do KM</div>
-      <label class="checkrow" for="showKmFar"><input id="showKmFar" type="checkbox"><span>Mostrar o KM mais próximo mesmo fora da rodovia (&gt; 300 m)</span></label>
+      <label class="checkrow" for="showKmFar"><input id="showKmFar" type="checkbox" checked><span>Mostrar o KM mais próximo mesmo fora da rodovia (&gt; 300 m)</span></label>
     </div>
 
     <div class="checkgroup">
       <div class="checkgroup-title">Equipamentos / Postes</div>
-      <label class="checkrow" for="showAsset"><input id="showAsset" type="checkbox"><span>Mostrar ID e plaqueta mais próxima em tempo real</span></label>
-      <label class="checkrow" for="showCompass"><input id="showCompass" type="checkbox"><span>Mostrar mini seta bússola para o ID</span></label>
-      <label class="checkrow" for="stampAsset"><input id="stampAsset" type="checkbox"><span>Gravar ID e plaqueta na foto</span></label>
+      <label class="checkrow" for="showAsset"><input id="showAsset" type="checkbox" checked><span>Mostrar ID e plaqueta mais próxima em tempo real</span></label>
+      <label class="checkrow" for="showCompass"><input id="showCompass" type="checkbox" checked><span>Mostrar mini seta bússola para o ID</span></label>
+      <label class="checkrow" for="stampAsset"><input id="stampAsset" type="checkbox" checked><span>Gravar ID e plaqueta na foto</span></label>
       <div class="fld" style="margin-top:10px">
         <label for="targetIdSet">Apontar bússola para ID ou plaqueta (vazio = mais próximo)</label>
         <input id="targetIdSet" class="inp" maxlength="40" placeholder="Ex.: 1045 (opcional)" autocomplete="off">
@@ -210,6 +217,7 @@ const S = {
   address: '',
   dir: null,
   stream: null,
+  activeCamId: '',
   tt: 0,
   lastGeoRequest: 0,
   lastGeoPoint: null,
@@ -223,6 +231,19 @@ const cv = $('c');
 const cx = cv.getContext('2d', { alpha: false });
 const OUTSIDE_LIMIT_M = 300;
 const GRID_DEG = 0.01;
+const STORAGE_KEY = 'kmr_foto_v3';
+
+const DEFAULT_CHECKS = {
+  showKm: true,
+  showDate: true,
+  showCoords: true,
+  showAddress: true,
+  showLabel: true,
+  showKmFar: true,
+  showAsset: true,
+  showCompass: true,
+  stampAsset: true
+};
 
 const safeName = (s = '') =>
   String(s)
@@ -251,39 +272,23 @@ function flashShutter() {
 
 function persist() {
   try {
-    localStorage.setItem('kmr_foto', JSON.stringify({
-      label: $('label').value,
-      showKm: $('showKm').checked,
-      showDate: $('showDate').checked,
-      showCoords: $('showCoords').checked,
-      showAddress: $('showAddress').checked,
-      showLabel: $('showLabel').checked,
-      showKmFar: $('showKmFar').checked,
-      showAsset: $('showAsset').checked,
-      showCompass: $('showCompass').checked,
-      stampAsset: $('stampAsset').checked,
-      targetId: $('targetIdSet').value
-    }));
+    const state = { label: $('label').value, targetId: $('targetIdSet').value };
+    for (const k of Object.keys(DEFAULT_CHECKS)) state[k] = $(k).checked;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   } catch (_) {}
 }
 
 const cfg = (() => {
-  try { return JSON.parse(localStorage.getItem('kmr_foto') || localStorage.getItem('kmr') || '{}'); }
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
   catch { return {}; }
 })();
 
 if (typeof cfg.label === 'string') $('label').value = cfg.label;
 
-['showKm', 'showDate', 'showCoords', 'showAddress', 'showLabel'].forEach(k => {
-  if (typeof cfg[k] === 'boolean') $(k).checked = cfg[k];
-});
-if (typeof cfg.showCoords !== 'boolean' && typeof cfg.showGps === 'boolean') $('showCoords').checked = cfg.showGps;
-if (typeof cfg.showAddress !== 'boolean' && typeof cfg.showGps === 'boolean') $('showAddress').checked = cfg.showGps;
+for (const [k, defVal] of Object.entries(DEFAULT_CHECKS)) {
+  $(k).checked = typeof cfg[k] === 'boolean' ? cfg[k] : defVal;
+}
 
-if (typeof cfg.showKmFar === 'boolean') $('showKmFar').checked = cfg.showKmFar;
-if (typeof cfg.showAsset === 'boolean') $('showAsset').checked = cfg.showAsset;
-if (typeof cfg.showCompass === 'boolean') $('showCompass').checked = cfg.showCompass;
-if (typeof cfg.stampAsset === 'boolean') $('stampAsset').checked = cfg.stampAsset;
 if (typeof cfg.targetId === 'string') {
   $('targetIdSet').value = cfg.targetId;
   $('targetId').value = cfg.targetId;
@@ -295,14 +300,11 @@ $('targetId').oninput = e => { $('targetIdSet').value = e.target.value; persist(
 $('targetIdSet').oninput = e => { $('targetId').value = e.target.value; persist(); refreshAssetState(); };
 $('label').addEventListener('input', persist);
 
-['showKm', 'showDate', 'showCoords', 'showAddress', 'showLabel', 'showKmFar'].forEach(k =>
-  $(k).addEventListener('change', () => { persist(); updateLocationUI(); })
-);
-
-['showAsset', 'showCompass', 'stampAsset'].forEach(k =>
+Object.keys(DEFAULT_CHECKS).forEach(k =>
   $(k).addEventListener('change', () => {
     persist();
-    if ($('showCompass').checked) enableCompass();
+    if (k === 'showCompass' && $('showCompass').checked) enableCompass();
+    updateLocationUI();
     refreshAssetState();
   })
 );
@@ -597,7 +599,7 @@ function getDisplayState() {
   const coordsText = $('showCoords').checked
     ? (S.acc === null ? 'Coord: aguardando…' : `${S.lat.toFixed(6)}, ${S.lon.toFixed(6)}`)
     : '';
-  const addressText = ($('showAddress').checked && outside && S.address) ? S.address : '';
+  const addressText = ($('showAddress').checked && S.address) ? S.address : '';
   return { outside, kmIsShown, kmLabel, coordsText, addressText };
 }
 
@@ -717,7 +719,46 @@ function save(blob, name) {
   return S.saveChain;
 }
 
-/* Inicialização automática e instantânea da câmera */
+/* Câmeras e ícones dinâmicos na tela (somente quando há 2 ou mais câmeras) */
+const CAM_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h-4L8 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4l-2-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>';
+
+function renderCameraIcons(devs, curId) {
+  const box = $('camIcons');
+  if (!Array.isArray(devs) || devs.length <= 1) {
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML = devs.map((d, idx) => {
+    const active = d.deviceId && d.deviceId === curId;
+    const title = escapeHtml(d.label || `Câmera ${idx + 1}`);
+    return `<button type="button" class="cam-ico" data-cam-id="${escapeHtml(d.deviceId)}" aria-pressed="${active ? 'true' : 'false'}" title="${title}" aria-label="${title}">${CAM_SVG}<span>${idx + 1}</span></button>`;
+  }).join('');
+
+  box.querySelectorAll('.cam-ico').forEach(btn => {
+    btn.onclick = () => {
+      const targetId = btn.dataset.camId;
+      if (!targetId || targetId === S.activeCamId) return;
+      openCam(targetId).catch(() => toast('Erro ao trocar câmera', 1));
+    };
+  });
+}
+
+async function refreshCameraDevices() {
+  if (!navigator.mediaDevices?.enumerateDevices) {
+    renderCameraIcons([], '');
+    return;
+  }
+  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+  const cur = S.stream?.getVideoTracks?.()[0]?.getSettings?.()?.deviceId || S.activeCamId || '';
+  S.activeCamId = cur;
+
+  $('camSel').innerHTML = devs.length
+    ? devs.map((d, i) => `<option value="${escapeHtml(d.deviceId)}" ${d.deviceId === cur ? 'selected' : ''}>${escapeHtml(d.label || 'Câmera ' + (i + 1))}</option>`).join('')
+    : '<option value="">Câmera padrão</option>';
+
+  renderCameraIcons(devs, cur);
+}
+
 async function openCam(id) {
   S.stream?.getTracks().forEach(t => t.stop());
   const constraints = id
@@ -725,13 +766,9 @@ async function openCam(id) {
     : { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } };
   S.stream = await navigator.mediaDevices.getUserMedia({ video: constraints, audio: false });
   $('v').srcObject = S.stream;
+  S.activeCamId = S.stream.getVideoTracks()[0]?.getSettings()?.deviceId || id || '';
   $('camBanner').classList.remove('on');
-
-  const devs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
-  const cur = S.stream.getVideoTracks()[0]?.getSettings()?.deviceId;
-  $('camSel').innerHTML = devs.length
-    ? devs.map((d, i) => `<option value="${d.deviceId}" ${d.deviceId === cur ? 'selected' : ''}>${escapeHtml(d.label || 'Câmera ' + (i + 1))}</option>`).join('')
-    : '<option value="">Câmera padrão</option>';
+  await refreshCameraDevices();
   pinchZoom();
 }
 
@@ -748,6 +785,9 @@ async function autoStartCamera() {
 
 $('retryCam').onclick = autoStartCamera;
 $('camSel').onchange = e => openCam(e.target.value).catch(() => toast('Erro ao trocar câmera', 1));
+if (navigator.mediaDevices?.addEventListener) {
+  navigator.mediaDevices.addEventListener('devicechange', () => { refreshCameraDevices().catch(() => {}); });
+}
 
 function pinchZoom() {
   const v = $('v');
@@ -781,13 +821,11 @@ function frame(maxWidth = 1920) {
   const h = cv.height = Math.round(v.videoHeight * scale);
   cx.drawImage(v, 0, 0, w, h);
 
-  const { outside, kmIsShown, kmLabel, coordsText, addressText } = getDisplayState();
+  const { kmIsShown, kmLabel, coordsText, addressText } = getDisplayState();
   const lines = [];
 
   if (kmIsShown) {
     lines.push({ text: kmLabel, large: true });
-  } else if ($('showKm').checked && outside && !$('showKmFar').checked) {
-    lines.push({ text: 'Fora da rodovia (> 300 m)', large: true });
   }
 
   if (addressText) {
