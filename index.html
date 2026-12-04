@@ -742,6 +742,8 @@
   const DOUBLE_TAP_MS = 320;
   const DB_NAME = 'km_report_system_db';
   const STORE_NAME = 'photos_store';
+  const TILE_STORE_NAME = 'map_tiles_store';
+  const MAX_CACHED_TILES = 450;
 
   const $ = (id) => document.getElementById(id);
   const video = $('video');
@@ -895,6 +897,9 @@
           if (!db.objectStoreNames.contains(STORE_NAME)) {
             db.createObjectStore(STORE_NAME, { keyPath: 'id' });
           }
+          if (!db.objectStoreNames.contains(TILE_STORE_NAME)) {
+            db.createObjectStore(TILE_STORE_NAME, { keyPath: 'key' });
+          }
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => resolve(null);
@@ -961,30 +966,7 @@
     syncMemoryUi();
   }
 
-  /* Duplo clique na tela entra em tela cheia; duplo clique novamente sai */
-  async function toggleFullscreenByDoubleClick() {
-    try {
-      if (document.fullscreenElement) {
-        if (document.exitFullscreen) await document.exitFullscreen();
-      } else {
-        const el = document.documentElement;
-        if (el.requestFullscreen) {
-          await el.requestFullscreen({ navigationUI: 'hide' }).catch(() => el.requestFullscreen());
-        }
-      }
-    } catch (_) {}
-  }
 
-  document.addEventListener('click', (ev) => {
-    if (ev.target.closest('button, input, a, #perm-gate')) return;
-    const now = Date.now();
-    if (now - state.lastTapTime <= DOUBLE_TAP_MS) {
-      state.lastTapTime = 0;
-      toggleFullscreenByDoubleClick();
-    } else {
-      state.lastTapTime = now;
-    }
-  });
 
   /* Base local de KM por coordenada (SNVBR116SPRJ.csv) */
   const parseNum = (v) => {
@@ -1083,6 +1065,7 @@
     state.coords.updatedAt = Date.now();
     updateNearestKm();
     renderHud();
+    prefetchNearbyTiles(state.coords.lat, state.coords.lon);
   }
 
   function onGeoError() {
@@ -1494,7 +1477,98 @@
     });
   }
 
-  /* Mapa satélite bem aproximado (zoom 19) com marcação precisa no ponto exato */
+  function getCachedTileBlob(key) {
+    if (!state.db || !state.db.objectStoreNames.contains(TILE_STORE_NAME)) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      try {
+        const tx = state.db.transaction(TILE_STORE_NAME, 'readonly');
+        const req = tx.objectStore(TILE_STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result?.blob || null);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    });
+  }
+
+  function saveCachedTileBlob(key, blob) {
+    if (!state.db || !blob || !state.db.objectStoreNames.contains(TILE_STORE_NAME)) return;
+    try {
+      const tx = state.db.transaction(TILE_STORE_NAME, 'readwrite');
+      const store = tx.objectStore(TILE_STORE_NAME);
+      store.put({ key, blob, ts: Date.now() });
+      const countReq = store.count();
+      countReq.onsuccess = () => {
+        if ((countReq.result || 0) > MAX_CACHED_TILES) {
+          const cursorReq = store.openCursor();
+          let removed = 0;
+          cursorReq.onsuccess = () => {
+            const cur = cursorReq.result;
+            if (cur && removed < 60) {
+              cur.delete();
+              removed++;
+              cur.continue();
+            }
+          };
+        }
+      };
+    } catch (_) {}
+  }
+
+  async function fetchAndCacheTile(zoom, ty, wrappedX, url) {
+    const key = `${zoom}_${ty}_${wrappedX}`;
+    const cachedBlob = await getCachedTileBlob(key);
+    if (cachedBlob) {
+      const img = await loadImageFromBlob(cachedBlob);
+      if (img) return img;
+    }
+    try {
+      const resp = await fetch(url, { mode: 'cors', cache: 'force-cache' });
+      if (resp.ok) {
+        const blob = await resp.blob();
+        if (blob && blob.size > 0) {
+          saveCachedTileBlob(key, blob);
+          const img = await loadImageFromBlob(blob);
+          if (img) return img;
+        }
+      }
+    } catch (_) {}
+    return loadImageWithTimeout(url);
+  }
+
+  let lastPrefetchKey = '';
+  function prefetchNearbyTiles(lat, lon) {
+    if (typeof lat !== 'number' || typeof lon !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lon)) return;
+    const zoom = 19;
+    const maxIdx = Math.pow(2, zoom);
+    const pt = latLonToTile(lat, lon, zoom);
+    const cx = Math.floor(pt.x);
+    const cy = Math.floor(pt.y);
+    const pKey = `${zoom}_${cy}_${cx}`;
+    if (pKey === lastPrefetchKey) return;
+    lastPrefetchKey = pKey;
+
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const ty = cy + dy;
+        const wrappedX = (((cx + dx) % maxIdx) + maxIdx) % maxIdx;
+        if (ty < 0 || ty >= maxIdx) continue;
+        const key = `${zoom}_${ty}_${wrappedX}`;
+        getCachedTileBlob(key).then((b) => {
+          if (b) return;
+          const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${wrappedX}`;
+          fetch(url, { mode: 'cors', cache: 'force-cache' })
+            .then((r) => (r.ok ? r.blob() : null))
+            .then((blob) => {
+              if (blob && blob.size > 0) saveCachedTileBlob(key, blob);
+            })
+            .catch(() => {});
+        });
+      }
+    }
+  }
+
+  /* Mapa satélite bem aproximado (zoom 19) com cache offline e marcação precisa no ponto exato */
   async function renderCloseSatelliteCanvas(coords, w = 520, h = 520) {
     const mCanvas = document.createElement('canvas');
     mCanvas.width = w;
@@ -1531,7 +1605,7 @@
           const drawX = Math.round(w / 2 + (tx * tileSize - centerPxX));
           const drawY = Math.round(h / 2 + (ty * tileSize - centerPxY));
           tasks.push(
-            loadImageWithTimeout(url).then((img) => {
+            fetchAndCacheTile(zoom, ty, wrappedX, url).then((img) => {
               if (img) {
                 mCtx.drawImage(img, drawX, drawY, tileSize, tileSize);
               }
@@ -1837,7 +1911,7 @@
       short_name: 'KM Report',
       start_url: window.location.href,
       scope: './',
-      display: 'standalone',
+      display: 'fullscreen',
       orientation: 'portrait',
       background_color: '#06080a',
       theme_color: '#06080a',
