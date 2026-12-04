@@ -46,6 +46,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+    touch-action: none;
   }
 
   video {
@@ -53,6 +55,52 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    transform-origin: center center;
+    transition: transform 0.06s linear;
+  }
+
+  #zoom-badge {
+    position: fixed;
+    left: 50%;
+    top: calc(var(--safe-top) + 48px);
+    transform: translateX(-50%);
+    z-index: 16;
+    pointer-events: none;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(10, 14, 18, 0.72);
+    border: 1px solid var(--panel-border);
+    color: var(--acc);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+
+  #zoom-badge.show {
+    opacity: 1;
+  }
+
+  #focus-ring {
+    position: fixed;
+    width: 68px;
+    height: 68px;
+    margin-left: -34px;
+    margin-top: -34px;
+    border-radius: 50%;
+    border: 1.5px solid var(--acc);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+    z-index: 14;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(1.22);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  #focus-ring.active {
+    opacity: 0.92;
+    transform: scale(1);
   }
 
   #flash {
@@ -265,6 +313,13 @@
     transform: scale(0.86);
   }
 
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
   #btn-zap {
     min-height: 44px;
     padding: 0 14px;
@@ -305,6 +360,39 @@
 
   #btn-zap:active:not(:disabled) {
     transform: scale(0.96);
+  }
+
+  #map-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(10, 14, 18, 0.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--panel-border);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+  }
+
+  #map-toggle.active {
+    color: var(--acc);
+    border-color: rgba(255, 214, 0, 0.48);
+    background: rgba(24, 22, 10, 0.8);
+  }
+
+  #map-toggle input {
+    accent-color: var(--acc);
+    width: 13px;
+    height: 13px;
+    margin: 0;
+    cursor: pointer;
   }
 
   #perm-gate {
@@ -401,6 +489,8 @@
 <div id="stage">
   <video id="video" autoplay playsinline muted></video>
 </div>
+<div id="zoom-badge" aria-hidden="true">1.0x</div>
+<div id="focus-ring" aria-hidden="true"></div>
 
 <div id="flash" aria-hidden="true"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -436,12 +526,18 @@
   <div class="side-slot"></div>
   <button id="btn-snap" type="button" aria-label="Tirar foto"></button>
   <div class="side-slot">
-    <button id="btn-zap" type="button" disabled aria-label="Enviar por WhatsApp">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12.04 2C6.54 2 2.08 6.46 2.08 11.96c0 1.76.46 3.48 1.34 5L2 22l5.18-1.36c1.48.81 3.15 1.24 4.86 1.24 5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2zm5.79 14.17c-.24.68-1.41 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.15-.19-1.18-1.57-1.18-2.99s.74-2.12 1.01-2.41c.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.71-.17 1.39z"/>
-      </svg>
-      <span>WHATSAPP</span>
-    </button>
+    <div class="side-col">
+      <button id="btn-zap" type="button" disabled aria-label="Enviar por WhatsApp">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12.04 2C6.54 2 2.08 6.46 2.08 11.96c0 1.76.46 3.48 1.34 5L2 22l5.18-1.36c1.48.81 3.15 1.24 4.86 1.24 5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2zm5.79 14.17c-.24.68-1.41 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.15-.19-1.18-1.57-1.18-2.99s.74-2.12 1.01-2.41c.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.71-.17 1.39z"/>
+        </svg>
+        <span>WHATSAPP</span>
+      </button>
+      <label id="map-toggle" class="active" title="Incluir mapa tipo satélite marcado junto com a foto no envio">
+        <input id="chk-include-map" type="checkbox" checked>
+        <span>COM MAPA</span>
+      </label>
+    </div>
   </div>
 </footer>
 
@@ -467,10 +563,13 @@
 
   const $ = (id) => document.getElementById(id);
   const video = $('video');
+  const stageEl = $('stage');
   const canvas = $('canvas');
   const ctx = canvas.getContext('2d', { alpha: false });
   const flashEl = $('flash');
   const toastEl = $('toast');
+  const zoomBadge = $('zoom-badge');
+  const focusRing = $('focus-ring');
   const memCount = $('mem-count');
   const btnClearMem = $('btn-clear-mem');
   const hudKm = $('hud-km');
@@ -478,19 +577,34 @@
   const hudCoord = $('hud-coord');
   const btnSnap = $('btn-snap');
   const btnZap = $('btn-zap');
+  const mapToggle = $('map-toggle');
+  const chkIncludeMap = $('chk-include-map');
   const btnCam = $('btn-cam');
   const permGate = $('perm-gate');
   const permDesc = $('perm-desc');
   const btnStartNow = $('btn-start-now');
 
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 5;
+
   const state = {
     stream: null,
+    videoTrack: null,
     facingMode: 'environment',
+    zoom: 1,
+    hardwareZoom: false,
+    zoomRange: null,
+    pinchStartDist: 0,
+    pinchStartZoom: 1,
+    isPinching: false,
+    zoomBadgeTimer: 0,
+    focusTimer: 0,
     coords: { lat: null, lon: null },
     gpsKm: null,
     kmDb: [],
     kmGrid: new Map(),
-    photos: [], // { id, name, blob, file }
+    photos: [], // { id, name, blob, file, coords, kmText, dtText, mapBlob, mapFile }
+    includeMap: true,
     db: null,
     lastTapTime: 0,
     toastTimer: 0,
@@ -582,7 +696,10 @@
       tx.objectStore(STORE_NAME).put({
         id: record.id,
         name: record.name,
-        blob: record.blob
+        blob: record.blob,
+        coords: record.coords || null,
+        kmText: record.kmText || '',
+        dtText: record.dtText || ''
       });
     } catch (_) {}
   }
@@ -610,7 +727,12 @@
         id: row.id,
         name: row.name,
         blob: row.blob,
-        file: new File([row.blob], row.name, { type: row.blob.type || 'image/jpeg' })
+        file: new File([row.blob], row.name, { type: row.blob.type || 'image/jpeg' }),
+        coords: row.coords || null,
+        kmText: row.kmText || '',
+        dtText: row.dtText || '',
+        mapBlob: null,
+        mapFile: null
       }));
       syncMemoryUi();
     } catch (_) {}
@@ -765,11 +887,132 @@
     );
   }
 
+  /* Auto foco contínuo e foco por toque */
+  function configureAutoFocus(track) {
+    if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') return;
+    try {
+      const caps = track.getCapabilities();
+      const adv = [];
+      if (Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+        adv.push({ focusMode: 'continuous' });
+      }
+      if (Array.isArray(caps.whiteBalanceMode) && caps.whiteBalanceMode.includes('continuous')) {
+        adv.push({ whiteBalanceMode: 'continuous' });
+      }
+      if (Array.isArray(caps.exposureMode) && caps.exposureMode.includes('continuous')) {
+        adv.push({ exposureMode: 'continuous' });
+      }
+      if (adv.length) {
+        track.applyConstraints({ advanced: adv }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  function triggerPointFocus(clientX, clientY) {
+    focusRing.style.left = `${clientX}px`;
+    focusRing.style.top = `${clientY}px`;
+    focusRing.classList.remove('active');
+    void focusRing.offsetWidth;
+    focusRing.classList.add('active');
+    clearTimeout(state.focusTimer);
+    state.focusTimer = setTimeout(() => focusRing.classList.remove('active'), 650);
+
+    const track = state.videoTrack;
+    if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') return;
+    try {
+      const caps = track.getCapabilities();
+      const rect = stageEl.getBoundingClientRect();
+      const nx = rect.width ? Math.min(1, Math.max(0, (clientX - rect.left) / rect.width)) : 0.5;
+      const ny = rect.height ? Math.min(1, Math.max(0, (clientY - rect.top) / rect.height)) : 0.5;
+      const adv = [];
+      if (Array.isArray(caps.focusMode)) {
+        if (caps.focusMode.includes('manual')) adv.push({ focusMode: 'manual', pointsOfInterest: [{ x: nx, y: ny }] });
+        if (caps.focusMode.includes('continuous')) adv.push({ focusMode: 'continuous' });
+      }
+      if (adv.length) {
+        track.applyConstraints({ advanced: adv }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+
+  /* Zoom por pinça com dois dedos */
+  function setupTrackZoom(track) {
+    state.hardwareZoom = false;
+    state.zoomRange = null;
+    if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') return;
+    try {
+      const caps = track.getCapabilities();
+      if (caps.zoom && typeof caps.zoom.min === 'number' && typeof caps.zoom.max === 'number' && caps.zoom.max > caps.zoom.min) {
+        state.hardwareZoom = true;
+        state.zoomRange = { min: caps.zoom.min, max: caps.zoom.max };
+      }
+    } catch (_) {}
+  }
+
+  function showZoomIndicator() {
+    zoomBadge.textContent = `${state.zoom.toFixed(1)}x`;
+    zoomBadge.classList.add('show');
+    clearTimeout(state.zoomBadgeTimer);
+    state.zoomBadgeTimer = setTimeout(() => zoomBadge.classList.remove('show'), 900);
+  }
+
+  function applyZoom(nextZoom) {
+    const minZ = state.hardwareZoom && state.zoomRange ? state.zoomRange.min : MIN_ZOOM;
+    const maxZ = state.hardwareZoom && state.zoomRange ? state.zoomRange.max : MAX_ZOOM;
+    const clamped = Math.min(maxZ, Math.max(minZ, Number(nextZoom.toFixed(2))));
+    state.zoom = clamped;
+
+    if (state.hardwareZoom && state.videoTrack && typeof state.videoTrack.applyConstraints === 'function') {
+      state.videoTrack.applyConstraints({ advanced: [{ zoom: clamped }] }).catch(() => {});
+      video.style.transform = 'scale(1)';
+    } else {
+      video.style.transform = `scale(${clamped})`;
+    }
+    showZoomIndicator();
+  }
+
+  function getTouchDistance(t1, t2) {
+    return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+  }
+
+  stageEl.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      state.isPinching = true;
+      state.pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+      state.pinchStartZoom = state.zoom;
+    } else if (e.touches.length === 1) {
+      triggerPointFocus(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  stageEl.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2) {
+      if (!state.isPinching) {
+        state.isPinching = true;
+        state.pinchStartDist = getTouchDistance(e.touches[0], e.touches[1]);
+        state.pinchStartZoom = state.zoom;
+        return;
+      }
+      const dist = getTouchDistance(e.touches[0], e.touches[1]);
+      if (state.pinchStartDist > 0) {
+        const scaleFactor = dist / state.pinchStartDist;
+        applyZoom(state.pinchStartZoom * scaleFactor);
+      }
+    }
+  }, { passive: true });
+
+  stageEl.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) {
+      state.isPinching = false;
+    }
+  }, { passive: true });
+
   /* Câmera */
   async function startCamera() {
     if (state.stream) {
       state.stream.getTracks().forEach((t) => t.stop());
       state.stream = null;
+      state.videoTrack = null;
     }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       permDesc.textContent = 'Use este link em navegador atualizado com acesso à câmera (HTTPS).';
@@ -781,7 +1024,8 @@
         video: {
           facingMode: { ideal: state.facingMode },
           width: { ideal: 1920 },
-          height: { ideal: 1080 }
+          height: { ideal: 1080 },
+          focusMode: { ideal: 'continuous' }
         },
         audio: false
       });
@@ -799,6 +1043,12 @@
     }
     video.srcObject = state.stream;
     await video.play().catch(() => {});
+    const tracks = state.stream.getVideoTracks ? state.stream.getVideoTracks() : [];
+    state.videoTrack = tracks[0] || null;
+    configureAutoFocus(state.videoTrack);
+    setupTrackZoom(state.videoTrack);
+    applyZoom(1);
+    zoomBadge.classList.remove('show');
   }
 
   btnStartNow.addEventListener('click', async () => {
@@ -812,10 +1062,181 @@
     showToast(state.facingMode === 'environment' ? 'Câmera traseira' : 'Câmera frontal');
   });
 
+  /* Gera imagem de mapa tipo satélite (Esri World Imagery) marcado no ponto da foto */
+  function latLonToTile(lat, lon, zoom) {
+    const latRad = (lat * Math.PI) / 180;
+    const n = Math.pow(2, zoom);
+    const x = ((lon + 180) / 360) * n;
+    const y = ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n;
+    return { x, y };
+  }
+
+  function loadImageWithTimeout(url, timeoutMs = 4500) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      let done = false;
+      const timer = setTimeout(() => {
+        if (!done) {
+          done = true;
+          resolve(null);
+        }
+      }, timeoutMs);
+      img.onload = () => {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve(img);
+        }
+      };
+      img.onerror = () => {
+        if (!done) {
+          done = true;
+          clearTimeout(timer);
+          resolve(null);
+        }
+      };
+      img.src = url;
+    });
+  }
+
+  async function buildSatelliteMapBlob(record) {
+    if (record.mapBlob) return record.mapBlob;
+    const lat = record.coords?.lat;
+    const lon = record.coords?.lon;
+    const w = 960;
+    const h = 640;
+    const mCanvas = document.createElement('canvas');
+    mCanvas.width = w;
+    mCanvas.height = h;
+    const mCtx = mCanvas.getContext('2d', { alpha: false });
+
+    mCtx.fillStyle = '#0f1722';
+    mCtx.fillRect(0, 0, w, h);
+
+    if (typeof lat === 'number' && typeof lon === 'number' && Number.isFinite(lat) && Number.isFinite(lon)) {
+      const zoom = 17;
+      const tileSize = 256;
+      const centerTile = latLonToTile(lat, lon, zoom);
+      const centerPxX = centerTile.x * tileSize;
+      const centerPxY = centerTile.y * tileSize;
+      const maxIdx = Math.pow(2, zoom);
+
+      const minTx = Math.floor((centerPxX - w / 2) / tileSize);
+      const maxTx = Math.floor((centerPxX + w / 2) / tileSize);
+      const minTy = Math.floor((centerPxY - h / 2) / tileSize);
+      const maxTy = Math.floor((centerPxY + h / 2) / tileSize);
+
+      const tasks = [];
+      for (let ty = minTy; ty <= maxTy; ty++) {
+        for (let tx = minTx; tx <= maxTx; tx++) {
+          const wrappedX = ((tx % maxIdx) + maxIdx) % maxIdx;
+          if (ty < 0 || ty >= maxIdx) continue;
+          const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${wrappedX}`;
+          const drawX = Math.round(w / 2 + (tx * tileSize - centerPxX));
+          const drawY = Math.round(h / 2 + (ty * tileSize - centerPxY));
+          tasks.push(
+            loadImageWithTimeout(url).then((img) => {
+              if (img) {
+                mCtx.drawImage(img, drawX, drawY, tileSize, tileSize);
+              }
+            })
+          );
+        }
+      }
+      await Promise.all(tasks);
+
+      // Anel e marcador central do ponto exato da foto
+      const mx = w / 2;
+      const my = h / 2;
+
+      mCtx.save();
+      mCtx.beginPath();
+      mCtx.arc(mx, my, 38, 0, Math.PI * 2);
+      mCtx.fillStyle = 'rgba(255, 214, 0, 0.16)';
+      mCtx.fill();
+      mCtx.lineWidth = 2.5;
+      mCtx.strokeStyle = 'rgba(255, 214, 0, 0.85)';
+      mCtx.stroke();
+
+      // Mira / pino de localização
+      mCtx.beginPath();
+      mCtx.arc(mx, my, 11, 0, Math.PI * 2);
+      mCtx.fillStyle = '#ffd600';
+      mCtx.fill();
+      mCtx.lineWidth = 3;
+      mCtx.strokeStyle = '#06080a';
+      mCtx.stroke();
+
+      mCtx.beginPath();
+      mCtx.arc(mx, my, 4, 0, Math.PI * 2);
+      mCtx.fillStyle = '#dc2626';
+      mCtx.fill();
+      mCtx.restore();
+    }
+
+    // Cartão inferior com KM, data/hora e coordenadas do ponto
+    const kmTxt = record.kmText || getKmText();
+    const dtTxt = record.dtText || formatDateTime();
+    const coordTxt =
+      typeof lat === 'number' && typeof lon === 'number'
+        ? `${lat.toFixed(6)}, ${lon.toFixed(6)}`
+        : 'Coord: --';
+
+    const padX = 18;
+    const padY = 14;
+    const boxW = w - 36;
+    const boxH = 104;
+    const boxX = 18;
+    const boxY = h - boxH - 18;
+
+    mCtx.fillStyle = 'rgba(10, 14, 18, 0.84)';
+    mCtx.beginPath();
+    if (mCtx.roundRect) {
+      mCtx.roundRect(boxX, boxY, boxW, boxH, 14);
+    } else {
+      mCtx.rect(boxX, boxY, boxW, boxH);
+    }
+    mCtx.fill();
+
+    mCtx.textBaseline = 'top';
+    mCtx.fillStyle = '#ffd600';
+    mCtx.font = '800 28px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    mCtx.fillText(`SATÉLITE • ${kmTxt}`, boxX + padX, boxY + padY, boxW - padX * 2);
+
+    mCtx.fillStyle = '#ffffff';
+    mCtx.font = '600 18px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    mCtx.fillText(`${dtTxt}  |  ${coordTxt}`, boxX + padX, boxY + padY + 38, boxW - padX * 2);
+
+    const blob = await new Promise((resolve) => mCanvas.toBlob(resolve, 'image/jpeg', 0.9));
+    if (blob) {
+      record.mapBlob = blob;
+      const mapName = record.name.replace(/\.jpg$/i, '_MAPA_SAT.jpg');
+      record.mapFile = new File([blob], mapName, { type: 'image/jpeg' });
+    }
+    return blob;
+  }
+
   /* Envia arquivos sem legenda de texto */
   async function shareFilesToWhatsApp(items) {
     if (!items || !items.length) return;
-    const files = items.map((p) => p.file);
+    const withMap = state.includeMap;
+    const files = [];
+
+    if (withMap) {
+      showToast('Gerando mapa satélite…');
+      for (const p of items) {
+        files.push(p.file);
+        const mapBlob = await buildSatelliteMapBlob(p);
+        if (mapBlob && p.mapFile) {
+          files.push(p.mapFile);
+        }
+      }
+    } else {
+      for (const p of items) {
+        files.push(p.file);
+      }
+    }
 
     if (navigator.canShare && navigator.canShare({ files })) {
       try {
@@ -826,11 +1247,11 @@
       }
     }
 
-    for (const p of items) {
-      const dlUrl = URL.createObjectURL(p.blob);
+    for (const f of files) {
+      const dlUrl = URL.createObjectURL(f);
       const a = document.createElement('a');
       a.href = dlUrl;
-      a.download = p.name;
+      a.download = f.name;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -858,11 +1279,38 @@
     canvas.width = vw;
     canvas.height = vh;
 
-    ctx.drawImage(video, 0, 0, vw, vh);
+    // Aplica enquadramento com zoom digital se não houver zoom óptico/hardware no sensor
+    if (!state.hardwareZoom && state.zoom > 1) {
+      const cropW = vw / state.zoom;
+      const cropH = vh / state.zoom;
+      const cropX = (vw - cropW) / 2;
+      const cropY = (vh - cropH) / 2;
+      ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, vw, vh);
+    } else {
+      ctx.drawImage(video, 0, 0, vw, vh);
+    }
+
+    // Melhoria automática sutil de nitidez e contraste/exposição na captura
+    try {
+      const imgData = ctx.getImageData(0, 0, vw, vh);
+      const d = imgData.data;
+      const contrast = 1.08;
+      const brightness = 3;
+      for (let i = 0; i < d.length; i += 4) {
+        d[i] = Math.min(255, Math.max(0, (d[i] - 128) * contrast + 128 + brightness));
+        d[i + 1] = Math.min(255, Math.max(0, (d[i + 1] - 128) * contrast + 128 + brightness));
+        d[i + 2] = Math.min(255, Math.max(0, (d[i + 2] - 128) * contrast + 128 + brightness));
+      }
+      ctx.putImageData(imgData, 0, 0);
+    } catch (_) {}
 
     const kmLine = getKmText();
     const dtLine = formatDateTime();
     const coordLine = getCoordText();
+    const snapCoords =
+      state.coords.lat !== null && state.coords.lon !== null
+        ? { lat: state.coords.lat, lon: state.coords.lon }
+        : null;
 
     const baseSize = Math.max(22, Math.round(Math.min(vw, vh) * 0.032));
     const kmSize = Math.round(baseSize * 1.28);
@@ -922,7 +1370,17 @@
       const safeKm = kmLine.replace(/\s+/g, '_').replace(/[^\w,-]/g, '');
       const name = `${safeKm}_${String(seq).padStart(2, '0')}_${id}.jpg`;
       const file = new File([blob], name, { type: 'image/jpeg' });
-      const record = { id, name, blob, file };
+      const record = {
+        id,
+        name,
+        blob,
+        file,
+        coords: snapCoords,
+        kmText: kmLine,
+        dtText: dtLine,
+        mapBlob: null,
+        mapFile: null
+      };
 
       state.photos.push(record);
       savePhotoToSystem(record);
@@ -933,6 +1391,12 @@
       showToast(`Salva (${state.photos.length}/${MAX_PHOTOS})`);
     }, 'image/jpeg', 0.92);
   }
+
+  chkIncludeMap.addEventListener('change', () => {
+    state.includeMap = chkIncludeMap.checked;
+    mapToggle.classList.toggle('active', state.includeMap);
+    showToast(state.includeMap ? 'Mapa satélite ativado no envio' : 'Somente fotos no envio');
+  });
 
   btnSnap.addEventListener('click', capturePhoto);
   btnZap.addEventListener('click', () => shareFilesToWhatsApp(state.photos));
