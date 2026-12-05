@@ -342,8 +342,10 @@
   const RAD = Math.PI / 180;
   const EARTH_R = 6371000;
   const GRID_DEG = 0.01;
-  const LIFT_PX = 40;
-  const SNAP_PX = 34;
+  const LIFT_PX = 46;
+  const SNAP_PX = 42;
+  const MIN_STEP_PX = 9;
+  const STRAIGHT_TOL_DEG = 8;
 
   const $ = (id) => document.getElementById(id);
 
@@ -429,18 +431,18 @@
     return Number.isFinite(num) ? num : null;
   }
 
-  function totalDefensaMeters() {
-    const pxScale = Math.max(0.05, mpp());
+  function pathLengthPx(pts) {
+    if (!pts || pts.length < 2) return 0;
     let sum = 0;
-    for (const d of state.defensas) {
-      if (!d?.pts || d.pts.length < 2) continue;
-      let px = 0;
-      for (let i = 1; i < d.pts.length; i++) {
-        px += Math.hypot(d.pts[i].x - d.pts[i - 1].x, d.pts[i].y - d.pts[i - 1].y);
-      }
-      sum += px * pxScale;
+    for (let i = 1; i < pts.length; i++) {
+      sum += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
     }
     return sum;
+  }
+
+  function totalDefensaMeters() {
+    const pxScale = Math.max(0.05, mpp());
+    return state.defensas.reduce((acc, d) => acc + pathLengthPx(d?.pts) * pxScale, 0);
   }
 
   function toast(msg) {
@@ -468,13 +470,60 @@
   }
 
   function snapPt(pt) {
-    if (!state.snap) return { x: pt.x, y: pt.y, snapped: false };
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const y0 = lineY();
-    if (Math.abs(pt.y - y0) <= SNAP_PX * dpr) {
-      return { x: pt.x, y: y0, snapped: true };
+    let x = pt.x;
+    let y = pt.y;
+    let snapped = false;
+
+    if (state.snap && Math.abs(y - y0) <= SNAP_PX * dpr) {
+      y = y0;
+      snapped = true;
     }
-    return { x: pt.x, y: pt.y, snapped: false };
+
+    // Alinha horizontalmente quando próximo ao ponto inicial (ou quando ambos encaixaram na linha)
+    if (state.twoPointMode && state.firstPt) {
+      const dx = Math.abs(x - state.firstPt.x);
+      const dy = Math.abs(y - state.firstPt.y);
+      if ((state.firstPt.snapped && snapped) || (dx > 20 * dpr && dy <= 10 * dpr)) {
+        y = state.firstPt.y;
+        snapped = true;
+      }
+    }
+
+    return { x, y, snapped };
+  }
+
+  function refineStroke(pts) {
+    if (!pts || pts.length < 2) return pts || [];
+    const start = pts[0];
+    const end = pts[pts.length - 1];
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 4) return [];
+
+    // Se o traço for quase reto (na horizontal ou no eixo), entrega uma linha limpa
+    const angleDeg = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
+    const nearHoriz = angleDeg <= STRAIGHT_TOL_DEG || Math.abs(angleDeg - 180) <= STRAIGHT_TOL_DEG;
+    const nearVert = Math.abs(angleDeg - 90) <= STRAIGHT_TOL_DEG;
+    const straightLine = dist > 24 && (nearHoriz || nearVert);
+
+    if (straightLine) {
+      const snappedY = nearHoriz && Math.abs(start.y - end.y) <= 14 ? start.y : end.y;
+      return [{ x: start.x, y: start.y }, { x: end.x, y: snappedY }];
+    }
+
+    // Suavização simples de 3 pontos para eliminar tremor sem perder curva
+    const smooth = [pts[0]];
+    for (let i = 1; i < pts.length - 1; i++) {
+      smooth.push({
+        x: (pts[i - 1].x + pts[i].x * 2 + pts[i + 1].x) * 0.25,
+        y: (pts[i - 1].y + pts[i].y * 2 + pts[i + 1].y) * 0.25
+      });
+    }
+    smooth.push(pts[pts.length - 1]);
+    return smooth;
   }
 
   function pointerToCanvas(clientX, clientY, lift) {
@@ -709,11 +758,7 @@
       ctx.stroke();
     }
 
-    let meters = 0;
-    for (let i = 1; i < pts.length; i++) {
-      meters += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-    }
-    const lenM = meters * pxScale;
+    const lenM = pathLengthPx(pts) * pxScale;
     if (lenM >= 0.5) {
       const mid = pts[Math.floor(pts.length * 0.5)];
       const txt = `${ELEMENTO_DNIT} ${lenM.toFixed(1).replace('.', ',')}m`;
@@ -740,7 +785,7 @@
 
     const y0 = lineY();
     ctx.save();
-    ctx.strokeStyle = state.snap ? 'rgba(34, 197, 94, 0.65)' : 'rgba(255, 255, 255, 0.25)';
+    ctx.strokeStyle = state.snap ? 'rgba(34, 197, 94, 0.7)' : 'rgba(255, 255, 255, 0.25)';
     ctx.lineWidth = 2;
     ctx.setLineDash([10, 8]);
     ctx.beginPath();
@@ -754,6 +799,9 @@
       ctx.arc(state.firstPt.x, state.firstPt.y, 7, 0, Math.PI * 2);
       ctx.fillStyle = '#ffd600';
       ctx.fill();
+      if (state.pointer) {
+        drawDefensa(ctx, { pts: [state.firstPt, { x: state.pointer.x, y: state.pointer.y }] });
+      }
     }
 
     for (const d of state.defensas) drawDefensa(ctx, d);
@@ -762,13 +810,13 @@
     if (state.pointer && !state.panMode) {
       const p = state.pointer;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, p.snapped ? 11 : 7, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, p.snapped ? 12 : 8, 0, Math.PI * 2);
       ctx.strokeStyle = p.snapped ? '#22c55e' : '#ffd600';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.2;
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
       ctx.fillStyle = p.snapped ? '#22c55e' : '#ffffff';
       ctx.fill();
     }
@@ -976,10 +1024,13 @@
 
     if (state.twoPointMode) {
       if (!state.firstPt) {
-        state.firstPt = { x: pt.x, y: pt.y };
+        state.firstPt = { x: pt.x, y: pt.y, snapped: pt.snapped };
         render();
       } else {
-        state.defensas.push({ pts: [state.firstPt, { x: pt.x, y: pt.y }] });
+        const endPt = { x: pt.x, y: pt.y };
+        if (Math.hypot(endPt.x - state.firstPt.x, endPt.y - state.firstPt.y) >= 4) {
+          state.defensas.push({ pts: [{ x: state.firstPt.x, y: state.firstPt.y }, endPt] });
+        }
         state.firstPt = null;
         render();
       }
@@ -1001,15 +1052,21 @@
 
     if (state.drawing && state.current) {
       e.preventDefault();
-      state.current.pts.push({ x: pt.x, y: pt.y });
+      const last = state.current.pts[state.current.pts.length - 1];
+      if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= MIN_STEP_PX) {
+        state.current.pts.push({ x: pt.x, y: pt.y });
+      }
     }
     render();
   });
 
   const endDraw = () => {
     state.pointer = null;
-    if (state.drawing && state.current && state.current.pts.length >= 2) {
-      state.defensas.push(state.current);
+    if (state.drawing && state.current) {
+      const cleanPts = refineStroke(state.current.pts);
+      if (cleanPts.length >= 2) {
+        state.defensas.push({ pts: cleanPts });
+      }
     }
     state.drawing = false;
     state.current = null;
