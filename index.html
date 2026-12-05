@@ -7,28 +7,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="format-detection" content="telephone=no">
-<link id="app-manifest" rel="manifest">
-<title>KM Câmera • Super Agente de Tela Inicial</title>
+<title>Defensa & Fibra Óptica • Sondagem Prévia</title>
 <style>
   :root {
     --bg: #000000;
-    --surface: rgba(12, 13, 17, 0.88);
-    --surface-soft: rgba(255, 255, 255, 0.06);
     --border: rgba(255, 255, 255, 0.16);
-    --border-strong: rgba(255, 255, 255, 0.34);
     --acc: #ffd600;
-    --acc-soft: rgba(255, 214, 0, 0.18);
     --wa: #25d366;
-    --save: #38bdf8;
-    --danger: #ef4444;
     --ok: #22c55e;
+    --warn: #f97316;
+    --danger: #ef4444;
     --text: #ffffff;
-    --muted: #c6cad3;
-    --safe-top: max(10px, env(safe-area-inset-top));
-    --safe-bottom: max(16px, env(safe-area-inset-bottom));
-    --hud-bottom: calc(var(--safe-bottom) + 148px);
-    --zoom-bottom: calc(var(--safe-bottom) + 96px);
+    --muted: #cbd5e1;
+    --safe-top: max(12px, env(safe-area-inset-top));
+    --safe-bottom: max(18px, env(safe-area-inset-bottom));
   }
 
   * {
@@ -52,14 +44,11 @@
   #stage {
     position: fixed;
     inset: 0;
-    width: 100%;
-    height: 100%;
     background: #000;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    touch-action: none;
   }
 
   video {
@@ -67,27 +56,22 @@
     height: 100%;
     object-fit: cover;
     display: block;
-    transform-origin: center center;
   }
 
   #top-scrim {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: calc(var(--safe-top) + 78px);
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.32) 68%, transparent);
-    z-index: 12;
+    top: 0; left: 0; right: 0;
+    height: calc(var(--safe-top) + 74px);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.84), transparent);
+    z-index: 10;
     pointer-events: none;
   }
 
   #bottom-scrim {
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: calc(var(--safe-bottom) + 236px);
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.96), rgba(0, 0, 0, 0.54) 64%, transparent);
+    left: 0; right: 0; bottom: 0;
+    height: calc(var(--safe-bottom) + 215px);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.44) 60%, transparent);
     z-index: 9;
     pointer-events: none;
   }
@@ -97,165 +81,58 @@
     top: var(--safe-top);
     left: 14px;
     right: 14px;
-    height: 44px;
-    z-index: 15;
+    height: 42px;
+    z-index: 14;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
     pointer-events: none;
   }
 
   #top-bar > * { pointer-events: auto; }
 
-  .top-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-
   .top-pill {
-    height: 40px;
+    height: 38px;
     padding: 0 13px;
     border-radius: 999px;
-    background: rgba(16, 17, 21, 0.86);
+    background: rgba(14, 15, 19, 0.85);
     border: 1px solid var(--border);
     color: #fff;
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.04em;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     cursor: pointer;
-    white-space: nowrap;
   }
 
-  .top-pill:active { transform: scale(0.97); }
-
-  #gps-status-chip {
-    height: 40px;
+  #gps-chip {
+    height: 38px;
     padding: 0 12px;
     border-radius: 999px;
-    background: rgba(16, 17, 21, 0.86);
+    background: rgba(14, 15, 19, 0.85);
     border: 1px solid var(--border);
     color: var(--muted);
     font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: 0.03em;
     display: inline-flex;
     align-items: center;
     gap: 6px;
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
-  #gps-status-chip.ok {
-    border-color: rgba(34, 197, 94, 0.52);
-    color: #86efac;
-  }
-
-  #gps-status-chip.warn {
-    border-color: rgba(239, 68, 68, 0.58);
-    color: #fca5a5;
-  }
-
-  .icon-circle-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: rgba(16, 17, 21, 0.86);
-    border: 1px solid var(--border);
-    color: #fff;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    flex: none;
-  }
-
-  .icon-circle-btn:active { transform: scale(0.95); }
-
-  .icon-circle-btn svg {
-    width: 19px;
-    height: 19px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 1.8;
-  }
-
-  #focus-ring {
-    position: fixed;
-    width: 78px;
-    height: 78px;
-    margin-left: -39px;
-    margin-top: -39px;
-    border-radius: 50%;
-    border: 2px solid var(--acc);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
-    z-index: 14;
-    pointer-events: none;
-    opacity: 0;
-    transform: scale(1.24);
-    transition: opacity 0.15s ease, transform 0.15s ease;
-  }
-
-  #focus-ring.active {
-    opacity: 0.98;
-    transform: scale(1);
-  }
-
-  #zoom-badge {
-    position: fixed;
-    left: 50%;
-    top: calc(var(--safe-top) + 58px);
-    transform: translateX(-50%);
-    z-index: 16;
-    pointer-events: none;
-    padding: 5px 13px;
-    border-radius: 999px;
-    background: rgba(12, 13, 16, 0.94);
-    border: 1px solid rgba(255, 214, 0, 0.42);
-    color: var(--acc);
-    font-size: 12.5px;
-    font-weight: 800;
-    opacity: 0;
-    transition: opacity 0.12s ease;
-    font-variant-numeric: tabular-nums;
-  }
-
-  #zoom-badge.show { opacity: 1; }
-
-  #flash {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    background: #fff;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.08s ease-out;
-  }
-
-  #flash.on {
-    opacity: 0.78;
-    transition: none;
-  }
+  #gps-chip.ok { border-color: rgba(34, 197, 94, 0.52); color: #86efac; }
+  #gps-chip.warn { border-color: rgba(239, 68, 68, 0.58); color: #fca5a5; }
 
   #hud {
     position: fixed;
     left: 14px;
-    right: 14px;
-    bottom: var(--hud-bottom);
-    z-index: 10;
+    bottom: calc(var(--safe-bottom) + 102px);
+    z-index: 11;
     pointer-events: none;
-    width: fit-content;
-    max-width: calc(100vw - 28px);
-    background: rgba(10, 11, 14, 0.9);
+    background: rgba(10, 11, 14, 0.86);
     border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 10px 14px;
+    border-radius: 16px;
+    padding: 9px 13px;
+    max-width: calc(100vw - 28px);
   }
 
   .hud-km-row {
@@ -265,106 +142,30 @@
   }
 
   #gps-dot {
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: #64748b;
-    flex: none;
   }
 
   #gps-dot.ok {
     background: var(--ok);
-    box-shadow: 0 0 8px rgba(34, 197, 94, 0.95);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
   }
 
   #hud-km {
-    font-size: 25px;
+    font-size: 24px;
     font-weight: 900;
     color: var(--acc);
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    line-height: 1.05;
     font-variant-numeric: tabular-nums;
   }
 
-  .hud-meta-line {
-    margin-top: 4px;
-    padding-top: 4px;
-    border-top: 1px solid rgba(255, 255, 255, 0.09);
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--text);
-  }
-
-  #hud-dt {
-    margin-top: 2px;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: #e4e4e7;
-    font-variant-numeric: tabular-nums;
-  }
-
-  #hud-coord {
+  #hud-sub, #hud-dt, #hud-coord {
     margin-top: 2px;
     font-size: 10.5px;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
-  }
-
-  #hud-address, #km-disp-address {
-    display: none;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: #fde68a;
-    margin-top: 2px;
-  }
-
-  #hud-address.show, #km-disp-address.show { display: block; }
-
-  .km-offroad-dot {
-    display: none;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--danger);
-    box-shadow: 0 0 9px rgba(239, 68, 68, 0.95);
-  }
-
-  .km-offroad-dot.show { display: inline-block; }
-
-  #zoom-rail {
-    position: fixed;
-    left: 50%;
-    bottom: var(--zoom-bottom);
-    transform: translateX(-50%);
-    z-index: 15;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px 6px;
-    border-radius: 999px;
-    background: rgba(16, 17, 21, 0.88);
-    border: 1px solid var(--border);
-    max-width: calc(100vw - 24px);
-  }
-
-  .zoom-preset {
-    min-width: 38px;
-    height: 30px;
-    padding: 0 8px;
-    border: none;
-    border-radius: 999px;
-    background: transparent;
-    color: #e4e4e7;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-    font-variant-numeric: tabular-nums;
-  }
-
-  .zoom-preset.active {
-    background: var(--acc-soft);
-    border: 1px solid rgba(255, 214, 0, 0.45);
-    color: var(--acc);
   }
 
   #controls {
@@ -372,120 +173,62 @@
     left: 0;
     right: 0;
     bottom: var(--safe-bottom);
-    height: 82px;
-    z-index: 15;
+    height: 80px;
+    z-index: 14;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    padding: 0 14px;
-    gap: 8px;
+    padding: 0 18px;
     pointer-events: none;
   }
 
   #controls > * { pointer-events: auto; }
+  .left-slot { display: flex; justify-content: flex-start; }
+  .right-slot { display: flex; justify-content: flex-end; }
 
-  .left-slot, .right-slot {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-  }
-
-  .left-slot { justify-content: flex-start; }
-  .right-slot { justify-content: flex-end; }
-
-  #btn-gallery-thumb {
+  #btn-queue {
     position: relative;
-    width: 48px;
-    height: 48px;
-    border-radius: 14px;
-    border: 1.5px solid var(--border-strong);
-    background: rgba(20, 21, 26, 0.88);
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    border: 1.5px solid rgba(255, 255, 255, 0.32);
+    background: rgba(18, 20, 24, 0.88);
+    color: #e2e8f0;
     overflow: hidden;
     cursor: pointer;
     display: grid;
     place-items: center;
-    color: #d4d4d8;
-    flex: none;
   }
 
-  #btn-gallery-thumb img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: none;
-  }
+  #btn-queue img { width: 100%; height: 100%; object-fit: cover; display: none; }
+  #btn-queue.has-photo img { display: block; }
+  #btn-queue.has-photo svg { display: none; }
+  #btn-queue svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; }
 
-  #btn-gallery-thumb.has-photo img { display: block; }
-  #btn-gallery-thumb.has-photo svg { display: none; }
-
-  #btn-gallery-thumb svg {
-    width: 20px;
-    height: 20px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 1.8;
-  }
-
-  #gallery-count-pill {
+  #queue-badge {
     position: absolute;
-    right: 3px;
-    bottom: 3px;
-    padding: 1px 5px;
+    right: 3px; bottom: 3px;
+    padding: 1px 6px;
     border-radius: 999px;
     background: rgba(0, 0, 0, 0.92);
     color: var(--acc);
-    font-size: 9.5px;
+    font-size: 10px;
     font-weight: 900;
     display: none;
   }
 
-  #btn-gallery-thumb.has-photo #gallery-count-pill { display: inline-block; }
-
-  #btn-save-quick {
-    height: 46px;
-    padding: 0 12px;
-    border-radius: 999px;
-    border: 1px solid rgba(56, 189, 248, 0.5);
-    background: rgba(12, 34, 48, 0.92);
-    color: #bae6fd;
-    font-size: 10.5px;
-    font-weight: 900;
-    letter-spacing: 0.03em;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    flex: none;
-    white-space: nowrap;
-  }
-
-  #btn-save-quick svg {
-    width: 15px;
-    height: 15px;
-    stroke: var(--save);
-    fill: none;
-    stroke-width: 2;
-    flex: none;
-  }
-
-  #btn-save-quick:disabled {
-    opacity: 0.36;
-    cursor: not-allowed;
-  }
+  #btn-queue.has-photo #queue-badge { display: inline-block; }
 
   #btn-snap {
-    position: relative;
     width: 78px;
     height: 78px;
     border-radius: 50%;
-    border: 3.5px solid #ffffff;
-    background: rgba(255, 255, 255, 0.08);
+    border: 3.5px solid #fff;
+    background: rgba(255, 255, 255, 0.1);
     cursor: pointer;
     display: grid;
     place-items: center;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
-    flex: none;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
   }
 
   #btn-snap::after {
@@ -493,52 +236,35 @@
     width: 62px;
     height: 62px;
     border-radius: 50%;
-    background: #ffffff;
-    transition: transform 0.07s ease, background 0.07s ease;
+    background: #fff;
+    transition: transform 0.07s ease;
   }
 
-  #btn-snap:active::after {
-    transform: scale(0.84);
-    background: #f4f4f5;
-  }
+  #btn-snap:active::after { transform: scale(0.84); }
 
   #btn-zap {
     position: relative;
-    height: 46px;
-    padding: 0 12px;
+    height: 48px;
+    padding: 0 14px;
     border-radius: 999px;
-    border: 1px solid rgba(37, 211, 102, 0.58);
-    background: rgba(14, 26, 20, 0.94);
+    border: 1px solid rgba(37, 211, 102, 0.6);
+    background: rgba(14, 28, 21, 0.92);
     color: #e2fbe8;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 900;
-    letter-spacing: 0.02em;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    flex: none;
-    white-space: nowrap;
+    gap: 6px;
   }
 
-  #btn-zap svg {
-    width: 16px;
-    height: 16px;
-    fill: var(--wa);
-    flex: none;
-  }
+  #btn-zap svg { width: 16px; height: 16px; fill: var(--wa); }
+  #btn-zap:disabled { opacity: 0.35; cursor: not-allowed; }
 
-  #btn-zap:disabled {
-    opacity: 0.36;
-    cursor: not-allowed;
-  }
-
-  #zap-badge {
+  #zap-count {
     position: absolute;
-    top: -6px;
-    right: -3px;
-    min-width: 18px;
-    height: 18px;
+    top: -6px; right: -3px;
+    min-width: 18px; height: 18px;
     padding: 0 5px;
     border-radius: 999px;
     background: var(--acc);
@@ -550,175 +276,165 @@
     justify-content: center;
   }
 
-  #zap-badge.show { display: inline-flex; }
+  #zap-count.show { display: inline-flex; }
 
-  #batch-drawer, #settings-modal, #perm-gate {
+  #flash {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.08s ease;
+  }
+
+  #flash.on { opacity: 0.75; transition: none; }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    top: calc(var(--safe-top) + 52px);
+    transform: translate(-50%, -6px);
+    z-index: 50;
+    pointer-events: none;
+    background: rgba(15, 17, 22, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 0;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* EDITOR DE TELA CHEIA */
+  #fullscreen-editor {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 25;
-    background: rgba(0, 0, 0, 0.88);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
+    width: 100vw;
+    height: 100dvh;
+    z-index: 30;
+    background: #000;
+    overflow: hidden;
   }
 
-  #batch-drawer {
-    align-items: flex-end;
-    padding-bottom: var(--safe-bottom);
-  }
+  #fullscreen-editor.show { display: block; }
 
-  #batch-drawer.show, #settings-modal.show, #perm-gate.show { display: flex; }
-
-  .batch-box, .settings-box, .perm-box {
+  #editor-canvas {
+    position: fixed;
+    inset: 0;
     width: 100%;
-    max-width: 480px;
-    max-height: 86dvh;
-    overflow-y: auto;
-    background: #111216;
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 16px;
+    height: 100%;
+    display: block;
+    touch-action: none;
   }
 
-  .perm-box {
-    max-width: 340px;
-    text-align: center;
-  }
-
-  .batch-head, .settings-head {
+  #ed-top-bar {
+    position: fixed;
+    top: var(--safe-top);
+    left: 10px;
+    right: 10px;
+    z-index: 32;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
+    gap: 6px;
+    pointer-events: none;
   }
 
-  .batch-title, .settings-title, .perm-title {
-    font-size: 14px;
-    font-weight: 900;
-    color: var(--acc);
-  }
+  #ed-top-bar > * { pointer-events: auto; }
 
-  .batch-head-actions { display: flex; gap: 8px; }
-
-  #btn-batch-clear-all {
-    height: 32px;
+  .ed-chip {
+    height: 34px;
     padding: 0 11px;
     border-radius: 999px;
-    border: 1px solid rgba(248, 113, 113, 0.42);
-    background: rgba(239, 68, 68, 0.16);
-    color: #fca5a5;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  #btn-close-batch, #btn-close-settings {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.06);
-    color: var(--text);
-    font-size: 16px;
-    cursor: pointer;
-  }
-
-  .batch-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-
-  .batch-item {
-    position: relative;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #181a20;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    aspect-ratio: 4 / 3;
-  }
-
-  .batch-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  .batch-item-index {
-    position: absolute;
-    top: 6px;
-    left: 6px;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(10, 12, 16, 0.82);
     color: #fff;
-    font-size: 10px;
-    font-weight: 800;
-  }
-
-  .batch-item-meta {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 16px 8px 6px;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.94), transparent);
     font-size: 10.5px;
     font-weight: 800;
-    color: var(--acc);
+    cursor: pointer;
+    white-space: nowrap;
   }
 
-  .batch-item-meta small {
-    display: block;
-    color: #e4e4e7;
-    font-size: 9.5px;
-    font-weight: 600;
+  .ed-chip.active-tool {
+    border-color: var(--warn);
+    background: rgba(249, 115, 22, 0.26);
+    color: #fed7aa;
   }
 
-  .batch-item-del {
-    position: absolute;
-    top: 6px;
-    right: 6px;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(0, 0, 0, 0.86);
-    color: #fca5a5;
-    font-size: 15px;
+  .ed-chip.danger {
+    border-color: rgba(239, 68, 68, 0.5);
+    background: rgba(127, 29, 29, 0.75);
+    color: #fecaca;
+  }
+
+  #ed-bottom-bar {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: var(--safe-bottom);
+    z-index: 32;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    pointer-events: none;
+  }
+
+  #ed-bottom-bar > * { pointer-events: auto; }
+
+  .target-switcher {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: rgba(10, 12, 16, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    padding: 3px;
+  }
+
+  .target-btn {
+    height: 32px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 10.5px;
     font-weight: 800;
     cursor: pointer;
   }
 
-  .batch-actions {
+  .target-btn.active {
+    background: var(--acc);
+    color: #000;
+  }
+
+  .ed-action-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
 
-  #btn-batch-save-gallery {
-    width: 100%;
-    min-height: 46px;
-    border: 1px solid rgba(56, 189, 248, 0.5);
+  #btn-ed-save {
+    height: 42px;
     border-radius: 999px;
-    background: rgba(14, 116, 144, 0.34);
-    color: #e0f2fe;
+    border: 1px solid rgba(255, 214, 0, 0.65);
+    background: rgba(14, 16, 20, 0.88);
+    color: var(--acc);
     font-size: 11.5px;
     font-weight: 900;
     cursor: pointer;
   }
 
-  #btn-batch-send-now, #btn-start-now {
-    width: 100%;
-    min-height: 46px;
-    border: none;
+  #btn-ed-zap {
+    height: 42px;
     border-radius: 999px;
+    border: none;
     background: var(--wa);
     color: #052e16;
     font-size: 11.5px;
@@ -726,40 +442,99 @@
     cursor: pointer;
   }
 
-  .perm-desc {
-    margin: 8px 0 14px;
-    font-size: 13px;
-    color: var(--muted);
+  #drawer, #perm-gate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(0, 0, 0, 0.88);
+    align-items: flex-end;
+    justify-content: center;
+    padding: 14px 14px var(--safe-bottom);
   }
 
-  .install-highlight-card {
-    background: rgba(255, 214, 0, 0.1);
-    border: 1px solid rgba(255, 214, 0, 0.42);
-    border-radius: 16px;
-    padding: 12px;
-    margin-bottom: 14px;
-  }
+  #perm-gate { align-items: center; }
+  #drawer.show, #perm-gate.show { display: flex; }
 
-  .install-highlight-card.installed {
-    background: rgba(34, 197, 94, 0.12);
-    border-color: rgba(34, 197, 94, 0.45);
-  }
-
-  .install-card-title {
-    font-size: 13px;
-    font-weight: 800;
-    color: #fff;
-  }
-
-  .install-card-sub {
-    font-size: 11px;
-    color: var(--muted);
-    margin: 3px 0 9px;
-  }
-
-  #btn-install-app {
+  .drawer-box, .perm-box {
     width: 100%;
-    min-height: 42px;
+    max-width: 480px;
+    max-height: 82dvh;
+    overflow-y: auto;
+    background: #111318;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 16px;
+  }
+
+  .perm-box { max-width: 330px; text-align: center; }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .drawer-title { font-size: 14px; font-weight: 900; color: var(--acc); }
+
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .drawer-card {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    background: #181a20;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .drawer-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  .drawer-card-del {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(0, 0, 0, 0.85);
+    color: #fca5a5;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .drawer-card-meta {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 14px 8px 6px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.92), transparent);
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--acc);
+  }
+
+  #btn-drawer-zap {
+    width: 100%;
+    height: 46px;
+    border: none;
+    border-radius: 999px;
+    background: var(--wa);
+    color: #052e16;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  #btn-start-now {
+    margin-top: 12px;
+    width: 100%;
+    height: 44px;
     border: none;
     border-radius: 999px;
     background: var(--acc);
@@ -769,161 +544,7 @@
     cursor: pointer;
   }
 
-  .settings-section {
-    padding: 10px 12px;
-    border-radius: 16px;
-    background: var(--surface-soft);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    margin-bottom: 10px;
-  }
-
-  .settings-label {
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--muted);
-    margin-bottom: 8px;
-  }
-
-  .cam-list, .mode-choice-group {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .cam-option-btn, .mode-choice-btn, .settings-toggle-btn {
-    width: 100%;
-    min-height: 44px;
-    padding: 8px 13px;
-    border-radius: 14px;
-    border: 1px solid var(--border);
-    background: rgba(255, 255, 255, 0.04);
-    color: var(--text);
-    font-size: 12px;
-    font-weight: 700;
-    text-align: left;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .cam-option-btn.active, .mode-choice-btn.active, .settings-toggle-btn.active {
-    border-color: var(--acc);
-    background: var(--acc-soft);
-    color: var(--acc);
-  }
-
-  #toast {
-    position: fixed;
-    left: 50%;
-    top: calc(var(--safe-top) + 56px);
-    transform: translate(-50%, -8px);
-    z-index: 30;
-    pointer-events: none;
-    background: rgba(16, 18, 22, 0.96);
-    border: 1px solid var(--border-strong);
-    color: var(--text);
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 800;
-    opacity: 0;
-    transition: opacity 0.12s ease, transform 0.12s ease;
-    max-width: calc(100vw - 32px);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  #toast.show {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-
-  canvas { display: none; }
-
-  body.km-display-mode #stage,
-  body.km-display-mode #top-scrim,
-  body.km-display-mode #bottom-scrim,
-  body.km-display-mode #zoom-badge,
-  body.km-display-mode #zoom-rail,
-  body.km-display-mode #focus-ring,
-  body.km-display-mode #flash,
-  body.km-display-mode #controls,
-  body.km-display-mode #hud {
-    display: none !important;
-  }
-
-  #km-display-screen {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 18;
-    background: #000000;
-    color: var(--text);
-    padding: 24px;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 12px;
-  }
-
-  body.km-display-mode #km-display-screen { display: flex; }
-
-  .km-disp-card {
-    width: 100%;
-    max-width: 440px;
-    padding: 24px 18px;
-    border-radius: 24px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-
-  #km-disp-value {
-    font-size: clamp(50px, 16vw, 100px);
-    font-weight: 900;
-    color: var(--acc);
-    line-height: 1.05;
-    font-variant-numeric: tabular-nums;
-  }
-
-  #km-disp-city {
-    font-size: clamp(20px, 5vw, 30px);
-    font-weight: 800;
-  }
-
-  .km-disp-actions {
-    display: flex;
-    gap: 10px;
-    margin-top: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .km-disp-btn {
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: 999px;
-    border: 1px solid var(--border-strong);
-    background: rgba(255, 255, 255, 0.08);
-    color: var(--text);
-    font-size: 12.5px;
-    font-weight: 800;
-    cursor: pointer;
-  }
-
-  @media (max-width: 390px) {
-    #btn-save-quick span { display: none; }
-    #btn-save-quick { width: 44px; padding: 0; justify-content: center; }
-    #btn-zap { padding: 0 10px; }
-  }
+  canvas#capture-canvas { display: none; }
 </style>
 </head>
 <body>
@@ -932,75 +553,42 @@
 </div>
 <div id="top-scrim"></div>
 <div id="bottom-scrim"></div>
-<div id="zoom-badge">1.0x</div>
-<div id="focus-ring"></div>
 <div id="flash"></div>
 <div id="toast"></div>
 
 <header id="top-bar">
-  <div class="top-group">
-    <button id="btn-switch-cam-top" type="button" class="top-pill" aria-label="Alternar câmera">
-      <span>FOTO</span>
-      <span>•</span>
-      <span id="top-cam-tag">TRASEIRA</span>
-    </button>
-    <div id="gps-status-chip">GPS --</div>
-  </div>
-  <div class="top-group">
-    <button id="btn-settings-icon" type="button" class="icon-circle-btn" aria-label="Configurações">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="3"/>
-        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-    </button>
-  </div>
+  <button id="btn-cam" type="button" class="top-pill">TRASEIRA</button>
+  <div id="gps-chip">GPS --</div>
 </header>
 
 <section id="hud">
   <div class="hud-km-row">
     <span id="gps-dot"></span>
     <div id="hud-km">KM --</div>
-    <span id="hud-offroad-dot" class="km-offroad-dot" title="Fora da rodovia"></span>
   </div>
-  <div id="hud-city" class="hud-meta-line">--</div>
-  <div id="hud-address"></div>
+  <div id="hud-sub">Defensa Metálica • Sondagem Prévia Fibra</div>
   <div id="hud-dt">--/--/---- --:--:--</div>
   <div id="hud-coord">Coord: --</div>
 </section>
 
-<div id="zoom-rail" aria-label="Níveis de zoom">
-  <button type="button" class="zoom-preset" data-zoom="0.6">0.6x</button>
-  <button type="button" class="zoom-preset active" data-zoom="1">1x</button>
-  <button type="button" class="zoom-preset" data-zoom="2">2x</button>
-  <button type="button" class="zoom-preset" data-zoom="4">4x</button>
-  <button type="button" class="zoom-preset" data-zoom="8">8x</button>
-</div>
-
 <footer id="controls">
   <div class="left-slot">
-    <button id="btn-gallery-thumb" type="button" aria-label="Fila de fotos">
-      <img id="gallery-thumb-img" alt="Última foto">
+    <button id="btn-queue" type="button" aria-label="Trechos na fila">
+      <img id="queue-thumb" alt="Último trecho">
       <svg viewBox="0 0 24 24">
         <rect x="3" y="4" width="18" height="16" rx="3"/>
         <circle cx="9" cy="10" r="1.5"/>
         <path d="M21 16l-5-5-6 6-3-3-4 4"/>
       </svg>
-      <span id="gallery-count-pill">0</span>
-    </button>
-    <button id="btn-save-quick" type="button" disabled aria-label="Salvar na galeria">
-      <svg viewBox="0 0 24 24">
-        <path d="M12 3v12m0 0l-4-4m4 4l4-4"/>
-        <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
-      </svg>
-      <span>SALVAR</span>
+      <span id="queue-badge">0</span>
     </button>
   </div>
 
-  <button id="btn-snap" type="button" aria-label="Capturar"></button>
+  <button id="btn-snap" type="button" aria-label="Fotografar trecho para sondagem"></button>
 
   <div class="right-slot">
     <button id="btn-zap" type="button" disabled>
-      <span id="zap-badge"></span>
+      <span id="zap-count"></span>
       <svg viewBox="0 0 24 24">
         <path d="M12.04 2C6.54 2 2.08 6.46 2.08 11.96c0 1.76.46 3.48 1.34 5L2 22l5.18-1.36c1.48.81 3.15 1.24 4.86 1.24 5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2zm5.79 14.17c-.24.68-1.41 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.15-.19-1.18-1.57-1.18-2.99s.74-2.12 1.01-2.41c.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.71-.17 1.39z"/>
       </svg>
@@ -1009,2119 +597,986 @@
   </div>
 </footer>
 
-<div id="batch-drawer">
-  <div class="batch-box">
-    <div class="batch-head">
-      <div class="batch-title">Fila de Fotos (<span id="batch-count-title">0</span>)</div>
-      <div class="batch-head-actions">
-        <button id="btn-batch-clear-all" type="button">Limpar tudo</button>
-        <button id="btn-close-batch" type="button">×</button>
-      </div>
+<div id="fullscreen-editor">
+  <canvas id="editor-canvas"></canvas>
+  <div id="ed-top-bar">
+    <button id="btn-ed-cancel" type="button" class="ed-chip">Voltar</button>
+    <div style="display:flex;gap:6px;">
+      <button id="btn-ed-pin-mode" type="button" class="ed-chip">+ Sondagem</button>
+      <button id="btn-ed-undo" type="button" class="ed-chip">Desfazer</button>
+      <button id="btn-ed-clear" type="button" class="ed-chip danger">Limpar</button>
     </div>
-    <div id="batch-grid" class="batch-grid"></div>
-    <div class="batch-actions">
-      <button id="btn-batch-save-gallery" type="button">SALVAR NA GALERIA</button>
-      <button id="btn-batch-send-now" type="button">ENVIAR NO WHATSAPP</button>
+  </div>
+  <div id="ed-bottom-bar">
+    <div id="target-switcher" class="target-switcher">
+      <button type="button" class="target-btn active" data-target="both">Foto + Mapa</button>
+      <button type="button" class="target-btn" data-target="photo">Só na Foto</button>
+      <button type="button" class="target-btn" data-target="map">Só no Mapa</button>
     </div>
+    <div class="ed-action-row">
+      <button id="btn-ed-save" type="button">SALVAR NA FILA</button>
+      <button id="btn-ed-zap" type="button">ENVIAR NO WHATSAPP</button>
+    </div>
+  </div>
+</div>
+
+<div id="drawer">
+  <div class="drawer-box">
+    <div class="drawer-head">
+      <div class="drawer-title">Sondagem Prévia de Defensa (<span id="drawer-count">0</span>)</div>
+      <button id="btn-close-drawer" type="button" class="ed-chip">×</button>
+    </div>
+    <div id="drawer-grid" class="drawer-grid"></div>
+    <button id="btn-drawer-zap" type="button">ENVIAR TODOS NO WHATSAPP</button>
   </div>
 </div>
 
 <div id="perm-gate">
   <div class="perm-box">
-    <div class="perm-title">Ativar Câmera e GPS</div>
-    <p id="perm-desc" class="perm-desc">Toque abaixo para liberar câmera e localização.</p>
+    <div style="font-size:14px;font-weight:900;color:var(--acc);">Ativar Câmera e GPS</div>
+    <p style="font-size:12px;color:var(--muted);margin-top:6px;">Libere câmera e localização para registrar o KM, o mapa e delimitar a defensa para sondagem.</p>
     <button id="btn-start-now" type="button">ATIVAR AGORA</button>
   </div>
 </div>
 
-<div id="km-display-screen">
-  <div class="km-disp-card">
-    <div style="display:inline-flex;align-items:center;gap:10px;">
-      <div id="km-disp-value">KM --</div>
-      <span id="km-disp-offroad-dot" class="km-offroad-dot"></span>
-    </div>
-    <div id="km-disp-city">--</div>
-    <div id="km-disp-address"></div>
-    <div id="km-disp-dt">--/--/---- --:--:--</div>
-    <div id="km-disp-coord">Coord: --</div>
-    <div class="km-disp-actions">
-      <button id="btn-disp-fullscreen" type="button" class="km-disp-btn">Tela cheia</button>
-      <button id="btn-disp-exit" type="button" class="km-disp-btn">Voltar à câmera</button>
-    </div>
-  </div>
-</div>
-
-<div id="settings-modal">
-  <div class="settings-box">
-    <div class="settings-head">
-      <div class="settings-title">Configurações</div>
-      <button id="btn-close-settings" type="button">×</button>
-    </div>
-
-    <div id="install-highlight-card" class="install-highlight-card">
-      <div id="install-card-title" class="install-card-title">Atalho na Tela Inicial</div>
-      <div id="install-card-sub" class="install-card-sub">Instale o atalho para abrir direto na tela inicial.</div>
-      <button id="btn-install-app" type="button">BAIXAR ATALHO NA TELA INICIAL</button>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-label">Câmera</div>
-      <div id="settings-cam-list" class="cam-list"></div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-label">Fora da rodovia</div>
-      <button id="btn-toggle-real-address" type="button" class="settings-toggle-btn">
-        <span>Endereço real fora da rodovia</span>
-        <span id="real-address-state-label">ATIVAR</span>
-      </button>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-label">Exibição fora da rodovia</div>
-      <div id="offroad-km-options" class="mode-choice-group">
-        <button type="button" class="mode-choice-btn" data-offroad-km="nearest">KM mais próximo + bolinha</button>
-        <button type="button" class="mode-choice-btn" data-offroad-km="only_label">Só "Fora da rodovia"</button>
-        <button type="button" class="mode-choice-btn" data-offroad-km="address_only">Só endereço (ocultar KM)</button>
-      </div>
-    </div>
-
-    <div class="settings-section">
-      <div class="settings-label">Modo de operação</div>
-      <button id="btn-toggle-km-display" type="button" class="settings-toggle-btn">
-        <span>Mostrador de KM</span>
-        <span id="km-display-state-label">ATIVAR</span>
-      </button>
-    </div>
-  </div>
-</div>
-
-<canvas id="canvas"></canvas>
+<canvas id="capture-canvas"></canvas>
 
 <script>
 (() => {
   'use strict';
 
-  const MAX_PHOTOS = 50;
+  const MAX_ITEMS = 50;
   const GRID_DEG = 0.01;
-  const DB_NAME = 'km_report_super_homescreen_db';
-  const STORE_NAME = 'photos_store';
-  const TILE_STORE_NAME = 'map_tiles_store';
-  const GEO_STORE_NAME = 'geo_cache_store';
-  const DOUBLE_TAP_MS = 320;
-  const SNAP_COOLDOWN_MS = 180;
-  const MAP_HQ_SIZE = 640;
-  const MAX_CONCURRENT_BUILDS = 2;
-
+  const RAD = Math.PI / 180;
+  const EARTH_R = 6371000;
   const $ = (id) => document.getElementById(id);
+
+  const els = {
+    video: $('video'),
+    btnCam: $('btn-cam'),
+    gpsChip: $('gps-chip'),
+    gpsDot: $('gps-dot'),
+    hudKm: $('hud-km'),
+    hudDt: $('hud-dt'),
+    hudCoord: $('hud-coord'),
+    btnQueue: $('btn-queue'),
+    queueThumb: $('queue-thumb'),
+    queueBadge: $('queue-badge'),
+    btnSnap: $('btn-snap'),
+    btnZap: $('btn-zap'),
+    zapCount: $('zap-count'),
+    flash: $('flash'),
+    toast: $('toast'),
+    captureCanvas: $('capture-canvas'),
+    editor: $('fullscreen-editor'),
+    editorCanvas: $('editor-canvas'),
+    btnEdCancel: $('btn-ed-cancel'),
+    btnEdPinMode: $('btn-ed-pin-mode'),
+    btnEdUndo: $('btn-ed-undo'),
+    btnEdClear: $('btn-ed-clear'),
+    targetSwitcher: $('target-switcher'),
+    btnEdSave: $('btn-ed-save'),
+    btnEdZap: $('btn-ed-zap'),
+    drawer: $('drawer'),
+    drawerCount: $('drawer-count'),
+    drawerGrid: $('drawer-grid'),
+    btnCloseDrawer: $('btn-close-drawer'),
+    btnDrawerZap: $('btn-drawer-zap'),
+    permGate: $('perm-gate'),
+    btnStartNow: $('btn-start-now')
+  };
 
   const state = {
     stream: null,
-    videoTrack: null,
     facingMode: 'environment',
-    selectedDeviceId: '',
-    manualCameraSelection: false,
-    cameras: [],
-    zoom: 1,
-    hardwareZoom: false,
-    zoomRange: null,
-    pinchStartDist: 0,
-    pinchStartZoom: 1,
-    isPinching: false,
-    lastTapAt: 0,
-    lastSnapAt: 0,
-    zoomBadgeTimer: 0,
-    focusTimer: 0,
-    coords: { lat: null, lon: null, accuracy: null, heading: null, updatedAt: 0 },
+    coords: { lat: null, lon: null, accuracy: null, updatedAt: 0 },
     gpsKm: null,
     offHighway: false,
-    cityName: '',
-    streetAddress: '',
-    lastCityFetchKey: '',
-    lastCityFetchAt: 0,
-    cityCache: new Map(),
-    mapCache: new Map(),
     kmDb: [],
     kmGrid: new Map(),
-    photos: [],
-    db: null,
-    toastTimer: 0,
-    clockTimer: 0,
-    geoWatchId: null,
-    showRealAddress: true,
-    offroadKmMode: 'address_only',
-    kmDisplayMode: false,
-    wakeLockSentinel: null,
-    lastHudSig: '',
-    fullscreenBootDone: false,
+    items: [],
     lastThumbUrl: '',
-    sendingQueue: false,
-    savingGallery: false,
-    activeBuilds: 0,
-    buildQueue: [],
-    criticAuditCount: 0,
-    lastCriticReason: '',
-    homeScreenEnforcements: 0,
-    lastHomeScreenAudit: ''
+    toastTimer: 0,
+    sending: false,
+    // Estado do editor
+    activeRecord: null,
+    baseImage: null,
+    strokes: [],
+    sondagemPins: [],
+    activeStroke: null,
+    isDrawing: false,
+    pinMode: false,
+    applyTarget: 'both' // 'both' | 'photo' | 'map'
   };
 
   // =========================================================================
-  // SUPER AGENTE EXTRA SUPERIOR DE TELA INICIAL (TOPO DA HIERARQUIA)
-  // Audita em pente-fino layout, disposição de botões, funcionalidades e
-  // impõe ordens obrigatórias a todos os agentes subordinados.
+  // AGENTE ESPECIALISTA EM DELIMITAÇÃO DE DEFESA E PREVENÇÃO DE FIBRA ÓPTICA
+  // Garante clareza de cravação (lâmina + postes + pontos de sondagem) para
+  // evitar dano à fibra óptica antes da liberação da obra.
   // =========================================================================
-  const SuperAgenteTelaInicial = (() => {
-    function enforceHomeScreenLaw(reason = 'varredura_tela_inicial') {
-      state.homeScreenEnforcements++;
-      state.lastHomeScreenAudit = reason;
-
-      const rootStyle = document.documentElement.style;
-      const controlsEl = AgenteUI.els.controls;
-      const zoomRailEl = AgenteUI.els.zoomRail;
-      const hudEl = AgenteUI.els.hud;
-      const snapBtn = AgenteUI.els.btnSnap;
-      const saveBtn = AgenteUI.els.btnSaveQuick;
-      const zapBtn = AgenteUI.els.btnZap;
-      const thumbBtn = AgenteUI.els.btnGalleryThumb;
-      const topCamTag = AgenteUI.els.topCamTag;
-
-      // 1. Disposição geométrica e distância de segurança vertical entre HUD, Zoom e Controles
-      let hudBottomPx = 148;
-      let zoomBottomPx = 96;
-      if (hudEl && !state.kmDisplayMode) {
-        const hudRect = hudEl.getBoundingClientRect();
-        const minZoomClearance = 104;
-        if (hudRect.height > 118) {
-          hudBottomPx = 156;
-          zoomBottomPx = 100;
-        } else {
-          hudBottomPx = Math.max(146, minZoomClearance + Math.min(46, Math.round(hudRect.height * 0.42)));
-          zoomBottomPx = 96;
+  const AgenteSondagemDefensa = {
+    smooth(pts, step = 9) {
+      if (pts.length < 2) return pts;
+      const out = [pts[0]];
+      let acc = 0;
+      for (let i = 1; i < pts.length; i++) {
+        const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        if (d < 0.5) continue;
+        acc += d;
+        if (acc >= step) {
+          out.push(pts[i]);
+          acc = 0;
         }
       }
-      rootStyle.setProperty('--hud-bottom', `calc(var(--safe-bottom) + ${hudBottomPx}px)`);
-      rootStyle.setProperty('--zoom-bottom', `calc(var(--safe-bottom) + ${zoomBottomPx}px)`);
-
-      // 2. Garante área de toque mínima e integridade dos botões na tela inicial
-      if (snapBtn) {
-        snapBtn.style.pointerEvents = 'auto';
-        snapBtn.style.opacity = '1';
-      }
-      if (thumbBtn) {
-        thumbBtn.style.pointerEvents = 'auto';
-      }
-      if (saveBtn) {
-        saveBtn.style.pointerEvents = 'auto';
-      }
-      if (zapBtn) {
-        zapBtn.style.pointerEvents = 'auto';
-      }
-
-      // 3. Sincronização obrigatória da etiqueta de câmera com o estado real
-      if (topCamTag) {
-        const expectedTag = state.facingMode === 'user' ? 'FRONTAL' : 'TRASEIRA';
-        if (topCamTag.textContent !== expectedTag) {
-          topCamTag.textContent = expectedTag;
-        }
-      }
-
-      // 4. Verifica colisão real entre HUD e Trilho de Zoom ou Trilho de Zoom e Controles
-      if (!state.kmDisplayMode && hudEl && zoomRailEl && controlsEl) {
-        const hBox = hudEl.getBoundingClientRect();
-        const zBox = zoomRailEl.getBoundingClientRect();
-        const cBox = controlsEl.getBoundingClientRect();
-
-        if (hBox.bottom + 6 > zBox.top) {
-          const extra = Math.ceil(hBox.bottom + 8 - zBox.top);
-          rootStyle.setProperty('--hud-bottom', `calc(var(--safe-bottom) + ${hudBottomPx + extra}px)`);
-        }
-        if (zBox.bottom + 4 > cBox.top) {
-          const zExtra = Math.ceil(zBox.bottom + 6 - cBox.top);
-          rootStyle.setProperty('--zoom-bottom', `calc(var(--safe-bottom) + ${zoomBottomPx + zExtra}px)`);
-        }
-      }
-
-      // 5. Ordena sincronia de memória/UI quando houver divergência entre fila e badges
-      const n = state.photos.length;
-      const badgeText = AgenteUI.els.zapBadge?.textContent || '0';
-      const pillText = AgenteUI.els.galleryCountPill?.textContent || '0';
-      if (badgeText !== String(n) || pillText !== String(n)) {
-        AgenteUI.executeOrder('SYNC_MEMORY', null);
-      }
-
-      return true;
-    }
-
-    function commandSubordinates(phase = 'audit') {
-      enforceHomeScreenLaw(phase);
-
-      // Ordem ao Crítico & Orquestrador para auditar coerência sistêmica
-      const ok = AgenteCriticoOrquestrador.auditDesignAndState(phase);
-
-      // Reafirma a ordem de layout da tela inicial após auditoria
-      enforceHomeScreenLaw(`${phase}_pos_auditoria`);
-      return ok;
-    }
-
-    return {
-      enforceHomeScreenLaw,
-      commandSubordinates
-    };
-  })();
-
-  // =========================================================================
-  // AGENTE CRÍTICO DE DESIGN & FUNCIONALIDADE (SUBORDINADO AO SUPER AGENTE)
-  // =========================================================================
-  const AgenteCriticoOrquestrador = (() => {
-    function order(targetAgentName, command, payload = null, reason = '') {
-      state.criticAuditCount++;
-      state.lastCriticReason = reason || command;
-      switch (targetAgentName) {
-        case 'UI':
-          return AgenteUI.executeOrder(command, payload);
-        case 'GPS':
-          return AgenteGPS.executeOrder(command, payload);
-        case 'COMPOSICAO':
-          return AgenteComposicao.executeOrder(command, payload);
-        case 'FILA':
-          return AgenteFila.executeOrder(command, payload);
-        case 'WHATSAPP':
-          return AgenteWhatsApp.executeOrder(command, payload);
-        case 'CAMERA':
-          return AgenteCamera.executeOrder(command, payload);
-        default:
-          return null;
-      }
-    }
-
-    function auditDesignAndState(context = 'periodic') {
-      if (state.offroadKmMode === 'address_only' && !state.showRealAddress) {
-        state.showRealAddress = true;
-        order('UI', 'SYNC_SETTINGS', null, 'Modo só endereço exige endereço ativo');
-      }
-
-      if (state.sendingQueue && state.photos.length === 0) {
-        state.sendingQueue = false;
-        order('UI', 'SYNC_MEMORY', null, 'Libera trava de envio em fila vazia');
-      }
-      if (state.savingGallery && state.photos.length === 0) {
-        state.savingGallery = false;
-        order('UI', 'SYNC_MEMORY', null, 'Libera trava de salvamento em fila vazia');
-      }
-
-      if (!state.kmDisplayMode && (!state.videoTrack || state.videoTrack.readyState === 'ended') && state.stream) {
-        order('CAMERA', 'RESTART_SAFE', { silent: true }, 'Recupera câmera encerrada');
-      }
-
-      if (!Number.isFinite(state.zoom) || state.zoom < 0.6 || state.zoom > 8) {
-        order('CAMERA', 'RESET_ZOOM', null, 'Corrige zoom fora do intervalo permitido');
-      }
-
-      if (state.kmDisplayMode && document.visibilityState === 'visible') {
-        order('UI', 'ENSURE_WAKELOCK', null, 'Mantém tela ativa no mostrador de KM');
-      }
-
-      if (state.photos.length > MAX_PHOTOS) {
-        order('FILA', 'ENFORCE_CAP', MAX_PHOTOS, 'Aplica limite máximo da fila');
-      }
-
-      if (context === 'pre_capture') {
-        if (state.photos.length >= MAX_PHOTOS) {
-          order('UI', 'TOAST', `Fila cheia (${MAX_PHOTOS})`, 'Impede ultrapassar limite da fila');
-          return false;
-        }
-      }
-
-      if (context === 'pre_dispatch') {
-        if (!state.photos.length) {
-          order('UI', 'TOAST', 'Nenhuma foto na fila', 'Bloqueia despacho sem itens');
-          return false;
-        }
-        order('COMPOSICAO', 'WARMUP_QUEUE', [...state.photos], 'Prepara imagens compostas antes do envio');
-      }
-
-      return true;
-    }
-
-    function beforeDispatch(snapshot) {
-      if (!Array.isArray(snapshot) || !snapshot.length) return false;
-      order('COMPOSICAO', 'WARMUP_QUEUE', snapshot, 'Garante composição com mapa antes do WhatsApp');
-      return true;
-    }
-
-    function afterDispatch(result) {
-      if (result?.status === 'sent') {
-        order('FILA', 'CONSUME_SENT', null, 'Envio confirmado: limpa fila');
-        order('UI', 'TOAST', result.toast || 'Enviado', 'Informa sucesso do envio');
-      } else if (result?.status === 'cancelled') {
-        order('UI', 'TOAST', 'Envio cancelado', 'Mantém fila íntegra após cancelamento');
-      } else if (result?.status === 'fallback_link') {
-        order('UI', 'TOAST', result.toast || 'Abrindo WhatsApp…', 'Mantém fila até retorno do usuário');
-      }
-      SuperAgenteTelaInicial.enforceHomeScreenLaw('pos_despacho');
-    }
-
-    function afterGallerySave(count) {
-      order('UI', 'CLOSE_DRAWER', null, 'Fecha gaveta após salvar');
-      order('UI', 'TOAST', count === 1 ? 'Salvo para ver depois' : `${count} fotos salvas`, 'Fila mantida para revisão posterior');
-      SuperAgenteTelaInicial.enforceHomeScreenLaw('pos_salvar_galeria');
-    }
-
-    return {
-      order,
-      auditDesignAndState,
-      beforeDispatch,
-      afterDispatch,
-      afterGallerySave
-    };
-  })();
-
-  // =========================================================================
-  // AGENTE UI & MODOS DE CAMPO
-  // =========================================================================
-  const AgenteUI = (() => {
-    const els = {
-      video: $('video'),
-      stage: $('stage'),
-      controls: $('controls'),
-      flash: $('flash'),
-      toast: $('toast'),
-      zoomBadge: $('zoom-badge'),
-      zoomRail: $('zoom-rail'),
-      focusRing: $('focus-ring'),
-      zapBadge: $('zap-badge'),
-      btnGalleryThumb: $('btn-gallery-thumb'),
-      galleryThumbImg: $('gallery-thumb-img'),
-      galleryCountPill: $('gallery-count-pill'),
-      btnSaveQuick: $('btn-save-quick'),
-      btnSwitchCamTop: $('btn-switch-cam-top'),
-      topCamTag: $('top-cam-tag'),
-      gpsStatusChip: $('gps-status-chip'),
-      gpsDot: $('gps-dot'),
-      hud: $('hud'),
-      hudKm: $('hud-km'),
-      hudCity: $('hud-city'),
-      hudDt: $('hud-dt'),
-      hudCoord: $('hud-coord'),
-      hudOffroadDot: $('hud-offroad-dot'),
-      hudAddress: $('hud-address'),
-      btnSnap: $('btn-snap'),
-      btnZap: $('btn-zap'),
-      batchDrawer: $('batch-drawer'),
-      batchCountTitle: $('batch-count-title'),
-      batchGrid: $('batch-grid'),
-      btnCloseBatch: $('btn-close-batch'),
-      btnBatchClearAll: $('btn-batch-clear-all'),
-      btnBatchSaveGallery: $('btn-batch-save-gallery'),
-      btnBatchSendNow: $('btn-batch-send-now'),
-      btnSettingsIcon: $('btn-settings-icon'),
-      settingsModal: $('settings-modal'),
-      btnCloseSettings: $('btn-close-settings'),
-      settingsCamList: $('settings-cam-list'),
-      installHighlightCard: $('install-highlight-card'),
-      installCardTitle: $('install-card-title'),
-      installCardSub: $('install-card-sub'),
-      btnInstallApp: $('btn-install-app'),
-      btnToggleRealAddress: $('btn-toggle-real-address'),
-      realAddressStateLabel: $('real-address-state-label'),
-      offroadKmOptions: $('offroad-km-options'),
-      btnToggleKmDisplay: $('btn-toggle-km-display'),
-      kmDisplayStateLabel: $('km-display-state-label'),
-      kmDispValue: $('km-disp-value'),
-      kmDispOffroadDot: $('km-disp-offroad-dot'),
-      kmDispCity: $('km-disp-city'),
-      kmDispAddress: $('km-disp-address'),
-      kmDispDt: $('km-disp-dt'),
-      kmDispCoord: $('km-disp-coord'),
-      btnDispFullscreen: $('btn-disp-fullscreen'),
-      btnDispExit: $('btn-disp-exit'),
-      permGate: $('perm-gate'),
-      permDesc: $('perm-desc'),
-      btnStartNow: $('btn-start-now'),
-      manifestLink: $('app-manifest')
-    };
-
-    const pad2 = (n) => String(n).padStart(2, '0');
-
-    function formatDateTime(d = new Date()) {
-      return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
-    }
-
-    function isFullscreenActive() {
-      return Boolean(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement ||
-        window.matchMedia?.('(display-mode: standalone)')?.matches ||
-        window.matchMedia?.('(display-mode: fullscreen)')?.matches ||
-        navigator.standalone === true
-      );
-    }
-
-    function enterFullscreen() {
-      if (isFullscreenActive()) return Promise.resolve();
-      const el = document.documentElement;
-      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
-      if (!req) return Promise.resolve();
-      try {
-        const p = req.call(el);
-        return p && typeof p.catch === 'function' ? p.catch(() => {}) : Promise.resolve();
-      } catch (_) {
-        return Promise.resolve();
-      }
-    }
-
-    function exitFullscreen() {
-      const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
-      if (!exit) return Promise.resolve();
-      try {
-        const p = exit.call(document);
-        return p && typeof p.catch === 'function' ? p.catch(() => {}) : Promise.resolve();
-      } catch (_) {
-        return Promise.resolve();
-      }
-    }
-
-    function showToast(msg) {
-      els.toast.textContent = msg;
-      els.toast.classList.add('show');
-      clearTimeout(state.toastTimer);
-      state.toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1500);
-    }
-
-    function triggerFlash() {
-      els.flash.classList.add('on');
-      requestAnimationFrame(() => requestAnimationFrame(() => els.flash.classList.remove('on')));
-    }
-
-    function showFocusAt(x, y) {
-      els.focusRing.style.left = `${x}px`;
-      els.focusRing.style.top = `${y}px`;
-      els.focusRing.classList.add('active');
-      clearTimeout(state.focusTimer);
-      state.focusTimer = setTimeout(() => els.focusRing.classList.remove('active'), 550);
-    }
-
-    function showZoomBadge(text) {
-      els.zoomBadge.textContent = text;
-      els.zoomBadge.classList.add('show');
-      clearTimeout(state.zoomBadgeTimer);
-      state.zoomBadgeTimer = setTimeout(() => els.zoomBadge.classList.remove('show'), 800);
-    }
-
-    function syncZoomPresets(z) {
-      els.zoomRail.querySelectorAll('.zoom-preset').forEach((btn) => {
-        const target = Number(btn.getAttribute('data-zoom'));
-        const isMatch = Math.abs(target - z) < 0.16 || (target === 1 && z >= 0.85 && z < 1.5);
-        btn.classList.toggle('active', isMatch);
-      });
-    }
-
-    function syncGpsChip(ok) {
-      els.gpsStatusChip.classList.remove('ok', 'warn');
-      if (state.offHighway) {
-        els.gpsStatusChip.textContent = 'FORA RODOVIA';
-        els.gpsStatusChip.classList.add('warn');
-      } else if (ok) {
-        const acc = typeof state.coords.accuracy === 'number' && Number.isFinite(state.coords.accuracy)
-          ? ` ±${Math.round(state.coords.accuracy)}m`
-          : '';
-        els.gpsStatusChip.textContent = `GPS OK${acc}`;
-        els.gpsStatusChip.classList.add('ok');
-      } else if (state.coords.lat !== null) {
-        els.gpsStatusChip.textContent = 'GPS MEMÓRIA';
-      } else {
-        els.gpsStatusChip.textContent = 'BUSCANDO GPS';
-      }
-    }
-
-    function renderHud(force = false) {
-      const kmStr = AgenteGPS.getKmText();
-      const cityStr = state.cityName || '--';
-      const addrStr = AgenteGPS.getRealAddressText();
-      const dtStr = formatDateTime();
-      const coordStr = AgenteGPS.getCoordText();
-      const ok = AgenteGPS.isGpsOk();
-      const showDot = Boolean(state.offHighway && state.offroadKmMode !== 'address_only');
-
-      const sig = `${kmStr}|${cityStr}|${addrStr}|${dtStr}|${coordStr}|${ok ? 1 : 0}|${showDot ? 1 : 0}|${state.offHighway ? 1 : 0}`;
-      if (!force && sig === state.lastHudSig) return;
-      state.lastHudSig = sig;
-
-      els.gpsDot.classList.toggle('ok', ok);
-      syncGpsChip(ok);
-      els.hudKm.textContent = kmStr;
-      els.hudKm.style.display = kmStr ? '' : 'none';
-      els.hudOffroadDot.classList.toggle('show', showDot);
-      els.hudCity.textContent = cityStr;
-      els.hudAddress.textContent = addrStr ? `Endereço: ${addrStr}` : '';
-      els.hudAddress.classList.toggle('show', Boolean(addrStr));
-      els.hudDt.textContent = dtStr;
-      els.hudCoord.textContent = coordStr;
-
-      els.kmDispValue.textContent = kmStr;
-      els.kmDispValue.style.display = kmStr ? '' : 'none';
-      els.kmDispOffroadDot.classList.toggle('show', showDot);
-      els.kmDispCity.textContent = cityStr;
-      els.kmDispAddress.textContent = addrStr ? `Endereço: ${addrStr}` : '';
-      els.kmDispAddress.classList.toggle('show', Boolean(addrStr));
-      els.kmDispDt.textContent = dtStr;
-      els.kmDispCoord.textContent = coordStr;
-
-      SuperAgenteTelaInicial.enforceHomeScreenLaw('hud_atualizado');
-    }
-
-    function syncGalleryThumb() {
-      const n = state.photos.length;
-      els.galleryCountPill.textContent = String(n);
-      if (state.lastThumbUrl) {
-        URL.revokeObjectURL(state.lastThumbUrl);
-        state.lastThumbUrl = '';
-      }
-      if (n > 0) {
-        const last = state.photos[n - 1];
-        const url = URL.createObjectURL(last.blob);
-        state.lastThumbUrl = url;
-        els.galleryThumbImg.src = url;
-        els.btnGalleryThumb.classList.add('has-photo');
-      } else {
-        els.galleryThumbImg.removeAttribute('src');
-        els.btnGalleryThumb.classList.remove('has-photo');
-      }
-    }
-
-    function syncMemoryUi() {
-      const n = state.photos.length;
-      els.zapBadge.textContent = String(n);
-      els.zapBadge.classList.toggle('show', n > 0);
-      els.btnZap.disabled = n === 0 || state.sendingQueue;
-      els.btnSaveQuick.disabled = n === 0 || state.savingGallery;
-      syncGalleryThumb();
-      if (els.batchDrawer.classList.contains('show')) renderBatchDrawer();
-    }
-
-    function renderBatchDrawer() {
-      const n = state.photos.length;
-      els.batchCountTitle.textContent = String(n);
-      els.btnBatchSaveGallery.disabled = n === 0 || state.savingGallery;
-      els.btnBatchSendNow.disabled = n === 0 || state.sendingQueue;
-      els.btnBatchSaveGallery.textContent = n === 1 ? 'SALVAR 1 FOTO' : `SALVAR ${n} FOTOS`;
-      els.btnBatchSendNow.textContent = n === 1 ? 'ENVIAR NO WHATSAPP' : `ENVIAR ${n} FOTOS`;
-      els.batchGrid.innerHTML = '';
-
-      state.photos.forEach((p, idx) => {
-        const card = document.createElement('div');
-        card.className = 'batch-item';
-
-        const img = document.createElement('img');
-        const url = URL.createObjectURL(p.blob);
-        img.src = url;
-        img.alt = p.kmText || `Foto ${idx + 1}`;
-        img.onload = () => URL.revokeObjectURL(url);
-
-        const indexBadge = document.createElement('div');
-        indexBadge.className = 'batch-item-index';
-        indexBadge.textContent = `#${idx + 1}`;
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'batch-item-del';
-        delBtn.textContent = '×';
-        delBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          AgenteCriticoOrquestrador.order('FILA', 'REMOVE_SINGLE', p.id, 'Exclusão individual na gaveta');
-        });
-
-        const meta = document.createElement('div');
-        meta.className = 'batch-item-meta';
-        const timeOnly = (p.dtText || '').split(' ')[1] || p.dtText || '';
-        meta.innerHTML = `${p.kmText || `Foto ${idx + 1}`}<small>${timeOnly}</small>`;
-
-        card.appendChild(img);
-        card.appendChild(indexBadge);
-        card.appendChild(delBtn);
-        card.appendChild(meta);
-        els.batchGrid.appendChild(card);
-      });
-    }
-
-    function renderCameraSettings(activeTrack = null) {
-      els.settingsCamList.innerHTML = '';
-      const activeId = activeTrack?.getSettings?.().deviceId || state.selectedDeviceId || '';
-
-      if (state.cameras.length) {
-        state.cameras.forEach((cam, idx) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = `cam-option-btn${cam.deviceId === activeId ? ' active' : ''}`;
-          btn.textContent = `${idx + 1}. ${cam.label}`;
-          btn.addEventListener('click', async () => {
-            state.manualCameraSelection = true;
-            state.selectedDeviceId = cam.deviceId;
-            els.settingsModal.classList.remove('show');
-            await AgenteCamera.startCamera(cam.deviceId, false);
-          });
-          els.settingsCamList.appendChild(btn);
-        });
-        return;
-      }
-
-      ['environment', 'user'].forEach((mode, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `cam-option-btn${state.facingMode === mode && !state.manualCameraSelection ? ' active' : ''}`;
-        btn.textContent = idx === 0 ? '1. Câmera traseira' : '2. Câmera frontal';
-        btn.addEventListener('click', async () => {
-          state.manualCameraSelection = false;
-          state.selectedDeviceId = '';
-          state.facingMode = mode;
-          els.settingsModal.classList.remove('show');
-          await AgenteCamera.startCamera('', false);
-        });
-        els.settingsCamList.appendChild(btn);
-      });
-    }
-
-    function syncSettingsUi() {
-      els.btnToggleRealAddress.classList.toggle('active', state.showRealAddress);
-      els.realAddressStateLabel.textContent = state.showRealAddress ? 'ATIVADO' : 'ATIVAR';
-      els.offroadKmOptions.querySelectorAll('.mode-choice-btn').forEach((b) => {
-        b.classList.toggle('active', b.getAttribute('data-offroad-km') === state.offroadKmMode);
-      });
-      els.btnToggleKmDisplay.classList.toggle('active', state.kmDisplayMode);
-      els.kmDisplayStateLabel.textContent = state.kmDisplayMode ? 'ATIVADO' : 'ATIVAR';
-      document.body.classList.toggle('km-display-mode', state.kmDisplayMode);
-      renderHud(true);
-    }
-
-    async function requestWakeLockSafe() {
-      try {
-        if ('wakeLock' in navigator && (!state.wakeLockSentinel || state.wakeLockSentinel.released)) {
-          state.wakeLockSentinel = await navigator.wakeLock.request('screen');
-        }
-      } catch (_) {}
-    }
-
-    async function releaseWakeLockSafe() {
-      try {
-        await state.wakeLockSentinel?.release?.();
-      } catch (_) {}
-      state.wakeLockSentinel = null;
-    }
-
-    async function setKmDisplay(on) {
-      state.kmDisplayMode = Boolean(on);
-      syncSettingsUi();
-      els.settingsModal.classList.remove('show');
-      if (on) {
-        await requestWakeLockSafe();
-        await enterFullscreen();
-      } else {
-        await releaseWakeLockSafe();
-      }
-      SuperAgenteTelaInicial.enforceHomeScreenLaw('modo_mostrador_km');
-    }
-
-    function executeOrder(command, payload) {
-      switch (command) {
-        case 'TOAST':
-          if (payload) showToast(String(payload));
-          return true;
-        case 'SYNC_SETTINGS':
-          syncSettingsUi();
-          return true;
-        case 'SYNC_MEMORY':
-          syncMemoryUi();
-          return true;
-        case 'CLOSE_DRAWER':
-          els.batchDrawer.classList.remove('show');
-          return true;
-        case 'ENSURE_WAKELOCK':
-          requestWakeLockSafe();
-          return true;
-        default:
-          return false;
-      }
-    }
-
-    let deferredInstall = null;
-    const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone === true;
-
-    function syncInstallCard() {
-      if (isStandalone) {
-        els.installHighlightCard.classList.add('installed');
-        els.installCardTitle.textContent = 'Atalho já instalado';
-        els.installCardSub.textContent = 'Aplicativo aberto pela tela inicial.';
-        els.btnInstallApp.textContent = 'ATALHO ATIVO';
-      } else {
-        els.installHighlightCard.classList.remove('installed');
-        els.installCardTitle.textContent = 'Atalho na Tela Inicial';
-        els.installCardSub.textContent = deferredInstall ? 'Instalar com 1 toque na tela inicial.' : 'Adicione o atalho pelo menu do navegador.';
-        els.btnInstallApp.textContent = deferredInstall ? 'INSTALAR AGORA' : 'BAIXAR ATALHO NA TELA INICIAL';
-      }
-    }
-
-    function bindEvents() {
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstall = e;
-        syncInstallCard();
-      });
-
-      window.addEventListener('resize', () => {
-        SuperAgenteTelaInicial.enforceHomeScreenLaw('redimensionamento_tela');
-      });
-
-      els.btnInstallApp.addEventListener('click', async () => {
-        if (deferredInstall) {
-          deferredInstall.prompt();
-          await deferredInstall.userChoice.catch(() => null);
-          deferredInstall = null;
-          syncInstallCard();
-          return;
-        }
-        showToast(/iphone|ipad|ipod/i.test(navigator.userAgent) ? 'Compartilhar → Adicionar à Tela de Início' : 'Menu (⋮) → Adicionar à tela inicial');
-      });
-
-      if (els.manifestLink) {
-        const manifestBlob = new Blob([JSON.stringify({
-          name: 'KM Câmera',
-          short_name: 'KM Câmera',
-          start_url: window.location.href,
-          display: 'fullscreen',
-          background_color: '#000000',
-          theme_color: '#000000'
-        })], { type: 'application/manifest+json' });
-        els.manifestLink.setAttribute('href', URL.createObjectURL(manifestBlob));
-      }
-
-      document.addEventListener('DOMContentLoaded', () => enterFullscreen());
-      window.addEventListener('load', () => {
-        enterFullscreen();
-        SuperAgenteTelaInicial.commandSubordinates('load');
-      });
-      document.addEventListener('pointerdown', () => {
-        if (!state.fullscreenBootDone) {
-          state.fullscreenBootDone = true;
-          enterFullscreen();
-        }
-      }, { passive: true });
-
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          SuperAgenteTelaInicial.commandSubordinates('resume');
-          AgenteUI.renderHud(true);
-        }
-      });
-
-      els.btnSwitchCamTop.addEventListener('click', async () => {
-        enterFullscreen();
-        state.manualCameraSelection = false;
-        state.selectedDeviceId = '';
-        state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
-        await AgenteCamera.startCamera('', false);
-        SuperAgenteTelaInicial.enforceHomeScreenLaw('troca_camera');
-      });
-
-      els.btnGalleryThumb.addEventListener('click', () => {
-        enterFullscreen();
-        if (state.photos.length) {
-          renderBatchDrawer();
-          els.batchDrawer.classList.add('show');
-        } else {
-          showToast('Nenhuma foto na fila');
-        }
-      });
-
-      els.btnSaveQuick.addEventListener('click', () => {
-        enterFullscreen();
-        if (state.photos.length) AgenteFila.saveQueueToGallery();
-      });
-
-      els.btnSnap.addEventListener('click', () => {
-        enterFullscreen();
-        AgenteCamera.capturePhoto();
-      });
-
-      els.btnZap.addEventListener('click', () => {
-        enterFullscreen();
-        if (state.photos.length) AgenteWhatsApp.shareQueue();
-      });
-
-      els.btnCloseBatch.addEventListener('click', () => els.batchDrawer.classList.remove('show'));
-      els.btnBatchClearAll.addEventListener('click', () => {
-        AgenteCriticoOrquestrador.order('FILA', 'CLEAR_ALL', null, 'Limpeza solicitada na gaveta');
-      });
-      els.btnBatchSaveGallery.addEventListener('click', () => AgenteFila.saveQueueToGallery());
-      els.btnBatchSendNow.addEventListener('click', () => AgenteWhatsApp.shareQueue());
-
-      els.btnSettingsIcon.addEventListener('click', async () => {
-        enterFullscreen();
-        syncInstallCard();
-        syncSettingsUi();
-        await AgenteCamera.refreshCameraList(state.videoTrack);
-        els.settingsModal.classList.add('show');
-      });
-
-      els.btnCloseSettings.addEventListener('click', () => els.settingsModal.classList.remove('show'));
-
-      els.btnToggleRealAddress.addEventListener('click', () => {
-        state.showRealAddress = !state.showRealAddress;
-        syncSettingsUi();
-        if (state.showRealAddress && state.coords.lat !== null) {
-          AgenteGPS.updateCityFromApi(state.coords.lat, state.coords.lon, true);
-        }
-      });
-
-      els.offroadKmOptions.addEventListener('click', (e) => {
-        const btn = e.target.closest('.mode-choice-btn');
-        if (!btn) return;
-        state.offroadKmMode = btn.getAttribute('data-offroad-km');
-        if (state.offroadKmMode === 'address_only') state.showRealAddress = true;
-        syncSettingsUi();
-        if (state.coords.lat !== null) AgenteGPS.updateCityFromApi(state.coords.lat, state.coords.lon, true);
-      });
-
-      els.btnToggleKmDisplay.addEventListener('click', () => setKmDisplay(!state.kmDisplayMode));
-      els.btnDispFullscreen.addEventListener('click', () => enterFullscreen());
-      els.btnDispExit.addEventListener('click', () => setKmDisplay(false));
-
-      els.btnStartNow.addEventListener('click', async () => {
-        await enterFullscreen();
-        AgenteGPS.initGeolocation();
-        await AgenteCamera.startCamera(state.manualCameraSelection ? state.selectedDeviceId : null, false);
-        SuperAgenteTelaInicial.enforceHomeScreenLaw('ativacao_inicial');
-      });
-    }
-
-    return {
-      els,
-      formatDateTime,
-      isFullscreenActive,
-      enterFullscreen,
-      exitFullscreen,
-      showToast,
-      triggerFlash,
-      showFocusAt,
-      showZoomBadge,
-      syncZoomPresets,
-      renderHud,
-      syncMemoryUi,
-      renderBatchDrawer,
-      renderCameraSettings,
-      syncSettingsUi,
-      syncInstallCard,
-      executeOrder,
-      bindEvents
-    };
-  })();
-
-  // =========================================================================
-  // AGENTE GPS & RODOVIA
-  // =========================================================================
-  const AgenteGPS = (() => {
-    const RAD = Math.PI / 180;
-    const EARTH_R = 6371000;
-
-    const UF_MAP = {
-      'acre': 'AC', 'alagoas': 'AL', 'amapa': 'AP', 'amazonas': 'AM', 'bahia': 'BA',
-      'ceara': 'CE', 'distrito federal': 'DF', 'espirito santo': 'ES', 'goias': 'GO',
-      'maranhao': 'MA', 'mato grosso': 'MT', 'mato grosso do sul': 'MS', 'minas gerais': 'MG',
-      'para': 'PA', 'paraiba': 'PB', 'parana': 'PR', 'pernambuco': 'PE', 'piaui': 'PI',
-      'rio de janeiro': 'RJ', 'rio grande do norte': 'RN', 'rio grande do sul': 'RS',
-      'rondonia': 'RO', 'roraima': 'RR', 'santa catarina': 'SC', 'sao paulo': 'SP',
-      'sergipe': 'SE', 'tocantins': 'TO'
-    };
-
-    const parseNum = (v) => {
-      const raw = String(v ?? '').trim();
-      if (!raw) return NaN;
-      const s = raw.replace(/^km\s*/i, '').replace(/\s+/g, '');
-      if (/,\d+$/.test(s)) return Number(s.replace(/\./g, '').replace(',', '.'));
-      if (/\.\d{3}$/.test(s) && !/\.\d{1,2}$/.test(s)) return Number(s.replace(/\./g, ''));
-      return Number(s);
-    };
-
-    function quantizeKm(val) {
-      if (!Number.isFinite(val)) return NaN;
-      return Math.round(val / 0.005) * 0.005;
-    }
-
-    function formatKmNumber(val) {
-      if (!Number.isFinite(val)) return '';
-      return (Math.round(val * 100) / 100).toFixed(2).replace('.', ',');
-    }
-
-    function getKmText() {
-      if (state.offHighway) {
-        if (state.offroadKmMode === 'address_only') return '';
-        if (state.offroadKmMode === 'only_label') return 'Fora da rodovia';
-        if (typeof state.gpsKm === 'number' && Number.isFinite(state.gpsKm)) return `KM ${formatKmNumber(state.gpsKm)}`;
-        return 'Fora da rodovia';
-      }
-      if (typeof state.gpsKm === 'number' && Number.isFinite(state.gpsKm)) return `KM ${formatKmNumber(state.gpsKm)}`;
-      return 'KM --';
-    }
-
-    function getRealAddressText() {
-      if (!state.offHighway) return '';
-      if (!state.showRealAddress && state.offroadKmMode !== 'address_only') return '';
-      return state.streetAddress || '';
-    }
-
-    function getCoordText() {
-      if (state.coords.lat === null || state.coords.lon === null) return 'Coord: --';
-      const acc = typeof state.coords.accuracy === 'number' && Number.isFinite(state.coords.accuracy)
-        ? ` (±${Math.round(state.coords.accuracy)}m)`
-        : '';
-      return `${state.coords.lat.toFixed(6)}, ${state.coords.lon.toFixed(6)}${acc}`;
-    }
-
-    function isGpsOk() {
-      return state.coords.lat !== null &&
-        state.coords.lon !== null &&
-        state.coords.updatedAt &&
-        (Date.now() - state.coords.updatedAt) <= 15000 &&
-        !(typeof state.coords.accuracy === 'number' && state.coords.accuracy > 100);
-    }
-
-    function splitCsvLine(line, sep) {
-      const out = [];
-      let cur = '';
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-          else inQuotes = !inQuotes;
-        } else if (ch === sep && !inQuotes) {
-          out.push(cur.trim());
-          cur = '';
-        } else cur += ch;
-      }
-      out.push(cur.trim());
+      const last = pts[pts.length - 1];
+      const prev = out[out.length - 1];
+      if (Math.hypot(last.x - prev.x, last.y - prev.y) > 2) out.push(last);
       return out;
-    }
+    },
 
-    function parseCsv(text) {
-      if (!text) return [];
-      if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
-      const lines = text.split(/\r?\n/).filter((l) => l.trim());
-      if (!lines.length) return [];
-      const sep = lines[0].includes(';') ? ';' : ',';
-      const headers = splitCsvLine(lines.shift(), sep).map((h) => h.trim().toLowerCase());
-      const iKm = headers.findIndex((h) => h === 'km' || h.includes('km'));
-      const iLat = headers.findIndex((h) => h === 'lat' || h === 'latitude' || h.includes('lat'));
-      const iLon = headers.findIndex((h) => h === 'lon' || h === 'long' || h === 'longitude' || h.includes('lon'));
-      if (iKm < 0 || iLat < 0 || iLon < 0) return [];
+    countEstimatedPosts(strokes) {
+      let totalPosts = 0;
+      for (const s of strokes || []) {
+        if (!s || s.length < 2) continue;
+        let len = 0;
+        for (let i = 1; i < s.length; i++) len += Math.hypot(s[i].x - s[i - 1].x, s[i].y - s[i - 1].y);
+        totalPosts += Math.max(2, Math.round(len / 34) + 1);
+      }
+      return totalPosts;
+    },
 
-      const pts = [];
-      for (let i = 0; i < lines.length; i++) {
-        const r = splitCsvLine(lines[i], sep);
-        const km = parseNum(r[iKm]);
-        const lat = parseNum(r[iLat]);
-        const lon = parseNum(r[iLon]);
-        if (Number.isFinite(km) && Number.isFinite(lat) && Number.isFinite(lon)) {
-          pts.push({ km, lat, lon });
+    drawGuardrail(ctx, points, baseRefPx = 1000, compact = false) {
+      if (!points || points.length < 2) return;
+      const u = Math.max(7, baseRefPx * (compact ? 0.014 : 0.011));
+      const pts = this.smooth(points, Math.max(5, u * 0.65));
+      if (pts.length < 2) return;
+
+      const railH = Math.max(compact ? 7 : 9, u * (compact ? 0.85 : 0.72));
+      const postSpacing = Math.max(16, u * 2.2);
+
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Faixa de sombra / atenção de cravação no solo
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y + railH * 0.65);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + railH * 0.65);
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.28)';
+      ctx.lineWidth = railH * 0.62;
+      ctx.stroke();
+      ctx.restore();
+
+      // Postes de cravação ao longo do traçado (críticos para conferência de fibra)
+      let acc = 0;
+      const postW = Math.max(3, railH * 0.28);
+      const postH = railH * 1.25;
+      const drawPost = (pt) => {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(pt.x - postW * 0.65, pt.y - postH * 0.3, postW * 1.3, postH * 1.1);
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(pt.x - postW * 0.4, pt.y - postH * 0.22, postW * 0.8, postH * 0.92);
+      };
+
+      drawPost(pts[0]);
+      for (let i = 1; i < pts.length; i++) {
+        acc += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        if (acc >= postSpacing || i === pts.length - 1) {
+          acc = 0;
+          drawPost(pts[i]);
         }
       }
-      pts.sort((a, b) => a.km - b.km);
-      return pts;
+
+      // Lâmina metálica fina
+      const trace = (dy) => {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y + dy);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + dy);
+      };
+
+      trace(0);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = railH + Math.max(1.5, railH * 0.2);
+      ctx.stroke();
+
+      trace(0);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = railH;
+      ctx.stroke();
+
+      trace(-railH * 0.24);
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = Math.max(1.2, railH * 0.14);
+      ctx.stroke();
+
+      trace(railH * 0.24);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = Math.max(1.2, railH * 0.14);
+      ctx.stroke();
+
+      // Marcadores de INÍCIO e FIM
+      const tagFont = Math.max(9, Math.round(u * 0.78));
+      ctx.font = `800 ${tagFont}px sans-serif`;
+
+      const drawEndTag = (pt, text, accent) => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, Math.max(4.5, railH * 0.45), 0, Math.PI * 2);
+        ctx.fillStyle = accent;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#000';
+        ctx.stroke();
+
+        const tw = ctx.measureText(text).width;
+        const bw = tw + tagFont * 0.9;
+        const bh = tagFont + tagFont * 0.55;
+        const bx = Math.min(ctx.canvas.width - bw - 4, Math.max(4, pt.x - bw * 0.5));
+        const by = Math.max(4, pt.y - railH - bh - 5);
+        ctx.fillStyle = 'rgba(10, 12, 16, 0.9)';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(bx, by, bw, bh);
+        ctx.fillStyle = accent;
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + tagFont * 0.45, by + bh * 0.5);
+        ctx.restore();
+      };
+
+      drawEndTag(pts[0], 'INÍCIO', '#ffd600');
+      drawEndTag(pts[pts.length - 1], 'FIM', '#38bdf8');
+      ctx.restore();
+    },
+
+    drawSondagemPins(ctx, pins, baseRefPx = 1000) {
+      if (!Array.isArray(pins) || !pins.length) return;
+      const u = Math.max(8, baseRefPx * 0.012);
+      const r = Math.max(6, u * 0.65);
+      const font = Math.max(9, Math.round(u * 0.75));
+
+      ctx.save();
+      ctx.font = `800 ${font}px sans-serif`;
+      pins.forEach((p, idx) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#ef4444';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        const label = `SONDAGEM #${idx + 1}`;
+        const tw = ctx.measureText(label).width;
+        const bw = tw + font * 0.8;
+        const bh = font + font * 0.5;
+        const bx = Math.min(ctx.canvas.width - bw - 4, Math.max(4, p.x + r + 4));
+        const by = Math.min(ctx.canvas.height - bh - 4, Math.max(4, p.y - bh * 0.5));
+
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.92)';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = '#fca5a5';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, bx + font * 0.4, by + bh * 0.5);
+      });
+      ctx.restore();
+    },
+
+    formatSurveyMessage(records) {
+      return records.map((r, idx) => {
+        const prefix = records.length > 1 ? `TRECHO ${idx + 1}: ` : '';
+        const alvo = r.applyTarget === 'map' ? 'Mapa' : (r.applyTarget === 'photo' ? 'Foto' : 'Foto + Mapa');
+        return [
+          `${prefix}SONDAGEM PRÉVIA DE DEFESA METÁLICA (${alvo})`,
+          `Local: ${r.kmText} | ${r.coordText}`,
+          `Data/Hora: ${r.dtText}`,
+          `Estimativa de postes no traçado: ~${r.postCount} | Pontos de sondagem: ${r.pinCount}`,
+          `ATENÇÃO FIBRA ÓPTICA: Verificar interferência antes de liberar cravação de postes/lâmina.`
+        ].join('\n');
+      }).join('\n\n');
     }
+  };
 
-    function distanceMeters(la1, lo1, la2, lo2) {
-      const dLat = (la2 - la1) * RAD;
-      const dLon = (lo2 - lo1) * RAD;
-      const a = Math.sin(dLat * 0.5) ** 2 + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * Math.sin(dLon * 0.5) ** 2;
-      return 2 * EARTH_R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  // =========================================================================
+  // TELA CHEIA & MAPA DE SONDAGEM
+  // =========================================================================
+  const TelaCheia = {
+    enter() {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      try { req?.call(el)?.catch?.(() => {}); } catch (_) {}
+    },
+    sizeFullScreen() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      els.editorCanvas.width = Math.round(Math.max(1, window.innerWidth) * dpr);
+      els.editorCanvas.height = Math.round(Math.max(1, window.innerHeight) * dpr);
+    },
+    getDrawBox(cw, ch, iw, ih) {
+      const scale = Math.min(cw / iw, ch / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      return { dx: (cw - dw) * 0.5, dy: (ch - dh) * 0.5, dw, dh, scale };
     }
+  };
 
-    function buildSpatialIndex(list) {
-      state.kmGrid.clear();
-      for (let i = 0; i < list.length; i++) {
-        const item = list[i];
-        const key = `${Math.floor(item.lat / GRID_DEG)}_${Math.floor(item.lon / GRID_DEG)}`;
-        let bucket = state.kmGrid.get(key);
-        if (!bucket) { bucket = []; state.kmGrid.set(key, bucket); }
-        bucket.push(item);
-      }
-    }
+  const MapaSatelite = {
+    latLonToTile(lat, lon, z) {
+      const r = lat * RAD;
+      const n = Math.pow(2, z);
+      return {
+        x: ((lon + 180) / 360) * n,
+        y: ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n
+      };
+    },
+    async buildMapImage(coords, strokes, pins, kmText, dtText) {
+      const size = 720;
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d', { alpha: false });
+      ctx.fillStyle = '#0d1520';
+      ctx.fillRect(0, 0, size, size);
 
-    function refineKmBetweenNeighbors(lat, lon, centerKm) {
-      if (!state.kmDb.length || typeof centerKm !== 'number') return centerKm;
-      let idx = -1;
-      let minDiff = Infinity;
-      for (let i = 0; i < state.kmDb.length; i++) {
-        const diff = Math.abs(state.kmDb[i].km - centerKm);
-        if (diff < minDiff) { minDiff = diff; idx = i; }
-      }
-      if (idx < 0) return centerKm;
+      if (coords && typeof coords.lat === 'number' && typeof coords.lon === 'number') {
+        const zoom = 19;
+        const tileSize = 256;
+        const center = this.latLonToTile(coords.lat, coords.lon, zoom);
+        const cx = center.x * tileSize;
+        const cy = center.y * tileSize;
+        const maxIdx = Math.pow(2, zoom);
+        const tasks = [];
 
-      let bestKm = centerKm;
-      let bestDist = distanceMeters(lat, lon, state.kmDb[idx].lat, state.kmDb[idx].lon);
-
-      const neighbors = [idx - 1, idx + 1].filter((n) => n >= 0 && n < state.kmDb.length);
-      for (const n of neighbors) {
-        const a = state.kmDb[idx];
-        const b = state.kmDb[n];
-        const segLen = distanceMeters(a.lat, a.lon, b.lat, b.lon);
-        if (segLen > 1 && segLen < 2500) {
-          const dA = distanceMeters(lat, lon, a.lat, a.lon);
-          const dB = distanceMeters(lat, lon, b.lat, b.lon);
-          const ratio = Math.min(1, Math.max(0, (dA * dA - dB * dB + segLen * segLen) / (2 * segLen * segLen)));
-          const interpKm = a.km + (b.km - a.km) * ratio;
-          const interpLat = a.lat + (b.lat - a.lat) * ratio;
-          const interpLon = a.lon + (b.lon - a.lon) * ratio;
-          const dInterp = distanceMeters(lat, lon, interpLat, interpLon);
-          if (dInterp < bestDist) {
-            bestDist = dInterp;
-            bestKm = interpKm;
+        for (let ty = Math.floor((cy - size * 0.5) / tileSize); ty <= Math.floor((cy + size * 0.5) / tileSize); ty++) {
+          for (let tx = Math.floor((cx - size * 0.5) / tileSize); tx <= Math.floor((cx + size * 0.5) / tileSize); tx++) {
+            const wx = ((tx % maxIdx) + maxIdx) % maxIdx;
+            if (ty < 0 || ty >= maxIdx) continue;
+            const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${wx}`;
+            const dx = Math.round(size * 0.5 + (tx * tileSize - cx));
+            const dy = Math.round(size * 0.5 + (ty * tileSize - cy));
+            tasks.push(new Promise((res) => {
+              const img = new Image();
+              img.crossOrigin = 'anonymous';
+              const t = setTimeout(() => res(), 2000);
+              img.onload = () => { clearTimeout(t); ctx.drawImage(img, dx, dy, tileSize, tileSize); res(); };
+              img.onerror = () => { clearTimeout(t); res(); };
+              img.src = url;
+            }));
           }
         }
+        await Promise.all(tasks);
       }
-      return bestKm;
-    }
 
-    function updateNearestKm() {
-      if (!state.kmDb.length || state.coords.lat === null || state.coords.lon === null) return;
-      const lat = state.coords.lat;
-      const lon = state.coords.lon;
-      const cx = Math.floor(lat / GRID_DEG);
-      const cy = Math.floor(lon / GRID_DEG);
+      ctx.beginPath();
+      ctx.arc(size * 0.5, size * 0.5, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#22c55e';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#000';
+      ctx.stroke();
 
-      let bestDist = Infinity;
-      let bestKm = null;
-      let foundInCell = false;
+      const dispW = Math.max(1, els.editorCanvas.width);
+      const dispH = Math.max(1, els.editorCanvas.height);
 
-      for (let dx = -2; dx <= 2; dx++) {
-        for (let dy = -2; dy <= 2; dy++) {
-          const b = state.kmGrid.get(`${cx + dx}_${cy + dy}`);
-          if (!b) continue;
-          foundInCell = true;
-          for (let i = 0; i < b.length; i++) {
-            const pt = b[i];
-            const d = distanceMeters(lat, lon, pt.lat, pt.lon);
-            if (d < bestDist) { bestDist = d; bestKm = pt.km; }
-          }
+      if (Array.isArray(strokes)) {
+        for (const s of strokes) {
+          const mapped = s.map((p) => ({
+            x: Math.min(size - 24, Math.max(24, (p.x / dispW) * size)),
+            y: Math.min(size - 24, Math.max(24, (p.y / dispH) * size))
+          }));
+          AgenteSondagemDefensa.drawGuardrail(ctx, mapped, size, true);
         }
       }
 
-      if (!foundInCell) {
-        for (let i = 0; i < state.kmDb.length; i++) {
-          const pt = state.kmDb[i];
-          const d = distanceMeters(lat, lon, pt.lat, pt.lon);
+      if (Array.isArray(pins) && pins.length) {
+        const mappedPins = pins.map((p) => ({
+          x: Math.min(size - 24, Math.max(24, (p.x / dispW) * size)),
+          y: Math.min(size - 24, Math.max(24, (p.y / dispH) * size))
+        }));
+        AgenteSondagemDefensa.drawSondagemPins(ctx, mappedPins, size);
+      }
+
+      ctx.fillStyle = 'rgba(10, 12, 16, 0.88)';
+      ctx.fillRect(14, size - 80, size - 28, 66);
+      ctx.strokeStyle = 'rgba(249, 115, 22, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(14, size - 80, size - 28, 66);
+
+      ctx.fillStyle = '#ffd600';
+      ctx.font = '800 17px sans-serif';
+      ctx.fillText(`DEFESA / SONDAGEM FIBRA • ${kmText || 'KM --'}`, 24, size - 54);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 13px sans-serif';
+      ctx.fillText(`${dtText || ''} • Coord: ${coords?.lat != null ? `${coords.lat.toFixed(6)}, ${coords.lon.toFixed(6)}` : '--'}`, 24, size - 28);
+
+      return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.92));
+    }
+  };
+
+  // =========================================================================
+  // GPS, CÂMERA & FILA
+  // =========================================================================
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const formatDateTime = (d = new Date()) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1600);
+  }
+
+  function distanceMeters(la1, lo1, la2, lo2) {
+    const dLat = (la2 - la1) * RAD;
+    const dLon = (lo2 - lo1) * RAD;
+    const a = Math.sin(dLat * 0.5) ** 2 + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * Math.sin(dLon * 0.5) ** 2;
+    return 2 * EARTH_R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function formatKm(val) {
+    if (typeof val !== 'number' || !Number.isFinite(val)) return 'KM --';
+    return `KM ${(Math.round(val * 100) / 100).toFixed(2).replace('.', ',')}`;
+  }
+
+  function getCoordText() {
+    if (state.coords.lat === null || state.coords.lon === null) return 'Coord: --';
+    const acc = typeof state.coords.accuracy === 'number' && Number.isFinite(state.coords.accuracy) ? ` (±${Math.round(state.coords.accuracy)}m)` : '';
+    return `${state.coords.lat.toFixed(6)}, ${state.coords.lon.toFixed(6)}${acc}`;
+  }
+
+  function updateNearestKm() {
+    if (!state.kmDb.length || state.coords.lat === null || state.coords.lon === null) return;
+    const cx = Math.floor(state.coords.lat / GRID_DEG);
+    const cy = Math.floor(state.coords.lon / GRID_DEG);
+    let bestDist = Infinity;
+    let bestKm = null;
+    for (let dx = -2; dx <= 2; dx++) {
+      for (let dy = -2; dy <= 2; dy++) {
+        const b = state.kmGrid.get(`${cx + dx}_${cy + dy}`);
+        if (!b) continue;
+        for (const pt of b) {
+          const d = distanceMeters(state.coords.lat, state.coords.lon, pt.lat, pt.lon);
           if (d < bestDist) { bestDist = d; bestKm = pt.km; }
         }
       }
-
-      if (bestKm !== null) {
-        const refined = refineKmBetweenNeighbors(lat, lon, bestKm);
-        state.gpsKm = quantizeKm(refined);
-        state.offHighway = bestDist > 800;
-        if (state.offHighway) updateCityFromApi(lat, lon, true);
-        AgenteUI.renderHud();
-      }
     }
-
-    function initKmDatabase() {
-      fetch(`SNVBR116SPRJ.csv?v=${Date.now()}`, { cache: 'no-store' })
-        .then((res) => (res.ok ? res.text() : ''))
-        .then((text) => {
-          state.kmDb = parseCsv(text);
-          if (state.kmDb.length) {
-            buildSpatialIndex(state.kmDb);
-            updateNearestKm();
-          }
-        })
-        .catch(() => {});
+    if (bestKm !== null) {
+      state.gpsKm = Math.round(bestKm / 0.005) * 0.005;
+      state.offHighway = bestDist > 800;
     }
+  }
 
-    function normalizeStateUf(rawState, isoCode) {
-      if (isoCode && /^BR-[A-Z]{2}$/i.test(isoCode)) return isoCode.split('-')[1].toUpperCase();
-      if (!rawState) return '';
-      const s = String(rawState).trim();
-      if (/^[A-Za-z]{2}$/.test(s)) return s.toUpperCase();
-      const norm = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-      return UF_MAP[norm] || s;
-    }
-
-    function readGeoCacheIdb(key) {
-      return new Promise((resolve) => {
-        if (!state.db || !state.db.objectStoreNames.contains(GEO_STORE_NAME)) return resolve(null);
-        try {
-          const tx = state.db.transaction(GEO_STORE_NAME, 'readonly');
-          const req = tx.objectStore(GEO_STORE_NAME).get(key);
-          req.onsuccess = () => resolve(req.result || null);
-          req.onerror = () => resolve(null);
-        } catch (_) { resolve(null); }
-      });
-    }
-
-    function writeGeoCacheIdb(key, payload) {
-      if (!state.db || !state.db.objectStoreNames.contains(GEO_STORE_NAME)) return;
-      try {
-        const tx = state.db.transaction(GEO_STORE_NAME, 'readwrite');
-        tx.objectStore(GEO_STORE_NAME).put({ key, ...payload, savedAt: Date.now() });
-      } catch (_) {}
-    }
-
-    async function updateCityFromApi(lat, lon, forceDetail = false) {
-      if (typeof lat !== 'number' || typeof lon !== 'number') return;
-      const needAddr = Boolean(forceDetail || (state.offHighway && (state.showRealAddress || state.offroadKmMode === 'address_only')));
-      const prec = needAddr ? 4 : 3;
-      const key = `${lat.toFixed(prec)}_${lon.toFixed(prec)}_${needAddr ? 'addr' : 'city'}`;
-
-      if (state.cityCache.has(key)) {
-        const c = state.cityCache.get(key);
-        if (c.city) state.cityName = c.city;
-        if (needAddr && c.street) state.streetAddress = c.street;
-        AgenteUI.renderHud();
-        return;
-      }
-
-      const idbHit = await readGeoCacheIdb(key);
-      if (idbHit && (idbHit.city || idbHit.street)) {
-        state.cityCache.set(key, { city: idbHit.city || '', street: idbHit.street || '' });
-        if (idbHit.city) state.cityName = idbHit.city;
-        if (needAddr && idbHit.street) state.streetAddress = idbHit.street;
-        AgenteUI.renderHud();
-        if (Date.now() - (idbHit.savedAt || 0) < 86400000) return;
-      }
-
-      const now = Date.now();
-      if (key === state.lastCityFetchKey && now - state.lastCityFetchAt < 4000) return;
-      state.lastCityFetchKey = key;
-      state.lastCityFetchAt = now;
-
-      try {
-        const zoom = needAddr ? 18 : 10;
-        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&zoom=${zoom}&addressdetails=1&accept-language=pt-BR`;
-        const resp = await fetch(url, { headers: { Accept: 'application/json' } });
-        if (resp.ok) {
-          const data = await resp.json();
-          const addr = data?.address || {};
-          const city = addr.city || addr.town || addr.municipality || addr.village || addr.county || '';
-          const uf = normalizeStateUf(addr.state, addr['ISO3166-2-lvl4']);
-          const cityStr = city ? (uf ? `${city} - ${uf}` : city) : '';
-          const road = addr.road || addr.suburb || addr.neighbourhood || '';
-          const num = addr.house_number || '';
-          const streetStr = road && num ? `${road}, ${num}` : road;
-
-          const entry = { city: cityStr, street: streetStr };
-          state.cityCache.set(key, entry);
-          writeGeoCacheIdb(key, entry);
-          if (cityStr) state.cityName = cityStr;
-          if (needAddr && streetStr) state.streetAddress = streetStr;
-          AgenteUI.renderHud();
+  function initKmDb() {
+    fetch(`SNVBR116SPRJ.csv?v=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.text() : ''))
+      .then((txt) => {
+        if (!txt) return;
+        const lines = txt.split(/\r?\n/).filter((l) => l.trim());
+        if (!lines.length) return;
+        const sep = lines[0].includes(';') ? ';' : ',';
+        const h = lines.shift().split(sep).map((x) => x.trim().toLowerCase());
+        const iKm = h.findIndex((x) => x.includes('km'));
+        const iLat = h.findIndex((x) => x.includes('lat'));
+        const iLon = h.findIndex((x) => x.includes('lon'));
+        if (iKm < 0 || iLat < 0 || iLon < 0) return;
+        const pts = [];
+        for (const line of lines) {
+          const cols = line.split(sep);
+          const km = Number(String(cols[iKm] || '').replace(',', '.'));
+          const lat = Number(String(cols[iLat] || '').replace(',', '.'));
+          const lon = Number(String(cols[iLon] || '').replace(',', '.'));
+          if (Number.isFinite(km) && Number.isFinite(lat) && Number.isFinite(lon)) pts.push({ km, lat, lon });
         }
-      } catch (_) {}
-    }
-
-    function initGeolocation() {
-      if (!('geolocation' in navigator)) return;
-      if (state.geoWatchId !== null) navigator.geolocation.clearWatch(state.geoWatchId);
-      state.geoWatchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          const acc = pos.coords.accuracy;
-          if (typeof acc === 'number' && Number.isFinite(acc) && acc > 150 && state.coords.lat !== null) {
-            AgenteUI.renderHud();
-            return;
-          }
-          state.coords = {
-            lat: pos.coords.latitude,
-            lon: pos.coords.longitude,
-            accuracy: acc,
-            heading: typeof pos.coords.heading === 'number' && Number.isFinite(pos.coords.heading) ? pos.coords.heading : null,
-            updatedAt: Date.now()
-          };
-          updateNearestKm();
-          updateCityFromApi(state.coords.lat, state.coords.lon);
-          AgenteComposicao.renderCloseSatelliteCanvas(state.coords, MAP_HQ_SIZE, MAP_HQ_SIZE).catch(() => {});
-          AgenteUI.renderHud();
-        },
-        () => AgenteUI.renderHud(),
-        { enableHighAccuracy: true, maximumAge: 500, timeout: 8000 }
-      );
-    }
-
-    function executeOrder(command) {
-      if (command === 'FORCE_HUD') {
-        AgenteUI.renderHud(true);
-        return true;
-      }
-      return false;
-    }
-
-    return {
-      getKmText,
-      getRealAddressText,
-      getCoordText,
-      isGpsOk,
-      initKmDatabase,
-      updateCityFromApi,
-      initGeolocation,
-      executeOrder
-    };
-  })();
-
-  // =========================================================================
-  // AGENTE COMPOSIÇÃO & SATÉLITE
-  // =========================================================================
-  const AgenteComposicao = (() => {
-    const canvas = $('canvas');
-    const ctx = canvas.getContext('2d', { alpha: false });
-
-    function latLonToTile(lat, lon, zoom) {
-      const latRad = (lat * Math.PI) / 180;
-      const n = Math.pow(2, zoom);
-      return {
-        x: ((lon + 180) / 360) * n,
-        y: ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n
-      };
-    }
-
-    function readMapCacheIdb(key) {
-      return new Promise((resolve) => {
-        if (!state.db || !state.db.objectStoreNames.contains(TILE_STORE_NAME)) return resolve(null);
-        try {
-          const tx = state.db.transaction(TILE_STORE_NAME, 'readonly');
-          const req = tx.objectStore(TILE_STORE_NAME).get(key);
-          req.onsuccess = () => resolve(req.result?.blob || null);
-          req.onerror = () => resolve(null);
-        } catch (_) { resolve(null); }
-      });
-    }
-
-    function writeMapCacheIdb(key, blob) {
-      if (!state.db || !state.db.objectStoreNames.contains(TILE_STORE_NAME) || !blob) return;
-      try {
-        const tx = state.db.transaction(TILE_STORE_NAME, 'readwrite');
-        tx.objectStore(TILE_STORE_NAME).put({ key, blob, savedAt: Date.now() });
-      } catch (_) {}
-    }
-
-    async function renderCloseSatelliteCanvas(coords, w = MAP_HQ_SIZE, h = MAP_HQ_SIZE) {
-      if (!coords || typeof coords.lat !== 'number' || typeof coords.lon !== 'number') {
-        return null;
-      }
-      const cacheKey = `${coords.lat.toFixed(5)}_${coords.lon.toFixed(5)}_${w}x${h}`;
-      if (state.mapCache.has(cacheKey)) {
-        return state.mapCache.get(cacheKey);
-      }
-
-      const persistedBlob = await readMapCacheIdb(cacheKey);
-      if (persistedBlob) {
-        state.mapCache.set(cacheKey, persistedBlob);
-        return persistedBlob;
-      }
-
-      const mCanvas = document.createElement('canvas');
-      mCanvas.width = w;
-      mCanvas.height = h;
-      const mCtx = mCanvas.getContext('2d', { alpha: false });
-      mCtx.fillStyle = '#0f1722';
-      mCtx.fillRect(0, 0, w, h);
-
-      const zoom = 19;
-      const tileSize = 256;
-      const center = latLonToTile(coords.lat, coords.lon, zoom);
-      const cx = center.x * tileSize;
-      const cy = center.y * tileSize;
-      const maxIdx = Math.pow(2, zoom);
-      const tasks = [];
-      let loadedTiles = 0;
-
-      for (let ty = Math.floor((cy - h * 0.5) / tileSize); ty <= Math.floor((cy + h * 0.5) / tileSize); ty++) {
-        for (let tx = Math.floor((cx - w * 0.5) / tileSize); tx <= Math.floor((cx + w * 0.5) / tileSize); tx++) {
-          const wx = ((tx % maxIdx) + maxIdx) % maxIdx;
-          if (ty < 0 || ty >= maxIdx) continue;
-          const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${wx}`;
-          const dx = Math.round(w * 0.5 + (tx * tileSize - cx));
-          const dy = Math.round(h * 0.5 + (ty * tileSize - cy));
-          tasks.push(new Promise((res) => {
-            const img = new Image();
-            img.crossOrigin = 'anonymous';
-            const t = setTimeout(() => res(), 2000);
-            img.onload = () => {
-              clearTimeout(t);
-              mCtx.drawImage(img, dx, dy, tileSize, tileSize);
-              loadedTiles++;
-              res();
-            };
-            img.onerror = () => { clearTimeout(t); res(); };
-            img.src = url;
-          }));
+        state.kmDb = pts;
+        state.kmGrid.clear();
+        for (const p of pts) {
+          const k = `${Math.floor(p.lat / GRID_DEG)}_${Math.floor(p.lon / GRID_DEG)}`;
+          if (!state.kmGrid.has(k)) state.kmGrid.set(k, []);
+          state.kmGrid.get(k).push(p);
         }
-      }
-      await Promise.all(tasks);
+        updateNearestKm();
+        renderHud();
+      })
+      .catch(() => {});
+  }
 
-      mCtx.beginPath();
-      mCtx.arc(w * 0.5, h * 0.5, 14, 0, Math.PI * 2);
-      mCtx.fillStyle = '#ffd600';
-      mCtx.fill();
-      mCtx.lineWidth = 4;
-      mCtx.strokeStyle = '#06080a';
-      mCtx.stroke();
-
-      const blob = await new Promise((resolve) => mCanvas.toBlob(resolve, 'image/jpeg', 0.95));
-      if (blob && loadedTiles > 0) {
-        if (state.mapCache.size > 30) {
-          const firstKey = state.mapCache.keys().next().value;
-          state.mapCache.delete(firstKey);
-        }
-        state.mapCache.set(cacheKey, blob);
-        writeMapCacheIdb(cacheKey, blob);
-      }
-      return blob;
-    }
-
-    function stampFrameWithHud(videoEl, zoomLevel, hardwareZoom) {
-      const vw = videoEl.videoWidth;
-      const vh = videoEl.videoHeight;
-      canvas.width = vw;
-      canvas.height = vh;
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-
-      if (!hardwareZoom && zoomLevel > 1) {
-        const cw = vw / zoomLevel;
-        const ch = vh / zoomLevel;
-        ctx.drawImage(videoEl, (vw - cw) * 0.5, (vh - ch) * 0.5, cw, ch, 0, 0, vw, vh);
-      } else {
-        ctx.drawImage(videoEl, 0, 0, vw, vh);
-      }
-
-      const rawKm = AgenteGPS.getKmText();
-      const kmLine = state.offHighway
-        ? (state.offroadKmMode === 'address_only' ? '' : (rawKm === 'Fora da rodovia' ? 'Fora da rodovia' : `${rawKm} (Fora da rodovia)`))
-        : rawKm;
-      const cityLine = state.cityName || '--';
-      const addrLine = AgenteGPS.getRealAddressText() ? `Endereço: ${AgenteGPS.getRealAddressText()}` : '';
-      const dtLine = AgenteUI.formatDateTime();
-      const coordLine = AgenteGPS.getCoordText();
-
-      const base = Math.max(22, Math.round(Math.min(vw, vh) * 0.032));
-      const kmSize = Math.round(base * 1.28);
-      const subSize = Math.round(base * 0.88);
-      const padX = Math.round(base * 0.72);
-      const padY = Math.round(base * 0.56);
-      const gap = Math.round(base * 0.34);
-      const margin = Math.round(base * 0.85);
-      const font = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-
-      ctx.font = `800 ${kmSize}px ${font}`;
-      const wKm = ctx.measureText(kmLine).width;
-      ctx.font = `700 ${subSize}px ${font}`;
-      const wCity = ctx.measureText(cityLine).width;
-      const wAddr = addrLine ? ctx.measureText(addrLine).width : 0;
-      const wDt = ctx.measureText(dtLine).width;
-      const wCoord = ctx.measureText(coordLine).width;
-
-      const lines = [
-        kmLine ? { text: kmLine, size: kmSize, weight: 800, color: '#ffd600' } : null,
-        { text: cityLine, size: subSize, weight: 700, color: '#ffffff' },
-        addrLine ? { text: addrLine, size: subSize, weight: 600, color: '#fde68a' } : null,
-        { text: dtLine, size: subSize, weight: 600, color: '#ffffff' },
-        { text: coordLine, size: subSize, weight: 500, color: '#e4e4e7' }
-      ].filter(Boolean);
-
-      const boxW = Math.min(vw - margin * 2, Math.max(wKm, wCity, wAddr, wDt, wCoord) + padX * 2);
-      const boxH = padY * 2 + lines.reduce((acc, l, i) => acc + l.size + (i > 0 ? gap : 0), 0);
-      const boxX = margin;
-      const boxY = vh - margin - boxH;
-
-      ctx.save();
-      ctx.fillStyle = 'rgba(10, 12, 15, 0.84)';
-      ctx.fillRect(boxX, boxY, boxW, boxH);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-      ctx.lineWidth = Math.max(1.5, Math.round(base * 0.05));
-      ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-      let y = boxY + padY;
-      ctx.textBaseline = 'top';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
-      ctx.shadowBlur = Math.max(2, Math.round(base * 0.12));
-      for (let i = 0; i < lines.length; i++) {
-        const l = lines[i];
-        ctx.fillStyle = l.color;
-        ctx.font = `${l.weight} ${l.size}px ${font}`;
-        ctx.fillText(l.text, boxX + padX, y, boxW - padX * 2);
-        y += l.size + gap;
-      }
-      ctx.restore();
-
-      return {
-        kmLine,
-        cityLine,
-        addrText: AgenteGPS.getRealAddressText(),
-        coordLine,
-        dtLine
-      };
-    }
-
-    function runBuildSlot(fn) {
-      return new Promise((resolve, reject) => {
-        const task = async () => {
-          state.activeBuilds++;
-          try {
-            resolve(await fn());
-          } catch (err) {
-            reject(err);
-          } finally {
-            state.activeBuilds--;
-            const next = state.buildQueue.shift();
-            if (next) next();
-          }
+  function initGeo() {
+    if (!('geolocation' in navigator)) return;
+    navigator.geolocation.watchPosition(
+      (pos) => {
+        state.coords = {
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          accuracy: pos.coords.accuracy,
+          updatedAt: Date.now()
         };
-        if (state.activeBuilds < MAX_CONCURRENT_BUILDS) task();
-        else state.buildQueue.push(task);
+        updateNearestKm();
+        renderHud();
+      },
+      () => renderHud(),
+      { enableHighAccuracy: true, maximumAge: 500, timeout: 8000 }
+    );
+  }
+
+  function renderHud() {
+    const ok = state.coords.lat !== null && state.coords.lon !== null && state.coords.updatedAt && (Date.now() - state.coords.updatedAt) <= 15000;
+    els.gpsDot.classList.toggle('ok', Boolean(ok));
+    els.gpsChip.classList.remove('ok', 'warn');
+    if (state.offHighway) {
+      els.gpsChip.textContent = 'FORA RODOVIA';
+      els.gpsChip.classList.add('warn');
+    } else if (ok) {
+      els.gpsChip.textContent = `GPS OK${typeof state.coords.accuracy === 'number' ? ` ±${Math.round(state.coords.accuracy)}m` : ''}`;
+      els.gpsChip.classList.add('ok');
+    } else {
+      els.gpsChip.textContent = state.coords.lat !== null ? 'GPS MEMÓRIA' : 'BUSCANDO GPS';
+    }
+    els.hudKm.textContent = state.offHighway ? 'Fora da rodovia' : formatKm(state.gpsKm);
+    els.hudDt.textContent = formatDateTime();
+    els.hudCoord.textContent = getCoordText();
+  }
+
+  async function startCamera() {
+    if (state.stream) {
+      state.stream.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
+      state.stream = null;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      els.permGate.classList.add('show');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false
       });
-    }
-
-    async function buildPhotoWithMap(record) {
-      if (record.combinedFile) return record.combinedFile;
-      if (record.buildPromise) return record.buildPromise;
-
-      record.buildPromise = runBuildSlot(async () => {
-        const photoImg = await new Promise((res) => {
-          const img = new Image();
-          const u = URL.createObjectURL(record.blob);
-          img.onload = () => { URL.revokeObjectURL(u); res(img); };
-          img.onerror = () => { URL.revokeObjectURL(u); res(null); };
-          img.src = u;
-        });
-        if (!photoImg) return record.file;
-
-        const pw = photoImg.naturalWidth || 1920;
-        const ph = photoImg.naturalHeight || 1080;
-        const out = document.createElement('canvas');
-        out.width = pw;
-        out.height = ph;
-        const oCtx = out.getContext('2d', { alpha: false });
-        oCtx.imageSmoothingEnabled = true;
-        oCtx.imageSmoothingQuality = 'high';
-        oCtx.drawImage(photoImg, 0, 0, pw, ph);
-
-        if (record.coords) {
-          const size = Math.max(260, Math.min(MAP_HQ_SIZE, Math.round(Math.min(pw, ph) * 0.34)));
-          const margin = Math.max(18, Math.round(Math.min(pw, ph) * 0.025));
-          const mapBlob = await renderCloseSatelliteCanvas(record.coords, MAP_HQ_SIZE, MAP_HQ_SIZE);
-          if (mapBlob) {
-            const mapImg = await new Promise((res) => {
-              const img = new Image();
-              const u = URL.createObjectURL(mapBlob);
-              img.onload = () => { URL.revokeObjectURL(u); res(img); };
-              img.onerror = () => { URL.revokeObjectURL(u); res(null); };
-              img.src = u;
-            });
-            if (mapImg) {
-              oCtx.save();
-              oCtx.globalAlpha = 0.88;
-              oCtx.drawImage(mapImg, pw - margin - size, margin, size, size);
-              oCtx.lineWidth = Math.max(3, Math.round(size * 0.01));
-              oCtx.strokeStyle = '#ffd600';
-              oCtx.strokeRect(pw - margin - size, margin, size, size);
-              oCtx.restore();
-            }
-          }
-        }
-
-        const blob = await new Promise((res) => out.toBlob(res, 'image/jpeg', 0.95));
-        if (!blob) return record.file;
-        record.combinedFile = new File([blob], record.name.replace(/\.jpg$/i, '_MAPA.jpg'), { type: 'image/jpeg' });
-        return record.combinedFile;
-      }).finally(() => {
-        record.buildPromise = null;
-      });
-
-      return record.buildPromise;
-    }
-
-    function executeOrder(command, payload) {
-      if (command === 'WARMUP_QUEUE' && Array.isArray(payload)) {
-        payload.forEach((p) => {
-          if (p && !p.combinedFile) buildPhotoWithMap(p).catch(() => {});
-        });
-        return true;
-      }
-      return false;
-    }
-
-    return {
-      canvas,
-      renderCloseSatelliteCanvas,
-      stampFrameWithHud,
-      buildPhotoWithMap,
-      executeOrder
-    };
-  })();
-
-  // =========================================================================
-  // AGENTE FILA & ARMAZENAMENTO
-  // =========================================================================
-  const AgenteFila = (() => {
-    function openSystemStorage() {
-      return new Promise((resolve) => {
-        if (!('indexedDB' in window)) return resolve(null);
-        try {
-          const req = indexedDB.open(DB_NAME, 2);
-          req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-            if (!db.objectStoreNames.contains(TILE_STORE_NAME)) db.createObjectStore(TILE_STORE_NAME, { keyPath: 'key' });
-            if (!db.objectStoreNames.contains(GEO_STORE_NAME)) db.createObjectStore(GEO_STORE_NAME, { keyPath: 'key' });
-          };
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => resolve(null);
-        } catch (_) { resolve(null); }
-      });
-    }
-
-    function savePhotoToSystem(record) {
-      return new Promise((resolve) => {
-        if (!state.db) return resolve(false);
-        try {
-          const tx = state.db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).put({
-            id: record.id,
-            name: record.name,
-            blob: record.blob,
-            coords: record.coords || null,
-            kmText: record.kmText || '',
-            cityText: record.cityText || '',
-            addrText: record.addrText || '',
-            coordText: record.coordText || '',
-            dtText: record.dtText || ''
-          });
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-          tx.onabort = () => resolve(false);
-        } catch (_) { resolve(false); }
-      });
-    }
-
-    function deletePhotoFromSystem(id) {
-      return new Promise((resolve) => {
-        if (!state.db) return resolve(false);
-        try {
-          const tx = state.db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).delete(id);
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-          tx.onabort = () => resolve(false);
-        } catch (_) { resolve(false); }
-      });
-    }
-
-    function clearSystemStorage() {
-      return new Promise((resolve) => {
-        if (!state.db) return resolve(false);
-        try {
-          const tx = state.db.transaction(STORE_NAME, 'readwrite');
-          tx.objectStore(STORE_NAME).clear();
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = () => resolve(false);
-          tx.onabort = () => resolve(false);
-        } catch (_) { resolve(false); }
-      });
-    }
-
-    async function restorePhotosFromSystem() {
-      state.db = await openSystemStorage();
-      if (!state.db) return;
-      try {
-        const rows = await new Promise((resolve) => {
-          const tx = state.db.transaction(STORE_NAME, 'readonly');
-          const req = tx.objectStore(STORE_NAME).getAll();
-          req.onsuccess = () => resolve(req.result || []);
-          req.onerror = () => resolve([]);
-        });
-        rows.sort((a, b) => a.id - b.id);
-        state.photos = rows.slice(0, MAX_PHOTOS).map((row) => ({
-          id: row.id,
-          name: row.name,
-          blob: row.blob,
-          file: new File([row.blob], row.name, { type: row.blob.type || 'image/jpeg' }),
-          coords: row.coords || null,
-          kmText: row.kmText || '',
-          cityText: row.cityText || '',
-          addrText: row.addrText || '',
-          coordText: row.coordText || '',
-          dtText: row.dtText || '',
-          combinedFile: null,
-          buildPromise: null
-        }));
-        AgenteUI.syncMemoryUi();
-        state.photos.forEach((p) => {
-          if (p.coords) AgenteComposicao.buildPhotoWithMap(p).catch(() => {});
-        });
-      } catch (_) {}
-    }
-
-    async function enqueueCapturedBlob(blob, meta, snapCoords) {
-      if (!blob || state.photos.length >= MAX_PHOTOS) return;
-      const id = Date.now() + Math.floor(Math.random() * 100);
-      const name = `KM_${state.photos.length + 1}_${id}.jpg`;
-      const record = {
-        id,
-        name,
-        blob,
-        file: new File([blob], name, { type: 'image/jpeg' }),
-        coords: snapCoords,
-        kmText: meta.kmLine || meta.cityLine,
-        cityText: meta.cityLine,
-        addrText: meta.addrText,
-        coordText: meta.coordLine,
-        dtText: meta.dtLine,
-        combinedFile: null,
-        buildPromise: null
-      };
-      state.photos.push(record);
-      await savePhotoToSystem(record);
-      AgenteUI.syncMemoryUi();
-      SuperAgenteTelaInicial.enforceHomeScreenLaw('nova_captura_na_fila');
-      AgenteUI.showToast(state.photos.length >= MAX_PHOTOS ? `Fila cheia (${MAX_PHOTOS})` : `Na fila (${state.photos.length})`);
-      if (snapCoords) AgenteComposicao.buildPhotoWithMap(record).catch(() => {});
-    }
-
-    async function consumeSentMemory() {
-      state.photos = [];
-      await clearSystemStorage();
-      AgenteUI.els.batchDrawer.classList.remove('show');
-      AgenteUI.syncMemoryUi();
-    }
-
-    async function removeSinglePhoto(id) {
-      const idx = state.photos.findIndex((p) => p.id === id);
-      if (idx < 0) return;
-      state.photos.splice(idx, 1);
-      await deletePhotoFromSystem(id);
-      AgenteUI.syncMemoryUi();
-      if (!state.photos.length) AgenteUI.els.batchDrawer.classList.remove('show');
-    }
-
-    async function clearAllPendingPhotos() {
-      state.photos = [];
-      await clearSystemStorage();
-      AgenteUI.els.batchDrawer.classList.remove('show');
-      AgenteUI.syncMemoryUi();
-    }
-
-    function triggerFileDownload(file) {
-      const url = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
-    }
-
-    async function saveQueueToGallery() {
-      if (!state.photos.length || state.savingGallery) return;
-      state.savingGallery = true;
-      AgenteUI.syncMemoryUi();
-      AgenteUI.showToast('Salvando na galeria…');
-
-      try {
-        const snapshot = [...state.photos];
-        const files = await AgenteWhatsApp.withTimeout(
-          Promise.all(snapshot.map((p) => AgenteComposicao.buildPhotoWithMap(p))),
-          4000,
-          snapshot.map((p) => p.combinedFile || p.file)
-        );
-
-        for (let i = 0; i < files.length; i++) {
-          triggerFileDownload(files[i]);
-          if (files.length > 1) {
-            await new Promise((r) => setTimeout(r, 120));
-          }
-        }
-        AgenteCriticoOrquestrador.afterGallerySave(files.length);
-      } finally {
-        state.savingGallery = false;
-        AgenteUI.syncMemoryUi();
-      }
-    }
-
-    function executeOrder(command, payload) {
-      switch (command) {
-        case 'CONSUME_SENT':
-          consumeSentMemory();
-          return true;
-        case 'REMOVE_SINGLE':
-          removeSinglePhoto(payload);
-          return true;
-        case 'CLEAR_ALL':
-          clearAllPendingPhotos();
-          return true;
-        case 'ENFORCE_CAP':
-          if (typeof payload === 'number' && state.photos.length > payload) {
-            state.photos = state.photos.slice(0, payload);
-            AgenteUI.syncMemoryUi();
-          }
-          return true;
-        default:
-          return false;
-      }
-    }
-
-    return {
-      restorePhotosFromSystem,
-      enqueueCapturedBlob,
-      consumeSentMemory,
-      removeSinglePhoto,
-      clearAllPendingPhotos,
-      saveQueueToGallery,
-      executeOrder
-    };
-  })();
-
-  // =========================================================================
-  // AGENTE DESPACHO WHATSAPP
-  // =========================================================================
-  const AgenteWhatsApp = (() => {
-    function buildReportSummaryText(items) {
-      return items.map((p, idx) => {
-        const parts = [
-          items.length > 1 ? `Foto ${idx + 1}:` : 'Registro:',
-          p.kmText || null,
-          p.cityText && p.cityText !== '--' ? p.cityText : null,
-          p.addrText ? `End: ${p.addrText}` : null,
-          p.dtText || null,
-          p.coordText && p.coordText !== 'Coord: --' ? p.coordText : null
-        ].filter(Boolean);
-        return parts.join(' | ');
-      }).join('\n');
-    }
-
-    function withTimeout(promise, ms, fallbackValue) {
-      let timer = null;
-      const timeoutPromise = new Promise((resolve) => {
-        timer = setTimeout(() => resolve(fallbackValue), ms);
-      });
-      return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
-    }
-
-    async function copyTextFallback(text) {
-      try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(text);
-          return true;
-        }
-      } catch (_) {}
-      return false;
-    }
-
-    async function shareQueue() {
-      if (!state.photos.length || state.sendingQueue) return;
-      if (!SuperAgenteTelaInicial.commandSubordinates('pre_dispatch')) return;
-
-      state.sendingQueue = true;
-      const snapshot = [...state.photos];
-      AgenteCriticoOrquestrador.beforeDispatch(snapshot);
-      AgenteUI.els.btnZap.disabled = true;
-      AgenteUI.els.btnBatchSendNow.disabled = true;
-      AgenteUI.els.btnBatchSendNow.textContent = 'ENVIANDO…';
-      AgenteUI.showToast('Preparando WhatsApp…');
-
-      try {
-        const files = await withTimeout(
-          Promise.all(snapshot.map((p) => AgenteComposicao.buildPhotoWithMap(p))),
-          4000,
-          snapshot.map((p) => p.combinedFile || p.file)
-        );
-        const summaryText = buildReportSummaryText(snapshot);
-
-        if (navigator.share) {
-          const payload = (!navigator.canShare || navigator.canShare({ files }))
-            ? { files, text: summaryText }
-            : { text: summaryText };
-          try {
-            await navigator.share(payload);
-            AgenteCriticoOrquestrador.afterDispatch({ status: 'sent', toast: 'Enviado' });
-            return;
-          } catch (err) {
-            if (err?.name === 'AbortError') {
-              AgenteCriticoOrquestrador.afterDispatch({ status: 'cancelled' });
-              return;
-            }
-            if (payload.files) {
-              try {
-                await navigator.share({ text: summaryText });
-                AgenteCriticoOrquestrador.afterDispatch({ status: 'sent', toast: 'Texto enviado' });
-                return;
-              } catch (err2) {
-                if (err2?.name === 'AbortError') {
-                  AgenteCriticoOrquestrador.afterDispatch({ status: 'cancelled' });
-                  return;
-                }
-              }
-            }
-          }
-        }
-
-        await copyTextFallback(summaryText);
-        const waUrl = `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
-        const opened = window.open(waUrl, '_blank', 'noopener');
-        AgenteCriticoOrquestrador.afterDispatch({
-          status: 'fallback_link',
-          toast: opened ? 'Abrindo WhatsApp…' : 'Texto copiado para colar'
-        });
-      } finally {
-        state.sendingQueue = false;
-        AgenteUI.els.btnBatchSendNow.disabled = false;
-        AgenteUI.syncMemoryUi();
-      }
-    }
-
-    function executeOrder(command) {
-      if (command === 'TRIGGER_SEND') {
-        shareQueue();
-        return true;
-      }
-      return false;
-    }
-
-    return {
-      withTimeout,
-      shareQueue,
-      executeOrder
-    };
-  })();
-
-  // =========================================================================
-  // AGENTE CÂMERA & ÓPTICA
-  // =========================================================================
-  const AgenteCamera = (() => {
-    const video = AgenteUI.els.video;
-
-    function applyZoom(nextZoom) {
-      const minAllowed = state.hardwareZoom && state.zoomRange ? state.zoomRange.min : 1;
-      const maxAllowed = state.hardwareZoom && state.zoomRange ? Math.min(8, state.zoomRange.max) : 8;
-      const clamped = Math.min(maxAllowed, Math.max(minAllowed, Number(nextZoom.toFixed(2))));
-      const z = state.hardwareZoom ? clamped : Math.max(1, clamped);
-      state.zoom = z;
-
-      if (state.hardwareZoom && state.videoTrack?.applyConstraints) {
-        state.videoTrack.applyConstraints({ advanced: [{ zoom: z }] }).catch(() => {});
-        video.style.transform = 'scale(1)';
-      } else {
-        video.style.transform = z > 1 ? `scale(${z})` : 'scale(1)';
-      }
-
-      AgenteUI.syncZoomPresets(z);
-      AgenteUI.showZoomBadge(`${z === Math.round(z) ? z.toFixed(0) : z.toFixed(1)}x`);
-    }
-
-    function applyFocusAtPoint(clientX, clientY) {
-      const rect = video.getBoundingClientRect();
-      if (!rect.width || !rect.height || !state.videoTrack?.applyConstraints) return;
-      const nx = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-      const ny = Math.min(1, Math.max(0, (clientY - rect.top) / rect.height));
-      try {
-        const caps = state.videoTrack.getCapabilities?.();
-        if (Array.isArray(caps?.focusMode) && caps.focusMode.includes('manual')) {
-          state.videoTrack.applyConstraints({
-            advanced: [{ focusMode: 'manual', pointsOfInterest: [{ x: nx, y: ny }] }]
-          }).catch(() => {});
-        }
-      } catch (_) {}
-    }
-
-    async function refreshCameraList(activeTrack = null) {
-      if (!navigator.mediaDevices?.enumerateDevices) return;
-      try {
-        const devices = await navigator.mediaDevices.enumerateDevices();
-        const inputs = devices.filter((d) => d.kind === 'videoinput');
-        state.cameras = inputs.map((d, i) => ({
-          deviceId: d.deviceId,
-          label: (d.label || `Câmera ${i + 1}`).replace(/\s*\([^)]*\)\s*$/, '').trim()
-        }));
-        AgenteUI.renderCameraSettings(activeTrack);
-      } catch (_) {}
-    }
-
-    async function startCamera(explicitDeviceId = null, silent = false) {
-      if (state.stream) {
-        state.stream.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
-        state.stream = null;
-        state.videoTrack = null;
-      }
-      video.srcObject = null;
-      video.style.transform = 'scale(1)';
-      state.zoom = 1;
-      AgenteUI.syncZoomPresets(1);
-
-      if (!navigator.mediaDevices?.getUserMedia) {
-        AgenteUI.els.permDesc.textContent = 'Use este link em HTTPS com permissão de câmera.';
-        AgenteUI.els.permGate.classList.add('show');
-        return;
-      }
-
-      const targetId = typeof explicitDeviceId === 'string'
-        ? explicitDeviceId
-        : (state.manualCameraSelection ? state.selectedDeviceId : '');
-
-      const hqVideo = { width: { ideal: 4096 }, height: { ideal: 2160 } };
-      const constraints = targetId
-        ? [{ video: { deviceId: { exact: targetId }, ...hqVideo }, audio: false }, { video: true, audio: false }]
-        : [{ video: { facingMode: { ideal: state.facingMode }, ...hqVideo }, audio: false }, { video: true, audio: false }];
-
-      let stream = null;
-      for (const c of constraints) {
-        try { stream = await navigator.mediaDevices.getUserMedia(c); if (stream) break; } catch (_) {}
-      }
-
-      if (!stream) {
-        AgenteUI.els.permGate.classList.add('show');
-        return;
-      }
-
-      AgenteUI.els.permGate.classList.remove('show');
+      els.permGate.classList.remove('show');
       state.stream = stream;
-      video.srcObject = stream;
-      try { await video.play(); } catch (_) {}
-
-      state.videoTrack = stream.getVideoTracks()[0] || null;
-      const settings = state.videoTrack?.getSettings?.() || {};
-      if (settings.deviceId) state.selectedDeviceId = settings.deviceId;
-      if (settings.facingMode) state.facingMode = settings.facingMode;
-      AgenteUI.els.topCamTag.textContent = state.facingMode === 'user' ? 'FRONTAL' : 'TRASEIRA';
-
-      state.hardwareZoom = false;
-      state.zoomRange = null;
-      try {
-        const caps = state.videoTrack?.getCapabilities?.();
-        if (caps?.zoom && caps.zoom.max > caps.zoom.min) {
-          state.hardwareZoom = true;
-          state.zoomRange = { min: caps.zoom.min, max: caps.zoom.max };
-        }
-        if (Array.isArray(caps?.focusMode) && caps.focusMode.includes('continuous')) {
-          state.videoTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {});
-        }
-      } catch (_) {}
-
-      await refreshCameraList(state.videoTrack);
-      SuperAgenteTelaInicial.enforceHomeScreenLaw('camera_iniciada');
-      if (!silent) AgenteUI.showToast('Câmera pronta');
+      els.video.srcObject = stream;
+      await els.video.play().catch(() => {});
+      els.btnCam.textContent = state.facingMode === 'user' ? 'FRONTAL' : 'TRASEIRA';
+    } catch (_) {
+      els.permGate.classList.add('show');
     }
+  }
 
-    function capturePhoto() {
-      const now = Date.now();
-      if (now - state.lastSnapAt < SNAP_COOLDOWN_MS) return;
-      state.lastSnapAt = now;
+  function capturePhoto() {
+    const vw = els.video.videoWidth || 1280;
+    const vh = els.video.videoHeight || 720;
+    const c = els.captureCanvas;
+    c.width = vw;
+    c.height = vh;
+    const ctx = c.getContext('2d', { alpha: false });
+    ctx.drawImage(els.video, 0, 0, vw, vh);
 
-      SuperAgenteTelaInicial.commandSubordinates('capture_check');
-      if (!SuperAgenteTelaInicial.commandSubordinates('pre_capture')) return;
+    const kmText = state.offHighway ? 'Fora da rodovia' : formatKm(state.gpsKm);
+    const dtText = formatDateTime();
+    const coordText = getCoordText();
 
-      if (!video.videoWidth || !video.videoHeight) {
-        startCamera(null, true);
-        AgenteUI.showToast('Iniciando câmera…');
-        return;
-      }
+    const pad = Math.max(14, Math.round(Math.min(vw, vh) * 0.02));
+    const fontSize = Math.max(18, Math.round(Math.min(vw, vh) * 0.026));
+    const subSize = Math.round(fontSize * 0.72);
+    ctx.font = `800 ${fontSize}px sans-serif`;
+    const wKm = ctx.measureText(kmText).width;
+    ctx.font = `600 ${subSize}px sans-serif`;
+    const wDt = ctx.measureText(dtText).width;
+    const wCoord = ctx.measureText(coordText).width;
+    const boxW = Math.max(wKm, wDt, wCoord) + pad * 2;
+    const boxH = fontSize + subSize * 2 + pad * 2.1;
+    const boxX = pad;
+    const boxY = vh - pad - boxH;
 
-      const meta = AgenteComposicao.stampFrameWithHud(video, state.zoom, state.hardwareZoom);
-      navigator.vibrate?.(12);
-      AgenteUI.triggerFlash();
-
-      const snapCoords = state.coords.lat !== null && state.coords.lon !== null
-        ? { lat: state.coords.lat, lon: state.coords.lon }
-        : null;
-
-      AgenteComposicao.canvas.toBlob((blob) => {
-        if (!blob || state.photos.length >= MAX_PHOTOS) return;
-        AgenteFila.enqueueCapturedBlob(blob, meta, snapCoords);
-      }, 'image/jpeg', 0.95);
-    }
-
-    function bindOpticsGestures() {
-      AgenteUI.els.zoomRail.addEventListener('click', (e) => {
-        const btn = e.target.closest('.zoom-preset');
-        if (!btn) return;
-        AgenteUI.enterFullscreen();
-        applyZoom(Number(btn.getAttribute('data-zoom')));
-      });
-
-      AgenteUI.els.stage.addEventListener('touchstart', (e) => {
-        if (!state.fullscreenBootDone) {
-          state.fullscreenBootDone = true;
-          AgenteUI.enterFullscreen();
-        }
-        if (e.touches.length === 2) {
-          state.isPinching = true;
-          state.lastTapAt = 0;
-          state.pinchStartDist = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
-          state.pinchStartZoom = state.zoom;
-        } else if (e.touches.length === 1) {
-          const now = Date.now();
-          if (now - state.lastTapAt <= DOUBLE_TAP_MS && AgenteUI.isFullscreenActive()) {
-            state.lastTapAt = 0;
-            AgenteUI.exitFullscreen();
-            return;
-          }
-          state.lastTapAt = now;
-          const tx = e.touches[0].clientX;
-          const ty = e.touches[0].clientY;
-          AgenteUI.showFocusAt(tx, ty);
-          applyFocusAtPoint(tx, ty);
-        }
-      }, { passive: true });
-
-      AgenteUI.els.stage.addEventListener('touchmove', (e) => {
-        if (e.touches.length === 2 && state.isPinching && state.pinchStartDist > 0) {
-          const dist = Math.hypot(e.touches[1].clientX - e.touches[0].clientX, e.touches[1].clientY - e.touches[0].clientY);
-          applyZoom(state.pinchStartZoom * (dist / state.pinchStartDist));
-        }
-      }, { passive: true });
-
-      AgenteUI.els.stage.addEventListener('touchend', () => { state.isPinching = false; }, { passive: true });
-
-      document.addEventListener('dblclick', (e) => {
-        if (e.target.closest('button, .batch-box, .settings-box, .perm-box')) return;
-        if (AgenteUI.isFullscreenActive()) AgenteUI.exitFullscreen();
-      });
-    }
-
-    function executeOrder(command, payload) {
-      switch (command) {
-        case 'RESET_ZOOM':
-          applyZoom(1);
-          return true;
-        case 'RESTART_SAFE':
-          startCamera(state.manualCameraSelection ? state.selectedDeviceId : null, Boolean(payload?.silent));
-          return true;
-        default:
-          return false;
-      }
-    }
+    ctx.fillStyle = 'rgba(10, 12, 16, 0.84)';
+    ctx.fillRect(boxX, boxY, boxW, boxH);
+    ctx.textBaseline = 'top';
+    ctx.fillStyle = '#ffd600';
+    ctx.font = `800 ${fontSize}px sans-serif`;
+    ctx.fillText(kmText, boxX + pad, boxY + pad * 0.75);
+    ctx.fillStyle = '#fff';
+    ctx.font = `600 ${subSize}px sans-serif`;
+    ctx.fillText(dtText, boxX + pad, boxY + pad * 0.75 + fontSize + 4);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(coordText, boxX + pad, boxY + pad * 0.75 + fontSize + subSize + 8);
 
     return {
-      refreshCameraList,
-      startCamera,
-      capturePhoto,
-      bindOpticsGestures,
-      executeOrder
+      kmText,
+      dtText,
+      coordText,
+      coords: state.coords.lat !== null ? { lat: state.coords.lat, lon: state.coords.lon } : null,
+      dataUrl: c.toDataURL('image/jpeg', 0.92)
     };
-  })();
+  }
 
-  // Inicialização sob comando supremo do Super Agente de Tela Inicial
-  AgenteUI.bindEvents();
-  AgenteCamera.bindOpticsGestures();
-  AgenteUI.syncInstallCard();
-  AgenteUI.syncSettingsUi();
-  SuperAgenteTelaInicial.commandSubordinates('boot');
-  AgenteFila.restorePhotosFromSystem();
-  AgenteGPS.initKmDatabase();
-  AgenteGPS.initGeolocation();
-  AgenteCamera.startCamera(null, true);
-  AgenteUI.enterFullscreen();
-  state.clockTimer = setInterval(() => {
-    SuperAgenteTelaInicial.commandSubordinates('periodic');
-    AgenteUI.renderHud();
-  }, 1000);
+  function openEditor(dataUrl, meta) {
+    TelaCheia.enter();
+    state.activeRecord = meta;
+    state.strokes = [];
+    state.sondagemPins = [];
+    state.activeStroke = null;
+    state.isDrawing = false;
+    state.pinMode = false;
+    els.btnEdPinMode.classList.remove('active-tool');
+    state.applyTarget = meta.applyTarget || 'both';
+    syncTargetButtons();
+
+    const img = new Image();
+    img.onload = () => {
+      state.baseImage = img;
+      TelaCheia.sizeFullScreen();
+      renderEditor();
+      els.editor.classList.add('show');
+    };
+    img.src = dataUrl;
+  }
+
+  function syncTargetButtons() {
+    els.targetSwitcher.querySelectorAll('.target-btn').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-target') === state.applyTarget);
+    });
+  }
+
+  function renderEditor() {
+    if (!state.baseImage) return;
+    const ctx = els.editorCanvas.getContext('2d', { alpha: false });
+    const cw = els.editorCanvas.width;
+    const ch = els.editorCanvas.height;
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, cw, ch);
+
+    const box = TelaCheia.getDrawBox(cw, ch, state.baseImage.naturalWidth || 1280, state.baseImage.naturalHeight || 720);
+    ctx.drawImage(state.baseImage, box.dx, box.dy, box.dw, box.dh);
+
+    const ref = Math.min(box.dw, box.dh);
+    for (const s of state.strokes) AgenteSondagemDefensa.drawGuardrail(ctx, s, ref, false);
+    if (state.activeStroke) AgenteSondagemDefensa.drawGuardrail(ctx, state.activeStroke, ref, false);
+    AgenteSondagemDefensa.drawSondagemPins(ctx, state.sondagemPins, ref);
+  }
+
+  function getPoint(clientX, clientY) {
+    const rect = els.editorCanvas.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left) * (els.editorCanvas.width / Math.max(1, rect.width)),
+      y: (clientY - rect.top) * (els.editorCanvas.height / Math.max(1, rect.height))
+    };
+  }
+
+  async function buildOutputs() {
+    if (!state.baseImage || !state.activeRecord) return null;
+    const target = state.applyTarget;
+    const includePhoto = target === 'photo' || target === 'both';
+    const includeMap = target === 'map' || target === 'both';
+
+    const cw = els.editorCanvas.width;
+    const ch = els.editorCanvas.height;
+    const natW = state.baseImage.naturalWidth || 1280;
+    const natH = state.baseImage.naturalHeight || 720;
+    const box = TelaCheia.getDrawBox(cw, ch, natW, natH);
+
+    const photoStrokes = includePhoto ? state.strokes : [];
+    const photoPins = includePhoto ? state.sondagemPins : [];
+    const mapStrokes = includeMap ? state.strokes : [];
+    const mapPins = includeMap ? state.sondagemPins : [];
+
+    let photoFile = null;
+    if (includePhoto) {
+      const out = document.createElement('canvas');
+      out.width = natW;
+      out.height = natH;
+      const ctx = out.getContext('2d', { alpha: false });
+      ctx.drawImage(state.baseImage, 0, 0, natW, natH);
+
+      const sx = natW / Math.max(1, box.dw);
+      const sy = natH / Math.max(1, box.dh);
+      const ref = Math.min(natW, natH);
+
+      for (const s of photoStrokes) {
+        const mapped = s.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
+        AgenteSondagemDefensa.drawGuardrail(ctx, mapped, ref, false);
+      }
+      if (photoPins.length) {
+        const mappedPins = photoPins.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
+        AgenteSondagemDefensa.drawSondagemPins(ctx, mappedPins, ref);
+      }
+
+      const blob = await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.94));
+      if (blob) photoFile = new File([blob], `SONDAGEM_FOTO_${state.activeRecord.id}.jpg`, { type: 'image/jpeg' });
+    }
+
+    let mapFile = null;
+    if (includeMap) {
+      const mapBlob = await MapaSatelite.buildMapImage(
+        state.activeRecord.coords,
+        mapStrokes,
+        mapPins,
+        state.activeRecord.kmText,
+        state.activeRecord.dtText
+      );
+      if (mapBlob) mapFile = new File([mapBlob], `SONDAGEM_MAPA_${state.activeRecord.id}.jpg`, { type: 'image/jpeg' });
+    }
+
+    const previewBlob = photoFile || mapFile;
+    if (!previewBlob) return null;
+
+    return {
+      id: state.activeRecord.id,
+      kmText: state.activeRecord.kmText,
+      dtText: state.activeRecord.dtText,
+      coordText: state.activeRecord.coordText,
+      applyTarget: target,
+      postCount: AgenteSondagemDefensa.countEstimatedPosts(state.strokes),
+      pinCount: state.sondagemPins.length,
+      previewBlob,
+      files: [photoFile, mapFile].filter(Boolean)
+    };
+  }
+
+  async function saveToQueue(closeAfter = true) {
+    const built = await buildOutputs();
+    if (!built) return null;
+    if (state.items.length >= MAX_ITEMS) {
+      showToast(`Fila cheia (${MAX_ITEMS})`);
+      return null;
+    }
+    const idx = state.items.findIndex((x) => x.id === built.id);
+    if (idx >= 0) state.items[idx] = built;
+    else state.items.push(built);
+    syncQueueUi();
+    if (closeAfter) {
+      els.editor.classList.remove('show');
+      state.activeRecord = null;
+      showToast(`Salvo (${state.items.length})`);
+    }
+    return built;
+  }
+
+  function syncQueueUi() {
+    const n = state.items.length;
+    els.queueBadge.textContent = String(n);
+    els.zapCount.textContent = String(n);
+    els.zapCount.classList.toggle('show', n > 0);
+    els.btnZap.disabled = n === 0 || state.sending;
+
+    if (state.lastThumbUrl) {
+      URL.revokeObjectURL(state.lastThumbUrl);
+      state.lastThumbUrl = '';
+    }
+    if (n > 0) {
+      const u = URL.createObjectURL(state.items[n - 1].previewBlob);
+      state.lastThumbUrl = u;
+      els.queueThumb.src = u;
+      els.btnQueue.classList.add('has-photo');
+    } else {
+      els.queueThumb.removeAttribute('src');
+      els.btnQueue.classList.remove('has-photo');
+    }
+    if (els.drawer.classList.contains('show')) renderDrawer();
+  }
+
+  function renderDrawer() {
+    const n = state.items.length;
+    els.drawerCount.textContent = String(n);
+    els.btnDrawerZap.disabled = n === 0 || state.sending;
+    els.drawerGrid.innerHTML = '';
+
+    state.items.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'drawer-card';
+
+      const img = document.createElement('img');
+      const u = URL.createObjectURL(item.previewBlob);
+      img.src = u;
+      img.onload = () => URL.revokeObjectURL(u);
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'drawer-card-del';
+      del.textContent = '×';
+      del.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.items.splice(idx, 1);
+        syncQueueUi();
+        if (!state.items.length) els.drawer.classList.remove('show');
+      });
+
+      const meta = document.createElement('div');
+      meta.className = 'drawer-card-meta';
+      const alvo = item.applyTarget === 'map' ? 'MAPA' : (item.applyTarget === 'photo' ? 'FOTO' : 'FOTO+MAPA');
+      meta.textContent = `${item.kmText} • ${alvo} • ~${item.postCount} postes`;
+
+      card.appendChild(img);
+      card.appendChild(del);
+      card.appendChild(meta);
+      els.drawerGrid.appendChild(card);
+    });
+  }
+
+  async function sendWhatsApp(records) {
+    if (!records?.length || state.sending) return;
+    state.sending = true;
+    syncQueueUi();
+    showToast('Preparando envio para sondagem…');
+
+    const files = records.flatMap((r) => r.files || []);
+    const text = AgenteSondagemDefensa.formatSurveyMessage(records);
+
+    try {
+      if (navigator.share) {
+        const payload = (files.length && (!navigator.canShare || navigator.canShare({ files }))) ? { files, text } : { text };
+        try {
+          await navigator.share(payload);
+          state.items = state.items.filter((p) => !records.some((r) => r.id === p.id));
+          els.drawer.classList.remove('show');
+          els.editor.classList.remove('show');
+          syncQueueUi();
+          showToast('Enviado para sondagem');
+          return;
+        } catch (err) {
+          if (err?.name === 'AbortError') {
+            showToast('Envio cancelado');
+            return;
+          }
+        }
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+      showToast('Abrindo WhatsApp…');
+    } finally {
+      state.sending = false;
+      syncQueueUi();
+    }
+  }
+
+  // =========================================================================
+  // EVENTOS
+  // =========================================================================
+  els.btnCam.addEventListener('click', () => {
+    state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+    startCamera();
+  });
+
+  els.btnSnap.addEventListener('click', () => {
+    if (!els.video.videoWidth) {
+      startCamera();
+      showToast('Iniciando câmera…');
+      return;
+    }
+    els.flash.classList.add('on');
+    requestAnimationFrame(() => requestAnimationFrame(() => els.flash.classList.remove('on')));
+    navigator.vibrate?.(12);
+    const shot = capturePhoto();
+    openEditor(shot.dataUrl, {
+      id: Date.now() + Math.floor(Math.random() * 100),
+      kmText: shot.kmText,
+      dtText: shot.dtText,
+      coordText: shot.coordText,
+      coords: shot.coords,
+      applyTarget: state.applyTarget
+    });
+  });
+
+  els.btnStartNow.addEventListener('click', () => {
+    TelaCheia.enter();
+    initGeo();
+    startCamera();
+  });
+
+  els.btnQueue.addEventListener('click', () => {
+    if (!state.items.length) return showToast('Nenhum trecho na fila');
+    renderDrawer();
+    els.drawer.classList.add('show');
+  });
+
+  els.btnCloseDrawer.addEventListener('click', () => els.drawer.classList.remove('show'));
+  els.btnDrawerZap.addEventListener('click', () => sendWhatsApp([...state.items]));
+  els.btnZap.addEventListener('click', () => sendWhatsApp([...state.items]));
+
+  els.btnEdCancel.addEventListener('click', () => {
+    els.editor.classList.remove('show');
+    state.activeRecord = null;
+  });
+
+  els.btnEdPinMode.addEventListener('click', () => {
+    state.pinMode = !state.pinMode;
+    els.btnEdPinMode.classList.toggle('active-tool', state.pinMode);
+    showToast(state.pinMode ? 'Toque onde sondar fibra' : 'Modo traçar defensa');
+  });
+
+  els.btnEdUndo.addEventListener('click', () => {
+    if (state.sondagemPins.length) state.sondagemPins.pop();
+    else if (state.strokes.length) state.strokes.pop();
+    renderEditor();
+  });
+
+  els.btnEdClear.addEventListener('click', () => {
+    state.strokes = [];
+    state.sondagemPins = [];
+    state.activeStroke = null;
+    renderEditor();
+  });
+
+  els.targetSwitcher.addEventListener('click', (e) => {
+    const btn = e.target.closest('.target-btn');
+    if (!btn) return;
+    state.applyTarget = btn.getAttribute('data-target');
+    syncTargetButtons();
+  });
+
+  els.btnEdSave.addEventListener('click', () => saveToQueue(true));
+  els.btnEdZap.addEventListener('click', async () => {
+    const saved = await saveToQueue(false);
+    if (saved) sendWhatsApp([saved]);
+  });
+
+  els.editorCanvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    const pt = getPoint(e.clientX, e.clientY);
+    if (state.pinMode) {
+      state.sondagemPins.push(pt);
+      renderEditor();
+      return;
+    }
+    els.editorCanvas.setPointerCapture?.(e.pointerId);
+    state.isDrawing = true;
+    state.activeStroke = [pt];
+    renderEditor();
+  });
+
+  els.editorCanvas.addEventListener('pointermove', (e) => {
+    if (state.pinMode || !state.isDrawing || !state.activeStroke) return;
+    e.preventDefault();
+    state.activeStroke.push(getPoint(e.clientX, e.clientY));
+    renderEditor();
+  });
+
+  const finishDraw = () => {
+    if (state.pinMode || !state.isDrawing) return;
+    state.isDrawing = false;
+    if (state.activeStroke && state.activeStroke.length >= 2) {
+      state.strokes.push(state.activeStroke);
+    }
+    state.activeStroke = null;
+    renderEditor();
+  };
+
+  els.editorCanvas.addEventListener('pointerup', finishDraw);
+  els.editorCanvas.addEventListener('pointercancel', finishDraw);
+
+  window.addEventListener('resize', () => {
+    if (els.editor.classList.contains('show')) {
+      TelaCheia.sizeFullScreen();
+      renderEditor();
+    }
+  });
+
+  renderHud();
+  syncQueueUi();
+  initKmDb();
+  initGeo();
+  startCamera();
+  setInterval(renderHud, 1000);
 })();
 </script>
 </body>
