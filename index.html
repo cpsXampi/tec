@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Defensa & Fibra Óptica • Sondagem Prévia</title>
+<title>KM • GPS • Arte 3D Sondagem</title>
 <style>
   :root {
     --bg: #000000;
@@ -161,7 +161,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  #hud-sub, #hud-dt, #hud-coord {
+  #hud-dt, #hud-coord {
     margin-top: 2px;
     font-size: 10.5px;
     color: var(--muted);
@@ -311,7 +311,7 @@
 
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  /* EDITOR DE TELA CHEIA */
+  /* EDITOR 3D EM TELA CHEIA */
   #fullscreen-editor {
     display: none;
     position: fixed;
@@ -364,7 +364,7 @@
 
   .ed-chip.active-tool {
     border-color: var(--warn);
-    background: rgba(249, 115, 22, 0.26);
+    background: rgba(249, 115, 22, 0.28);
     color: #fed7aa;
   }
 
@@ -388,9 +388,9 @@
 
   #ed-bottom-bar > * { pointer-events: auto; }
 
-  .target-switcher {
+  .status-switcher {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: 1fr 1fr;
     gap: 6px;
     background: rgba(10, 12, 16, 0.84);
     border: 1px solid rgba(255, 255, 255, 0.18);
@@ -398,7 +398,7 @@
     padding: 3px;
   }
 
-  .target-btn {
+  .status-btn {
     height: 32px;
     border: none;
     border-radius: 999px;
@@ -409,9 +409,14 @@
     cursor: pointer;
   }
 
-  .target-btn.active {
-    background: var(--acc);
+  .status-btn.active-survey {
+    background: var(--warn);
     color: #000;
+  }
+
+  .status-btn.active-clear {
+    background: var(--ok);
+    color: #052e16;
   }
 
   .ed-action-row {
@@ -566,15 +571,14 @@
     <span id="gps-dot"></span>
     <div id="hud-km">KM --</div>
   </div>
-  <div id="hud-sub">Defensa Metálica • Sondagem Prévia Fibra</div>
   <div id="hud-dt">--/--/---- --:--:--</div>
   <div id="hud-coord">Coord: --</div>
 </section>
 
 <footer id="controls">
   <div class="left-slot">
-    <button id="btn-queue" type="button" aria-label="Trechos na fila">
-      <img id="queue-thumb" alt="Último trecho">
+    <button id="btn-queue" type="button" aria-label="Artes na fila">
+      <img id="queue-thumb" alt="Última arte">
       <svg viewBox="0 0 24 24">
         <rect x="3" y="4" width="18" height="16" rx="3"/>
         <circle cx="9" cy="10" r="1.5"/>
@@ -584,7 +588,7 @@
     </button>
   </div>
 
-  <button id="btn-snap" type="button" aria-label="Fotografar trecho para sondagem"></button>
+  <button id="btn-snap" type="button" aria-label="Fotografar para arte 3D"></button>
 
   <div class="right-slot">
     <button id="btn-zap" type="button" disabled>
@@ -602,19 +606,18 @@
   <div id="ed-top-bar">
     <button id="btn-ed-cancel" type="button" class="ed-chip">Voltar</button>
     <div style="display:flex;gap:6px;">
-      <button id="btn-ed-pin-mode" type="button" class="ed-chip">+ Sondagem</button>
+      <button id="btn-ed-pin" type="button" class="ed-chip">+ Sondagem</button>
       <button id="btn-ed-undo" type="button" class="ed-chip">Desfazer</button>
       <button id="btn-ed-clear" type="button" class="ed-chip danger">Limpar</button>
     </div>
   </div>
   <div id="ed-bottom-bar">
-    <div id="target-switcher" class="target-switcher">
-      <button type="button" class="target-btn active" data-target="both">Foto + Mapa</button>
-      <button type="button" class="target-btn" data-target="photo">Só na Foto</button>
-      <button type="button" class="target-btn" data-target="map">Só no Mapa</button>
+    <div id="status-switcher" class="status-switcher">
+      <button type="button" class="status-btn active-survey" data-status="survey">Sondagem Fibra</button>
+      <button type="button" class="status-btn" data-status="cleared">Liberado s/ Fibra</button>
     </div>
     <div class="ed-action-row">
-      <button id="btn-ed-save" type="button">SALVAR NA FILA</button>
+      <button id="btn-ed-save" type="button">SALVAR ARTE</button>
       <button id="btn-ed-zap" type="button">ENVIAR NO WHATSAPP</button>
     </div>
   </div>
@@ -623,18 +626,18 @@
 <div id="drawer">
   <div class="drawer-box">
     <div class="drawer-head">
-      <div class="drawer-title">Sondagem Prévia de Defensa (<span id="drawer-count">0</span>)</div>
+      <div class="drawer-title">Artes de Implantação (<span id="drawer-count">0</span>)</div>
       <button id="btn-close-drawer" type="button" class="ed-chip">×</button>
     </div>
     <div id="drawer-grid" class="drawer-grid"></div>
-    <button id="btn-drawer-zap" type="button">ENVIAR TODOS NO WHATSAPP</button>
+    <button id="btn-drawer-zap" type="button">ENVIAR TODAS NO WHATSAPP</button>
   </div>
 </div>
 
 <div id="perm-gate">
   <div class="perm-box">
     <div style="font-size:14px;font-weight:900;color:var(--acc);">Ativar Câmera e GPS</div>
-    <p style="font-size:12px;color:var(--muted);margin-top:6px;">Libere câmera e localização para registrar o KM, o mapa e delimitar a defensa para sondagem.</p>
+    <p style="font-size:12px;color:var(--muted);margin-top:6px;">Libere câmera e localização para registrar KM, GPS e desenhar a implantação em 3D.</p>
     <button id="btn-start-now" type="button">ATIVAR AGORA</button>
   </div>
 </div>
@@ -671,10 +674,10 @@
     editor: $('fullscreen-editor'),
     editorCanvas: $('editor-canvas'),
     btnEdCancel: $('btn-ed-cancel'),
-    btnEdPinMode: $('btn-ed-pin-mode'),
+    btnEdPin: $('btn-ed-pin'),
     btnEdUndo: $('btn-ed-undo'),
     btnEdClear: $('btn-ed-clear'),
-    targetSwitcher: $('target-switcher'),
+    statusSwitcher: $('status-switcher'),
     btnEdSave: $('btn-ed-save'),
     btnEdZap: $('btn-ed-zap'),
     drawer: $('drawer'),
@@ -698,32 +701,39 @@
     lastThumbUrl: '',
     toastTimer: 0,
     sending: false,
-    // Estado do editor
+    // Editor 3D em tela cheia
     activeRecord: null,
     baseImage: null,
+    drawBox: null,
     strokes: [],
-    sondagemPins: [],
+    pins: [],
     activeStroke: null,
     isDrawing: false,
     pinMode: false,
-    applyTarget: 'both' // 'both' | 'photo' | 'map'
+    surveyStatus: 'survey' // 'survey' | 'cleared'
   };
 
   // =========================================================================
-  // AGENTE ESPECIALISTA EM DELIMITAÇÃO DE DEFESA E PREVENÇÃO DE FIBRA ÓPTICA
-  // Garante clareza de cravação (lâmina + postes + pontos de sondagem) para
-  // evitar dano à fibra óptica antes da liberação da obra.
+  // MOTOR DE ARTE 3D (PERSPECTIVA DE PROFUNDIDADE NA FOTO DA RODOVIA)
+  // Pontos mais abaixo na foto (y maior) ficam maiores/mais próximos;
+  // pontos mais acima (y menor) reduzem proporcionalmente para simular 3D.
   // =========================================================================
-  const AgenteSondagemDefensa = {
-    smooth(pts, step = 9) {
-      if (pts.length < 2) return pts;
+  const Arte3D = {
+    depthFactor(y, box) {
+      if (!box || !box.dh) return 1;
+      const t = Math.min(1, Math.max(0, (y - box.dy) / box.dh));
+      return 0.42 + t * 0.88; // ~0.42 ao fundo até ~1.30 em primeiro plano
+    },
+
+    resamplePath(pts, minStep = 8) {
+      if (!pts || pts.length < 2) return pts || [];
       const out = [pts[0]];
       let acc = 0;
       for (let i = 1; i < pts.length; i++) {
         const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
         if (d < 0.5) continue;
         acc += d;
-        if (acc >= step) {
+        if (acc >= minStep) {
           out.push(pts[i]);
           acc = 0;
         }
@@ -734,141 +744,148 @@
       return out;
     },
 
-    countEstimatedPosts(strokes) {
-      let totalPosts = 0;
-      for (const s of strokes || []) {
-        if (!s || s.length < 2) continue;
-        let len = 0;
-        for (let i = 1; i < s.length; i++) len += Math.hypot(s[i].x - s[i - 1].x, s[i].y - s[i - 1].y);
-        totalPosts += Math.max(2, Math.round(len / 34) + 1);
-      }
-      return totalPosts;
-    },
-
-    drawGuardrail(ctx, points, baseRefPx = 1000, compact = false) {
-      if (!points || points.length < 2) return;
-      const u = Math.max(7, baseRefPx * (compact ? 0.014 : 0.011));
-      const pts = this.smooth(points, Math.max(5, u * 0.65));
+    draw3DGuardrail(ctx, rawPoints, box, refPx = 1000) {
+      const pts = this.resamplePath(rawPoints, Math.max(5, refPx * 0.008));
       if (pts.length < 2) return;
 
-      const railH = Math.max(compact ? 7 : 9, u * (compact ? 0.85 : 0.72));
-      const postSpacing = Math.max(16, u * 2.2);
+      const baseUnit = Math.max(6, refPx * 0.0095);
 
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Faixa de sombra / atenção de cravação no solo
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y + railH * 0.65);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + railH * 0.65);
-      ctx.strokeStyle = 'rgba(239, 68, 68, 0.28)';
-      ctx.lineWidth = railH * 0.62;
-      ctx.stroke();
-      ctx.restore();
+      // 1. Sombra de profundidade 3D projetada no solo
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        const df = this.depthFactor((a.y + b.y) * 0.5, box);
+        const h = baseUnit * df;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y + h * 0.65);
+        ctx.lineTo(b.x, b.y + h * 0.65);
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.36)';
+        ctx.lineWidth = Math.max(3, h * 0.45);
+        ctx.stroke();
+      }
 
-      // Postes de cravação ao longo do traçado (críticos para conferência de fibra)
-      let acc = 0;
-      const postW = Math.max(3, railH * 0.28);
-      const postH = railH * 1.25;
-      const drawPost = (pt) => {
+      // 2. Postes verticais em perspectiva 3D
+      let postDist = 0;
+      const drawPostAt = (pt) => {
+        const df = this.depthFactor(pt.y, box);
+        const h = baseUnit * df;
+        const pw = Math.max(2.5, h * 0.28);
+        const ph = h * 1.25;
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(pt.x - postW * 0.65, pt.y - postH * 0.3, postW * 1.3, postH * 1.1);
+        ctx.fillRect(pt.x - pw * 0.65, pt.y - ph * 0.35, pw * 1.3, ph * 1.12);
         ctx.fillStyle = '#f97316';
-        ctx.fillRect(pt.x - postW * 0.4, pt.y - postH * 0.22, postW * 0.8, postH * 0.92);
+        ctx.fillRect(pt.x - pw * 0.4, pt.y - ph * 0.28, pw * 0.8, ph * 0.96);
       };
 
-      drawPost(pts[0]);
+      drawPostAt(pts[0]);
       for (let i = 1; i < pts.length; i++) {
-        acc += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-        if (acc >= postSpacing || i === pts.length - 1) {
-          acc = 0;
-          drawPost(pts[i]);
+        const df = this.depthFactor(pts[i].y, box);
+        const spacing = Math.max(14, baseUnit * 2.4 * df);
+        postDist += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        if (postDist >= spacing || i === pts.length - 1) {
+          postDist = 0;
+          drawPostAt(pts[i]);
         }
       }
 
-      // Lâmina metálica fina
-      const trace = (dy) => {
+      // 3. Segmentos da lâmina metálica galvanizada com variação 3D de espessura
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        const df = this.depthFactor((a.y + b.y) * 0.5, box);
+        const railW = Math.max(5.5, baseUnit * 0.78 * df);
+
         ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y + dy);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + dy);
-      };
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = railW + Math.max(1.4, railW * 0.22);
+        ctx.stroke();
 
-      trace(0);
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = railH + Math.max(1.5, railH * 0.2);
-      ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = railW;
+        ctx.stroke();
 
-      trace(0);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = railH;
-      ctx.stroke();
+        // Filete superior claro + inferior escuro (relevo 3D do perfil metálico)
+        const crestDy = -railW * 0.24;
+        const troughDy = railW * 0.24;
 
-      trace(-railH * 0.24);
-      ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = Math.max(1.2, railH * 0.14);
-      ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y + crestDy);
+        ctx.lineTo(b.x, b.y + crestDy);
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = Math.max(1.1, railW * 0.15);
+        ctx.stroke();
 
-      trace(railH * 0.24);
-      ctx.strokeStyle = '#64748b';
-      ctx.lineWidth = Math.max(1.2, railH * 0.14);
-      ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y + troughDy);
+        ctx.lineTo(b.x, b.y + troughDy);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = Math.max(1.1, railW * 0.15);
+        ctx.stroke();
+      }
 
-      // Marcadores de INÍCIO e FIM
-      const tagFont = Math.max(9, Math.round(u * 0.78));
-      ctx.font = `800 ${tagFont}px sans-serif`;
-
-      const drawEndTag = (pt, text, accent) => {
+      // 4. Rótulos INÍCIO e FIM do trecho
+      const drawBadge = (pt, text, color) => {
+        const df = this.depthFactor(pt.y, box);
+        const fontSize = Math.max(9, Math.round(baseUnit * 0.85 * Math.min(1.25, Math.max(0.85, df))));
         ctx.save();
+        ctx.font = `800 ${fontSize}px sans-serif`;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, Math.max(4.5, railH * 0.45), 0, Math.PI * 2);
-        ctx.fillStyle = accent;
+        ctx.arc(pt.x, pt.y, Math.max(4, fontSize * 0.45), 0, Math.PI * 2);
+        ctx.fillStyle = color;
         ctx.fill();
         ctx.lineWidth = 1.5;
         ctx.strokeStyle = '#000';
         ctx.stroke();
 
         const tw = ctx.measureText(text).width;
-        const bw = tw + tagFont * 0.9;
-        const bh = tagFont + tagFont * 0.55;
+        const bw = tw + fontSize * 0.85;
+        const bh = fontSize + fontSize * 0.5;
         const bx = Math.min(ctx.canvas.width - bw - 4, Math.max(4, pt.x - bw * 0.5));
-        const by = Math.max(4, pt.y - railH - bh - 5);
+        const by = Math.max(4, pt.y - fontSize * 1.4 - bh);
+
         ctx.fillStyle = 'rgba(10, 12, 16, 0.9)';
         ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = accent;
+        ctx.strokeStyle = color;
         ctx.lineWidth = 1.2;
         ctx.strokeRect(bx, by, bw, bh);
-        ctx.fillStyle = accent;
+        ctx.fillStyle = color;
         ctx.textBaseline = 'middle';
-        ctx.fillText(text, bx + tagFont * 0.45, by + bh * 0.5);
+        ctx.fillText(text, bx + fontSize * 0.42, by + bh * 0.5);
         ctx.restore();
       };
 
-      drawEndTag(pts[0], 'INÍCIO', '#ffd600');
-      drawEndTag(pts[pts.length - 1], 'FIM', '#38bdf8');
+      drawBadge(pts[0], 'INÍCIO', '#ffd600');
+      drawBadge(pts[pts.length - 1], 'FIM', '#38bdf8');
       ctx.restore();
     },
 
-    drawSondagemPins(ctx, pins, baseRefPx = 1000) {
+    drawPins(ctx, pins, refPx = 1000) {
       if (!Array.isArray(pins) || !pins.length) return;
-      const u = Math.max(8, baseRefPx * 0.012);
-      const r = Math.max(6, u * 0.65);
-      const font = Math.max(9, Math.round(u * 0.75));
+      const font = Math.max(9, Math.round(refPx * 0.01));
+      const r = Math.max(5.5, font * 0.65);
 
       ctx.save();
       ctx.font = `800 ${font}px sans-serif`;
-      pins.forEach((p, idx) => {
+      pins.forEach((p, i) => {
         ctx.beginPath();
         ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
         ctx.fillStyle = '#ef4444';
         ctx.fill();
         ctx.lineWidth = 2;
-        ctx.strokeStyle = '#ffffff';
+        ctx.strokeStyle = '#fff';
         ctx.stroke();
 
-        const label = `SONDAGEM #${idx + 1}`;
-        const tw = ctx.measureText(label).width;
+        const txt = `SONDAGEM #${i + 1}`;
+        const tw = ctx.measureText(txt).width;
         const bw = tw + font * 0.8;
         const bh = font + font * 0.5;
         const bx = Math.min(ctx.canvas.width - bw - 4, Math.max(4, p.x + r + 4));
@@ -879,146 +896,30 @@
         ctx.strokeStyle = '#fca5a5';
         ctx.lineWidth = 1.2;
         ctx.strokeRect(bx, by, bw, bh);
-
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = '#fff';
         ctx.textBaseline = 'middle';
-        ctx.fillText(label, bx + font * 0.4, by + bh * 0.5);
+        ctx.fillText(txt, bx + font * 0.4, by + bh * 0.5);
       });
       ctx.restore();
     },
 
-    formatSurveyMessage(records) {
+    buildShareMessage(records) {
       return records.map((r, idx) => {
-        const prefix = records.length > 1 ? `TRECHO ${idx + 1}: ` : '';
-        const alvo = r.applyTarget === 'map' ? 'Mapa' : (r.applyTarget === 'photo' ? 'Foto' : 'Foto + Mapa');
+        const prefix = records.length > 1 ? `ARTE ${idx + 1}: ` : '';
+        const statusTxt = r.surveyStatus === 'cleared'
+          ? 'LIBERADO SEM RESSALVAS (Sem fibra óptica no traçado)'
+          : 'AGUARDANDO SONDAGEM DE FIBRA ÓPTICA (Não liberar cravação sem checar)';
         return [
-          `${prefix}SONDAGEM PRÉVIA DE DEFESA METÁLICA (${alvo})`,
-          `Local: ${r.kmText} | ${r.coordText}`,
-          `Data/Hora: ${r.dtText}`,
-          `Estimativa de postes no traçado: ~${r.postCount} | Pontos de sondagem: ${r.pinCount}`,
-          `ATENÇÃO FIBRA ÓPTICA: Verificar interferência antes de liberar cravação de postes/lâmina.`
+          `${prefix}IMPLANTAÇÃO • ${r.kmText}`,
+          `GPS: ${r.coordText} | Data/Hora: ${r.dtText}`,
+          `Status: ${statusTxt} | Pontos sondagem: ${r.pinCount}`
         ].join('\n');
       }).join('\n\n');
     }
   };
 
   // =========================================================================
-  // TELA CHEIA & MAPA DE SONDAGEM
-  // =========================================================================
-  const TelaCheia = {
-    enter() {
-      const el = document.documentElement;
-      const req = el.requestFullscreen || el.webkitRequestFullscreen;
-      try { req?.call(el)?.catch?.(() => {}); } catch (_) {}
-    },
-    sizeFullScreen() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      els.editorCanvas.width = Math.round(Math.max(1, window.innerWidth) * dpr);
-      els.editorCanvas.height = Math.round(Math.max(1, window.innerHeight) * dpr);
-    },
-    getDrawBox(cw, ch, iw, ih) {
-      const scale = Math.min(cw / iw, ch / ih);
-      const dw = iw * scale;
-      const dh = ih * scale;
-      return { dx: (cw - dw) * 0.5, dy: (ch - dh) * 0.5, dw, dh, scale };
-    }
-  };
-
-  const MapaSatelite = {
-    latLonToTile(lat, lon, z) {
-      const r = lat * RAD;
-      const n = Math.pow(2, z);
-      return {
-        x: ((lon + 180) / 360) * n,
-        y: ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * n
-      };
-    },
-    async buildMapImage(coords, strokes, pins, kmText, dtText) {
-      const size = 720;
-      const c = document.createElement('canvas');
-      c.width = size;
-      c.height = size;
-      const ctx = c.getContext('2d', { alpha: false });
-      ctx.fillStyle = '#0d1520';
-      ctx.fillRect(0, 0, size, size);
-
-      if (coords && typeof coords.lat === 'number' && typeof coords.lon === 'number') {
-        const zoom = 19;
-        const tileSize = 256;
-        const center = this.latLonToTile(coords.lat, coords.lon, zoom);
-        const cx = center.x * tileSize;
-        const cy = center.y * tileSize;
-        const maxIdx = Math.pow(2, zoom);
-        const tasks = [];
-
-        for (let ty = Math.floor((cy - size * 0.5) / tileSize); ty <= Math.floor((cy + size * 0.5) / tileSize); ty++) {
-          for (let tx = Math.floor((cx - size * 0.5) / tileSize); tx <= Math.floor((cx + size * 0.5) / tileSize); tx++) {
-            const wx = ((tx % maxIdx) + maxIdx) % maxIdx;
-            if (ty < 0 || ty >= maxIdx) continue;
-            const url = `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${ty}/${wx}`;
-            const dx = Math.round(size * 0.5 + (tx * tileSize - cx));
-            const dy = Math.round(size * 0.5 + (ty * tileSize - cy));
-            tasks.push(new Promise((res) => {
-              const img = new Image();
-              img.crossOrigin = 'anonymous';
-              const t = setTimeout(() => res(), 2000);
-              img.onload = () => { clearTimeout(t); ctx.drawImage(img, dx, dy, tileSize, tileSize); res(); };
-              img.onerror = () => { clearTimeout(t); res(); };
-              img.src = url;
-            }));
-          }
-        }
-        await Promise.all(tasks);
-      }
-
-      ctx.beginPath();
-      ctx.arc(size * 0.5, size * 0.5, 9, 0, Math.PI * 2);
-      ctx.fillStyle = '#22c55e';
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#000';
-      ctx.stroke();
-
-      const dispW = Math.max(1, els.editorCanvas.width);
-      const dispH = Math.max(1, els.editorCanvas.height);
-
-      if (Array.isArray(strokes)) {
-        for (const s of strokes) {
-          const mapped = s.map((p) => ({
-            x: Math.min(size - 24, Math.max(24, (p.x / dispW) * size)),
-            y: Math.min(size - 24, Math.max(24, (p.y / dispH) * size))
-          }));
-          AgenteSondagemDefensa.drawGuardrail(ctx, mapped, size, true);
-        }
-      }
-
-      if (Array.isArray(pins) && pins.length) {
-        const mappedPins = pins.map((p) => ({
-          x: Math.min(size - 24, Math.max(24, (p.x / dispW) * size)),
-          y: Math.min(size - 24, Math.max(24, (p.y / dispH) * size))
-        }));
-        AgenteSondagemDefensa.drawSondagemPins(ctx, mappedPins, size);
-      }
-
-      ctx.fillStyle = 'rgba(10, 12, 16, 0.88)';
-      ctx.fillRect(14, size - 80, size - 28, 66);
-      ctx.strokeStyle = 'rgba(249, 115, 22, 0.65)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(14, size - 80, size - 28, 66);
-
-      ctx.fillStyle = '#ffd600';
-      ctx.font = '800 17px sans-serif';
-      ctx.fillText(`DEFESA / SONDAGEM FIBRA • ${kmText || 'KM --'}`, 24, size - 54);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '600 13px sans-serif';
-      ctx.fillText(`${dtText || ''} • Coord: ${coords?.lat != null ? `${coords.lat.toFixed(6)}, ${coords.lon.toFixed(6)}` : '--'}`, 24, size - 28);
-
-      return new Promise((res) => c.toBlob(res, 'image/jpeg', 0.92));
-    }
-  };
-
-  // =========================================================================
-  // GPS, CÂMERA & FILA
+  // TELA CHEIA, GPS, KM & CÂMERA
   // =========================================================================
   const pad2 = (n) => String(n).padStart(2, '0');
   const formatDateTime = (d = new Date()) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
@@ -1164,7 +1065,7 @@
     }
   }
 
-  function capturePhoto() {
+  function captureStampedPhoto() {
     const vw = els.video.videoWidth || 1280;
     const vh = els.video.videoHeight || 720;
     const c = els.captureCanvas;
@@ -1190,7 +1091,7 @@
     const boxX = pad;
     const boxY = vh - pad - boxH;
 
-    ctx.fillStyle = 'rgba(10, 12, 16, 0.84)';
+    ctx.fillStyle = 'rgba(10, 12, 16, 0.85)';
     ctx.fillRect(boxX, boxY, boxW, boxH);
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#ffd600';
@@ -1206,36 +1107,58 @@
       kmText,
       dtText,
       coordText,
-      coords: state.coords.lat !== null ? { lat: state.coords.lat, lon: state.coords.lon } : null,
       dataUrl: c.toDataURL('image/jpeg', 0.92)
     };
   }
 
+  function enterFullScreen() {
+    const el = document.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    try { req?.call(el)?.catch?.(() => {}); } catch (_) {}
+  }
+
+  function sizeEditorFullScreen() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    els.editorCanvas.width = Math.round(Math.max(1, window.innerWidth) * dpr);
+    els.editorCanvas.height = Math.round(Math.max(1, window.innerHeight) * dpr);
+  }
+
+  function computeBox(cw, ch, iw, ih) {
+    const scale = Math.min(cw / iw, ch / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    return { dx: (cw - dw) * 0.5, dy: (ch - dh) * 0.5, dw, dh, scale };
+  }
+
   function openEditor(dataUrl, meta) {
-    TelaCheia.enter();
+    enterFullScreen();
     state.activeRecord = meta;
     state.strokes = [];
-    state.sondagemPins = [];
+    state.pins = [];
     state.activeStroke = null;
     state.isDrawing = false;
     state.pinMode = false;
-    els.btnEdPinMode.classList.remove('active-tool');
-    state.applyTarget = meta.applyTarget || 'both';
-    syncTargetButtons();
+    els.btnEdPin.classList.remove('active-tool');
+    state.surveyStatus = meta.surveyStatus || 'survey';
+    syncStatusUi();
 
     const img = new Image();
     img.onload = () => {
       state.baseImage = img;
-      TelaCheia.sizeFullScreen();
+      sizeEditorFullScreen();
       renderEditor();
       els.editor.classList.add('show');
     };
     img.src = dataUrl;
   }
 
-  function syncTargetButtons() {
-    els.targetSwitcher.querySelectorAll('.target-btn').forEach((b) => {
-      b.classList.toggle('active', b.getAttribute('data-target') === state.applyTarget);
+  function syncStatusUi() {
+    els.statusSwitcher.querySelectorAll('.status-btn').forEach((btn) => {
+      const st = btn.getAttribute('data-status');
+      btn.classList.remove('active-survey', 'active-clear');
+      if (st === state.surveyStatus) {
+        btn.classList.add(st === 'cleared' ? 'active-clear' : 'active-survey');
+      }
     });
   }
 
@@ -1247,16 +1170,17 @@
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, cw, ch);
 
-    const box = TelaCheia.getDrawBox(cw, ch, state.baseImage.naturalWidth || 1280, state.baseImage.naturalHeight || 720);
+    const box = computeBox(cw, ch, state.baseImage.naturalWidth || 1280, state.baseImage.naturalHeight || 720);
+    state.drawBox = box;
     ctx.drawImage(state.baseImage, box.dx, box.dy, box.dw, box.dh);
 
     const ref = Math.min(box.dw, box.dh);
-    for (const s of state.strokes) AgenteSondagemDefensa.drawGuardrail(ctx, s, ref, false);
-    if (state.activeStroke) AgenteSondagemDefensa.drawGuardrail(ctx, state.activeStroke, ref, false);
-    AgenteSondagemDefensa.drawSondagemPins(ctx, state.sondagemPins, ref);
+    for (const s of state.strokes) Arte3D.draw3DGuardrail(ctx, s, box, ref);
+    if (state.activeStroke) Arte3D.draw3DGuardrail(ctx, state.activeStroke, box, ref);
+    Arte3D.drawPins(ctx, state.pins, ref);
   }
 
-  function getPoint(clientX, clientY) {
+  function getEditorPoint(clientX, clientY) {
     const rect = els.editorCanvas.getBoundingClientRect();
     return {
       x: (clientX - rect.left) * (els.editorCanvas.width / Math.max(1, rect.width)),
@@ -1264,93 +1188,82 @@
     };
   }
 
-  async function buildOutputs() {
+  async function buildArtBlob() {
     if (!state.baseImage || !state.activeRecord) return null;
-    const target = state.applyTarget;
-    const includePhoto = target === 'photo' || target === 'both';
-    const includeMap = target === 'map' || target === 'both';
-
-    const cw = els.editorCanvas.width;
-    const ch = els.editorCanvas.height;
     const natW = state.baseImage.naturalWidth || 1280;
     const natH = state.baseImage.naturalHeight || 720;
-    const box = TelaCheia.getDrawBox(cw, ch, natW, natH);
+    const out = document.createElement('canvas');
+    out.width = natW;
+    out.height = natH;
+    const ctx = out.getContext('2d', { alpha: false });
+    ctx.drawImage(state.baseImage, 0, 0, natW, natH);
 
-    const photoStrokes = includePhoto ? state.strokes : [];
-    const photoPins = includePhoto ? state.sondagemPins : [];
-    const mapStrokes = includeMap ? state.strokes : [];
-    const mapPins = includeMap ? state.sondagemPins : [];
+    const box = state.drawBox || computeBox(els.editorCanvas.width, els.editorCanvas.height, natW, natH);
+    const sx = natW / Math.max(1, box.dw);
+    const sy = natH / Math.max(1, box.dh);
+    const fullBox = { dx: 0, dy: 0, dw: natW, dh: natH, scale: 1 };
+    const ref = Math.min(natW, natH);
 
-    let photoFile = null;
-    if (includePhoto) {
-      const out = document.createElement('canvas');
-      out.width = natW;
-      out.height = natH;
-      const ctx = out.getContext('2d', { alpha: false });
-      ctx.drawImage(state.baseImage, 0, 0, natW, natH);
-
-      const sx = natW / Math.max(1, box.dw);
-      const sy = natH / Math.max(1, box.dh);
-      const ref = Math.min(natW, natH);
-
-      for (const s of photoStrokes) {
-        const mapped = s.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
-        AgenteSondagemDefensa.drawGuardrail(ctx, mapped, ref, false);
-      }
-      if (photoPins.length) {
-        const mappedPins = photoPins.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
-        AgenteSondagemDefensa.drawSondagemPins(ctx, mappedPins, ref);
-      }
-
-      const blob = await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.94));
-      if (blob) photoFile = new File([blob], `SONDAGEM_FOTO_${state.activeRecord.id}.jpg`, { type: 'image/jpeg' });
+    for (const s of state.strokes) {
+      const mapped = s.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
+      Arte3D.draw3DGuardrail(ctx, mapped, fullBox, ref);
+    }
+    if (state.pins.length) {
+      const mappedPins = state.pins.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
+      Arte3D.drawPins(ctx, mappedPins, ref);
     }
 
-    let mapFile = null;
-    if (includeMap) {
-      const mapBlob = await MapaSatelite.buildMapImage(
-        state.activeRecord.coords,
-        mapStrokes,
-        mapPins,
-        state.activeRecord.kmText,
-        state.activeRecord.dtText
-      );
-      if (mapBlob) mapFile = new File([mapBlob], `SONDAGEM_MAPA_${state.activeRecord.id}.jpg`, { type: 'image/jpeg' });
-    }
+    // Faixa de status de sondagem / liberação no topo da arte
+    const tagText = state.surveyStatus === 'cleared'
+      ? 'LIBERADO SEM RESSALVAS • SEM FIBRA NO TRAÇADO'
+      : 'SONDAGEM FIBRA PRÉVIA • CONFERIR ANTES DA IMPLANTAÇÃO';
+    const tagBg = state.surveyStatus === 'cleared' ? 'rgba(22, 101, 52, 0.9)' : 'rgba(154, 52, 18, 0.92)';
+    const tagBorder = state.surveyStatus === 'cleared' ? '#86efac' : '#fdba74';
+    const hTag = Math.max(26, Math.round(ref * 0.042));
+    ctx.fillStyle = tagBg;
+    ctx.fillRect(14, 14, natW - 28, hTag);
+    ctx.strokeStyle = tagBorder;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(14, 14, natW - 28, hTag);
+    ctx.fillStyle = '#fff';
+    ctx.font = `800 ${Math.max(12, Math.round(hTag * 0.52))}px sans-serif`;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(tagText, 24, 14 + hTag * 0.5);
 
-    const previewBlob = photoFile || mapFile;
-    if (!previewBlob) return null;
-
-    return {
-      id: state.activeRecord.id,
-      kmText: state.activeRecord.kmText,
-      dtText: state.activeRecord.dtText,
-      coordText: state.activeRecord.coordText,
-      applyTarget: target,
-      postCount: AgenteSondagemDefensa.countEstimatedPosts(state.strokes),
-      pinCount: state.sondagemPins.length,
-      previewBlob,
-      files: [photoFile, mapFile].filter(Boolean)
-    };
+    return new Promise((r) => out.toBlob(r, 'image/jpeg', 0.94));
   }
 
-  async function saveToQueue(closeAfter = true) {
-    const built = await buildOutputs();
-    if (!built) return null;
+  async function saveArt(closeAfter = true) {
+    const blob = await buildArtBlob();
+    if (!blob || !state.activeRecord) return null;
     if (state.items.length >= MAX_ITEMS) {
       showToast(`Fila cheia (${MAX_ITEMS})`);
       return null;
     }
-    const idx = state.items.findIndex((x) => x.id === built.id);
-    if (idx >= 0) state.items[idx] = built;
-    else state.items.push(built);
+
+    const rec = {
+      id: state.activeRecord.id,
+      name: `ARTE_3D_${state.activeRecord.id}.jpg`,
+      blob,
+      file: new File([blob], `ARTE_3D_${state.activeRecord.id}.jpg`, { type: 'image/jpeg' }),
+      kmText: state.activeRecord.kmText,
+      dtText: state.activeRecord.dtText,
+      coordText: state.activeRecord.coordText,
+      surveyStatus: state.surveyStatus,
+      pinCount: state.pins.length
+    };
+
+    const idx = state.items.findIndex((x) => x.id === rec.id);
+    if (idx >= 0) state.items[idx] = rec;
+    else state.items.push(rec);
+
     syncQueueUi();
     if (closeAfter) {
       els.editor.classList.remove('show');
       state.activeRecord = null;
-      showToast(`Salvo (${state.items.length})`);
+      showToast(`Arte salva (${state.items.length})`);
     }
-    return built;
+    return rec;
   }
 
   function syncQueueUi() {
@@ -1365,7 +1278,7 @@
       state.lastThumbUrl = '';
     }
     if (n > 0) {
-      const u = URL.createObjectURL(state.items[n - 1].previewBlob);
+      const u = URL.createObjectURL(state.items[n - 1].blob);
       state.lastThumbUrl = u;
       els.queueThumb.src = u;
       els.btnQueue.classList.add('has-photo');
@@ -1387,7 +1300,7 @@
       card.className = 'drawer-card';
 
       const img = document.createElement('img');
-      const u = URL.createObjectURL(item.previewBlob);
+      const u = URL.createObjectURL(item.blob);
       img.src = u;
       img.onload = () => URL.revokeObjectURL(u);
 
@@ -1404,8 +1317,8 @@
 
       const meta = document.createElement('div');
       meta.className = 'drawer-card-meta';
-      const alvo = item.applyTarget === 'map' ? 'MAPA' : (item.applyTarget === 'photo' ? 'FOTO' : 'FOTO+MAPA');
-      meta.textContent = `${item.kmText} • ${alvo} • ~${item.postCount} postes`;
+      const stLabel = item.surveyStatus === 'cleared' ? 'LIBERADO' : 'SONDAGEM';
+      meta.textContent = `${item.kmText} • ${stLabel}`;
 
       card.appendChild(img);
       card.appendChild(del);
@@ -1414,25 +1327,25 @@
     });
   }
 
-  async function sendWhatsApp(records) {
+  async function shareArts(records) {
     if (!records?.length || state.sending) return;
     state.sending = true;
     syncQueueUi();
-    showToast('Preparando envio para sondagem…');
+    showToast('Preparando envio…');
 
-    const files = records.flatMap((r) => r.files || []);
-    const text = AgenteSondagemDefensa.formatSurveyMessage(records);
+    const files = records.map((r) => r.file);
+    const text = Arte3D.buildShareMessage(records);
 
     try {
       if (navigator.share) {
-        const payload = (files.length && (!navigator.canShare || navigator.canShare({ files }))) ? { files, text } : { text };
+        const payload = (!navigator.canShare || navigator.canShare({ files })) ? { files, text } : { text };
         try {
           await navigator.share(payload);
           state.items = state.items.filter((p) => !records.some((r) => r.id === p.id));
           els.drawer.classList.remove('show');
           els.editor.classList.remove('show');
           syncQueueUi();
-          showToast('Enviado para sondagem');
+          showToast('Enviado no WhatsApp');
           return;
         } catch (err) {
           if (err?.name === 'AbortError') {
@@ -1466,75 +1379,74 @@
     els.flash.classList.add('on');
     requestAnimationFrame(() => requestAnimationFrame(() => els.flash.classList.remove('on')));
     navigator.vibrate?.(12);
-    const shot = capturePhoto();
+    const shot = captureStampedPhoto();
     openEditor(shot.dataUrl, {
       id: Date.now() + Math.floor(Math.random() * 100),
       kmText: shot.kmText,
       dtText: shot.dtText,
       coordText: shot.coordText,
-      coords: shot.coords,
-      applyTarget: state.applyTarget
+      surveyStatus: state.surveyStatus
     });
   });
 
   els.btnStartNow.addEventListener('click', () => {
-    TelaCheia.enter();
+    enterFullScreen();
     initGeo();
     startCamera();
   });
 
   els.btnQueue.addEventListener('click', () => {
-    if (!state.items.length) return showToast('Nenhum trecho na fila');
+    if (!state.items.length) return showToast('Nenhuma arte na fila');
     renderDrawer();
     els.drawer.classList.add('show');
   });
 
   els.btnCloseDrawer.addEventListener('click', () => els.drawer.classList.remove('show'));
-  els.btnDrawerZap.addEventListener('click', () => sendWhatsApp([...state.items]));
-  els.btnZap.addEventListener('click', () => sendWhatsApp([...state.items]));
+  els.btnDrawerZap.addEventListener('click', () => shareArts([...state.items]));
+  els.btnZap.addEventListener('click', () => shareArts([...state.items]));
 
   els.btnEdCancel.addEventListener('click', () => {
     els.editor.classList.remove('show');
     state.activeRecord = null;
   });
 
-  els.btnEdPinMode.addEventListener('click', () => {
+  els.btnEdPin.addEventListener('click', () => {
     state.pinMode = !state.pinMode;
-    els.btnEdPinMode.classList.toggle('active-tool', state.pinMode);
-    showToast(state.pinMode ? 'Toque onde sondar fibra' : 'Modo traçar defensa');
+    els.btnEdPin.classList.toggle('active-tool', state.pinMode);
+    showToast(state.pinMode ? 'Toque para marcar sondagem' : 'Modo desenho 3D');
   });
 
   els.btnEdUndo.addEventListener('click', () => {
-    if (state.sondagemPins.length) state.sondagemPins.pop();
+    if (state.pins.length) state.pins.pop();
     else if (state.strokes.length) state.strokes.pop();
     renderEditor();
   });
 
   els.btnEdClear.addEventListener('click', () => {
     state.strokes = [];
-    state.sondagemPins = [];
+    state.pins = [];
     state.activeStroke = null;
     renderEditor();
   });
 
-  els.targetSwitcher.addEventListener('click', (e) => {
-    const btn = e.target.closest('.target-btn');
+  els.statusSwitcher.addEventListener('click', (e) => {
+    const btn = e.target.closest('.status-btn');
     if (!btn) return;
-    state.applyTarget = btn.getAttribute('data-target');
-    syncTargetButtons();
+    state.surveyStatus = btn.getAttribute('data-status');
+    syncStatusUi();
   });
 
-  els.btnEdSave.addEventListener('click', () => saveToQueue(true));
+  els.btnEdSave.addEventListener('click', () => saveArt(true));
   els.btnEdZap.addEventListener('click', async () => {
-    const saved = await saveToQueue(false);
-    if (saved) sendWhatsApp([saved]);
+    const saved = await saveArt(false);
+    if (saved) shareArts([saved]);
   });
 
   els.editorCanvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
-    const pt = getPoint(e.clientX, e.clientY);
+    const pt = getEditorPoint(e.clientX, e.clientY);
     if (state.pinMode) {
-      state.sondagemPins.push(pt);
+      state.pins.push(pt);
       renderEditor();
       return;
     }
@@ -1547,11 +1459,11 @@
   els.editorCanvas.addEventListener('pointermove', (e) => {
     if (state.pinMode || !state.isDrawing || !state.activeStroke) return;
     e.preventDefault();
-    state.activeStroke.push(getPoint(e.clientX, e.clientY));
+    state.activeStroke.push(getEditorPoint(e.clientX, e.clientY));
     renderEditor();
   });
 
-  const finishDraw = () => {
+  const endDraw = () => {
     if (state.pinMode || !state.isDrawing) return;
     state.isDrawing = false;
     if (state.activeStroke && state.activeStroke.length >= 2) {
@@ -1561,12 +1473,12 @@
     renderEditor();
   };
 
-  els.editorCanvas.addEventListener('pointerup', finishDraw);
-  els.editorCanvas.addEventListener('pointercancel', finishDraw);
+  els.editorCanvas.addEventListener('pointerup', endDraw);
+  els.editorCanvas.addEventListener('pointercancel', endDraw);
 
   window.addEventListener('resize', () => {
     if (els.editor.classList.contains('show')) {
-      TelaCheia.sizeFullScreen();
+      sizeEditorFullScreen();
       renderEditor();
     }
   });
