@@ -9,14 +9,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <link id="app-manifest" rel="manifest">
-<title>KM Câmera • Diretriz do Agente Principal</title>
+<title>KM Câmera • Super Agente de Tela Inicial</title>
 <style>
   :root {
     --bg: #000000;
     --surface: rgba(12, 13, 17, 0.88);
     --surface-soft: rgba(255, 255, 255, 0.06);
     --border: rgba(255, 255, 255, 0.16);
-    --border-strong: rgba(255, 255, 255, 0.32);
+    --border-strong: rgba(255, 255, 255, 0.34);
     --acc: #ffd600;
     --acc-soft: rgba(255, 214, 0, 0.18);
     --wa: #25d366;
@@ -24,9 +24,11 @@
     --danger: #ef4444;
     --ok: #22c55e;
     --text: #ffffff;
-    --muted: #c2c6cf;
+    --muted: #c6cad3;
     --safe-top: max(10px, env(safe-area-inset-top));
     --safe-bottom: max(16px, env(safe-area-inset-bottom));
+    --hud-bottom: calc(var(--safe-bottom) + 148px);
+    --zoom-bottom: calc(var(--safe-bottom) + 96px);
   }
 
   * {
@@ -73,8 +75,8 @@
     top: 0;
     left: 0;
     right: 0;
-    height: calc(var(--safe-top) + 76px);
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.30) 68%, transparent);
+    height: calc(var(--safe-top) + 78px);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.88), rgba(0, 0, 0, 0.32) 68%, transparent);
     z-index: 12;
     pointer-events: none;
   }
@@ -84,8 +86,8 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: calc(var(--safe-bottom) + 228px);
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.50) 64%, transparent);
+    height: calc(var(--safe-bottom) + 236px);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.96), rgba(0, 0, 0, 0.54) 64%, transparent);
     z-index: 9;
     pointer-events: none;
   }
@@ -110,13 +112,14 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
   }
 
   .top-pill {
-    height: 38px;
+    height: 40px;
     padding: 0 13px;
     border-radius: 999px;
-    background: rgba(16, 17, 21, 0.82);
+    background: rgba(16, 17, 21, 0.86);
     border: 1px solid var(--border);
     color: #fff;
     font-size: 11px;
@@ -126,15 +129,16 @@
     align-items: center;
     gap: 6px;
     cursor: pointer;
+    white-space: nowrap;
   }
 
   .top-pill:active { transform: scale(0.97); }
 
   #gps-status-chip {
-    height: 38px;
+    height: 40px;
     padding: 0 12px;
     border-radius: 999px;
-    background: rgba(16, 17, 21, 0.82);
+    background: rgba(16, 17, 21, 0.86);
     border: 1px solid var(--border);
     color: var(--muted);
     font-size: 10.5px;
@@ -144,28 +148,32 @@
     align-items: center;
     gap: 6px;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   #gps-status-chip.ok {
-    border-color: rgba(34, 197, 94, 0.5);
+    border-color: rgba(34, 197, 94, 0.52);
     color: #86efac;
   }
 
   #gps-status-chip.warn {
-    border-color: rgba(239, 68, 68, 0.55);
+    border-color: rgba(239, 68, 68, 0.58);
     color: #fca5a5;
   }
 
   .icon-circle-btn {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    background: rgba(16, 17, 21, 0.82);
+    background: rgba(16, 17, 21, 0.86);
     border: 1px solid var(--border);
     color: #fff;
     cursor: pointer;
     display: grid;
     place-items: center;
+    flex: none;
   }
 
   .icon-circle-btn:active { transform: scale(0.95); }
@@ -202,7 +210,7 @@
   #zoom-badge {
     position: fixed;
     left: 50%;
-    top: calc(var(--safe-top) + 56px);
+    top: calc(var(--safe-top) + 58px);
     transform: translateX(-50%);
     z-index: 16;
     pointer-events: none;
@@ -238,14 +246,16 @@
   #hud {
     position: fixed;
     left: 14px;
-    bottom: calc(var(--safe-bottom) + 142px);
+    right: 14px;
+    bottom: var(--hud-bottom);
     z-index: 10;
     pointer-events: none;
+    width: fit-content;
     max-width: calc(100vw - 28px);
-    background: rgba(10, 11, 14, 0.88);
+    background: rgba(10, 11, 14, 0.9);
     border: 1px solid var(--border);
     border-radius: 18px;
-    padding: 11px 14px;
+    padding: 10px 14px;
   }
 
   .hud-km-row {
@@ -268,7 +278,7 @@
   }
 
   #hud-km {
-    font-size: 26px;
+    font-size: 25px;
     font-weight: 900;
     color: var(--acc);
     line-height: 1.1;
@@ -280,14 +290,14 @@
     margin-top: 4px;
     padding-top: 4px;
     border-top: 1px solid rgba(255, 255, 255, 0.09);
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--text);
   }
 
   #hud-dt {
-    margin-top: 3px;
-    font-size: 12px;
+    margin-top: 2px;
+    font-size: 11.5px;
     font-weight: 600;
     color: #e4e4e7;
     font-variant-numeric: tabular-nums;
@@ -295,7 +305,7 @@
 
   #hud-coord {
     margin-top: 2px;
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
@@ -305,7 +315,7 @@
     font-size: 11.5px;
     font-weight: 700;
     color: #fde68a;
-    margin-top: 3px;
+    margin-top: 2px;
   }
 
   #hud-address.show, #km-disp-address.show { display: block; }
@@ -324,7 +334,7 @@
   #zoom-rail {
     position: fixed;
     left: 50%;
-    bottom: calc(var(--safe-bottom) + 94px);
+    bottom: var(--zoom-bottom);
     transform: translateX(-50%);
     z-index: 15;
     display: inline-flex;
@@ -332,13 +342,14 @@
     gap: 4px;
     padding: 4px 6px;
     border-radius: 999px;
-    background: rgba(16, 17, 21, 0.86);
+    background: rgba(16, 17, 21, 0.88);
     border: 1px solid var(--border);
+    max-width: calc(100vw - 24px);
   }
 
   .zoom-preset {
-    min-width: 36px;
-    height: 28px;
+    min-width: 38px;
+    height: 30px;
     padding: 0 8px;
     border: none;
     border-radius: 999px;
@@ -366,8 +377,8 @@
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    padding: 0 16px;
-    gap: 10px;
+    padding: 0 14px;
+    gap: 8px;
     pointer-events: none;
   }
 
@@ -377,6 +388,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    min-width: 0;
   }
 
   .left-slot { justify-content: flex-start; }
@@ -388,7 +400,7 @@
     height: 48px;
     border-radius: 14px;
     border: 1.5px solid var(--border-strong);
-    background: rgba(20, 21, 26, 0.86);
+    background: rgba(20, 21, 26, 0.88);
     overflow: hidden;
     cursor: pointer;
     display: grid;
@@ -421,7 +433,7 @@
     bottom: 3px;
     padding: 1px 5px;
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.9);
+    background: rgba(0, 0, 0, 0.92);
     color: var(--acc);
     font-size: 9.5px;
     font-weight: 900;
@@ -434,8 +446,8 @@
     height: 46px;
     padding: 0 12px;
     border-radius: 999px;
-    border: 1px solid rgba(56, 189, 248, 0.48);
-    background: rgba(12, 34, 48, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    background: rgba(12, 34, 48, 0.92);
     color: #bae6fd;
     font-size: 10.5px;
     font-weight: 900;
@@ -445,6 +457,7 @@
     align-items: center;
     gap: 5px;
     flex: none;
+    white-space: nowrap;
   }
 
   #btn-save-quick svg {
@@ -457,7 +470,7 @@
   }
 
   #btn-save-quick:disabled {
-    opacity: 0.34;
+    opacity: 0.36;
     cursor: not-allowed;
   }
 
@@ -472,6 +485,7 @@
     display: grid;
     place-items: center;
     box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
+    flex: none;
   }
 
   #btn-snap::after {
@@ -491,19 +505,20 @@
   #btn-zap {
     position: relative;
     height: 46px;
-    padding: 0 13px;
+    padding: 0 12px;
     border-radius: 999px;
-    border: 1px solid rgba(37, 211, 102, 0.55);
-    background: rgba(14, 26, 20, 0.92);
+    border: 1px solid rgba(37, 211, 102, 0.58);
+    background: rgba(14, 26, 20, 0.94);
     color: #e2fbe8;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 900;
     letter-spacing: 0.02em;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex: none;
+    white-space: nowrap;
   }
 
   #btn-zap svg {
@@ -514,7 +529,7 @@
   }
 
   #btn-zap:disabled {
-    opacity: 0.34;
+    opacity: 0.36;
     cursor: not-allowed;
   }
 
@@ -907,7 +922,7 @@
   @media (max-width: 390px) {
     #btn-save-quick span { display: none; }
     #btn-save-quick { width: 44px; padding: 0; justify-content: center; }
-    #btn-zap { padding: 0 11px; }
+    #btn-zap { padding: 0 10px; }
   }
 </style>
 </head>
@@ -1089,7 +1104,7 @@
 
   const MAX_PHOTOS = 50;
   const GRID_DEG = 0.01;
-  const DB_NAME = 'km_report_principal_db';
+  const DB_NAME = 'km_report_super_homescreen_db';
   const STORE_NAME = 'photos_store';
   const TILE_STORE_NAME = 'map_tiles_store';
   const GEO_STORE_NAME = 'geo_cache_store';
@@ -1145,12 +1160,117 @@
     activeBuilds: 0,
     buildQueue: [],
     criticAuditCount: 0,
-    lastCriticReason: ''
+    lastCriticReason: '',
+    homeScreenEnforcements: 0,
+    lastHomeScreenAudit: ''
   };
 
   // =========================================================================
-  // AGENTE PRINCIPAL: CRÍTICO DE DESIGN & FUNCIONALIDADE (ORQUESTRADOR)
-  // Exige coerência óptica, persistência confirmada e tolerância a falhas.
+  // SUPER AGENTE EXTRA SUPERIOR DE TELA INICIAL (TOPO DA HIERARQUIA)
+  // Audita em pente-fino layout, disposição de botões, funcionalidades e
+  // impõe ordens obrigatórias a todos os agentes subordinados.
+  // =========================================================================
+  const SuperAgenteTelaInicial = (() => {
+    function enforceHomeScreenLaw(reason = 'varredura_tela_inicial') {
+      state.homeScreenEnforcements++;
+      state.lastHomeScreenAudit = reason;
+
+      const rootStyle = document.documentElement.style;
+      const controlsEl = AgenteUI.els.controls;
+      const zoomRailEl = AgenteUI.els.zoomRail;
+      const hudEl = AgenteUI.els.hud;
+      const snapBtn = AgenteUI.els.btnSnap;
+      const saveBtn = AgenteUI.els.btnSaveQuick;
+      const zapBtn = AgenteUI.els.btnZap;
+      const thumbBtn = AgenteUI.els.btnGalleryThumb;
+      const topCamTag = AgenteUI.els.topCamTag;
+
+      // 1. Disposição geométrica e distância de segurança vertical entre HUD, Zoom e Controles
+      let hudBottomPx = 148;
+      let zoomBottomPx = 96;
+      if (hudEl && !state.kmDisplayMode) {
+        const hudRect = hudEl.getBoundingClientRect();
+        const minZoomClearance = 104;
+        if (hudRect.height > 118) {
+          hudBottomPx = 156;
+          zoomBottomPx = 100;
+        } else {
+          hudBottomPx = Math.max(146, minZoomClearance + Math.min(46, Math.round(hudRect.height * 0.42)));
+          zoomBottomPx = 96;
+        }
+      }
+      rootStyle.setProperty('--hud-bottom', `calc(var(--safe-bottom) + ${hudBottomPx}px)`);
+      rootStyle.setProperty('--zoom-bottom', `calc(var(--safe-bottom) + ${zoomBottomPx}px)`);
+
+      // 2. Garante área de toque mínima e integridade dos botões na tela inicial
+      if (snapBtn) {
+        snapBtn.style.pointerEvents = 'auto';
+        snapBtn.style.opacity = '1';
+      }
+      if (thumbBtn) {
+        thumbBtn.style.pointerEvents = 'auto';
+      }
+      if (saveBtn) {
+        saveBtn.style.pointerEvents = 'auto';
+      }
+      if (zapBtn) {
+        zapBtn.style.pointerEvents = 'auto';
+      }
+
+      // 3. Sincronização obrigatória da etiqueta de câmera com o estado real
+      if (topCamTag) {
+        const expectedTag = state.facingMode === 'user' ? 'FRONTAL' : 'TRASEIRA';
+        if (topCamTag.textContent !== expectedTag) {
+          topCamTag.textContent = expectedTag;
+        }
+      }
+
+      // 4. Verifica colisão real entre HUD e Trilho de Zoom ou Trilho de Zoom e Controles
+      if (!state.kmDisplayMode && hudEl && zoomRailEl && controlsEl) {
+        const hBox = hudEl.getBoundingClientRect();
+        const zBox = zoomRailEl.getBoundingClientRect();
+        const cBox = controlsEl.getBoundingClientRect();
+
+        if (hBox.bottom + 6 > zBox.top) {
+          const extra = Math.ceil(hBox.bottom + 8 - zBox.top);
+          rootStyle.setProperty('--hud-bottom', `calc(var(--safe-bottom) + ${hudBottomPx + extra}px)`);
+        }
+        if (zBox.bottom + 4 > cBox.top) {
+          const zExtra = Math.ceil(zBox.bottom + 6 - cBox.top);
+          rootStyle.setProperty('--zoom-bottom', `calc(var(--safe-bottom) + ${zoomBottomPx + zExtra}px)`);
+        }
+      }
+
+      // 5. Ordena sincronia de memória/UI quando houver divergência entre fila e badges
+      const n = state.photos.length;
+      const badgeText = AgenteUI.els.zapBadge?.textContent || '0';
+      const pillText = AgenteUI.els.galleryCountPill?.textContent || '0';
+      if (badgeText !== String(n) || pillText !== String(n)) {
+        AgenteUI.executeOrder('SYNC_MEMORY', null);
+      }
+
+      return true;
+    }
+
+    function commandSubordinates(phase = 'audit') {
+      enforceHomeScreenLaw(phase);
+
+      // Ordem ao Crítico & Orquestrador para auditar coerência sistêmica
+      const ok = AgenteCriticoOrquestrador.auditDesignAndState(phase);
+
+      // Reafirma a ordem de layout da tela inicial após auditoria
+      enforceHomeScreenLaw(`${phase}_pos_auditoria`);
+      return ok;
+    }
+
+    return {
+      enforceHomeScreenLaw,
+      commandSubordinates
+    };
+  })();
+
+  // =========================================================================
+  // AGENTE CRÍTICO DE DESIGN & FUNCIONALIDADE (SUBORDINADO AO SUPER AGENTE)
   // =========================================================================
   const AgenteCriticoOrquestrador = (() => {
     function order(targetAgentName, command, payload = null, reason = '') {
@@ -1177,16 +1297,16 @@
     function auditDesignAndState(context = 'periodic') {
       if (state.offroadKmMode === 'address_only' && !state.showRealAddress) {
         state.showRealAddress = true;
-        order('UI', 'SYNC_SETTINGS', null, 'Regra do Agente Principal: modo só endereço exige endereço ativo');
+        order('UI', 'SYNC_SETTINGS', null, 'Modo só endereço exige endereço ativo');
       }
 
       if (state.sendingQueue && state.photos.length === 0) {
         state.sendingQueue = false;
-        order('UI', 'SYNC_MEMORY', null, 'Remove trava de envio em fila vazia');
+        order('UI', 'SYNC_MEMORY', null, 'Libera trava de envio em fila vazia');
       }
       if (state.savingGallery && state.photos.length === 0) {
         state.savingGallery = false;
-        order('UI', 'SYNC_MEMORY', null, 'Remove trava de salvamento em fila vazia');
+        order('UI', 'SYNC_MEMORY', null, 'Libera trava de salvamento em fila vazia');
       }
 
       if (!state.kmDisplayMode && (!state.videoTrack || state.videoTrack.readyState === 'ended') && state.stream) {
@@ -1238,11 +1358,13 @@
       } else if (result?.status === 'fallback_link') {
         order('UI', 'TOAST', result.toast || 'Abrindo WhatsApp…', 'Mantém fila até retorno do usuário');
       }
+      SuperAgenteTelaInicial.enforceHomeScreenLaw('pos_despacho');
     }
 
     function afterGallerySave(count) {
       order('UI', 'CLOSE_DRAWER', null, 'Fecha gaveta após salvar');
       order('UI', 'TOAST', count === 1 ? 'Salvo para ver depois' : `${count} fotos salvas`, 'Fila mantida para revisão posterior');
+      SuperAgenteTelaInicial.enforceHomeScreenLaw('pos_salvar_galeria');
     }
 
     return {
@@ -1261,6 +1383,7 @@
     const els = {
       video: $('video'),
       stage: $('stage'),
+      controls: $('controls'),
       flash: $('flash'),
       toast: $('toast'),
       zoomBadge: $('zoom-badge'),
@@ -1275,6 +1398,7 @@
       topCamTag: $('top-cam-tag'),
       gpsStatusChip: $('gps-status-chip'),
       gpsDot: $('gps-dot'),
+      hud: $('hud'),
       hudKm: $('hud-km'),
       hudCity: $('hud-city'),
       hudDt: $('hud-dt'),
@@ -1444,6 +1568,8 @@
       els.kmDispAddress.classList.toggle('show', Boolean(addrStr));
       els.kmDispDt.textContent = dtStr;
       els.kmDispCoord.textContent = coordStr;
+
+      SuperAgenteTelaInicial.enforceHomeScreenLaw('hud_atualizado');
     }
 
     function syncGalleryThumb() {
@@ -1594,6 +1720,7 @@
       } else {
         await releaseWakeLockSafe();
       }
+      SuperAgenteTelaInicial.enforceHomeScreenLaw('modo_mostrador_km');
     }
 
     function executeOrder(command, payload) {
@@ -1642,6 +1769,10 @@
         syncInstallCard();
       });
 
+      window.addEventListener('resize', () => {
+        SuperAgenteTelaInicial.enforceHomeScreenLaw('redimensionamento_tela');
+      });
+
       els.btnInstallApp.addEventListener('click', async () => {
         if (deferredInstall) {
           deferredInstall.prompt();
@@ -1666,7 +1797,10 @@
       }
 
       document.addEventListener('DOMContentLoaded', () => enterFullscreen());
-      window.addEventListener('load', () => enterFullscreen());
+      window.addEventListener('load', () => {
+        enterFullscreen();
+        SuperAgenteTelaInicial.commandSubordinates('load');
+      });
       document.addEventListener('pointerdown', () => {
         if (!state.fullscreenBootDone) {
           state.fullscreenBootDone = true;
@@ -1676,7 +1810,7 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-          AgenteCriticoOrquestrador.auditDesignAndState('resume');
+          SuperAgenteTelaInicial.commandSubordinates('resume');
           AgenteUI.renderHud(true);
         }
       });
@@ -1687,6 +1821,7 @@
         state.selectedDeviceId = '';
         state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
         await AgenteCamera.startCamera('', false);
+        SuperAgenteTelaInicial.enforceHomeScreenLaw('troca_camera');
       });
 
       els.btnGalleryThumb.addEventListener('click', () => {
@@ -1756,6 +1891,7 @@
         await enterFullscreen();
         AgenteGPS.initGeolocation();
         await AgenteCamera.startCamera(state.manualCameraSelection ? state.selectedDeviceId : null, false);
+        SuperAgenteTelaInicial.enforceHomeScreenLaw('ativacao_inicial');
       });
     }
 
@@ -2422,7 +2558,7 @@
   })();
 
   // =========================================================================
-  // AGENTE FILA & ARMAZENAMENTO (TRANSAÇÕES CONFIRMADAS)
+  // AGENTE FILA & ARMAZENAMENTO
   // =========================================================================
   const AgenteFila = (() => {
     function openSystemStorage() {
@@ -2544,6 +2680,7 @@
       state.photos.push(record);
       await savePhotoToSystem(record);
       AgenteUI.syncMemoryUi();
+      SuperAgenteTelaInicial.enforceHomeScreenLaw('nova_captura_na_fila');
       AgenteUI.showToast(state.photos.length >= MAX_PHOTOS ? `Fila cheia (${MAX_PHOTOS})` : `Na fila (${state.photos.length})`);
       if (snapCoords) AgenteComposicao.buildPhotoWithMap(record).catch(() => {});
     }
@@ -2680,7 +2817,7 @@
 
     async function shareQueue() {
       if (!state.photos.length || state.sendingQueue) return;
-      if (!AgenteCriticoOrquestrador.auditDesignAndState('pre_dispatch')) return;
+      if (!SuperAgenteTelaInicial.commandSubordinates('pre_dispatch')) return;
 
       state.sendingQueue = true;
       const snapshot = [...state.photos];
@@ -2756,7 +2893,7 @@
   })();
 
   // =========================================================================
-  // AGENTE CÂMERA & ÓPTICA (DIRETRIZ DO AGENTE PRINCIPAL)
+  // AGENTE CÂMERA & ÓPTICA
   // =========================================================================
   const AgenteCamera = (() => {
     const video = AgenteUI.els.video;
@@ -2868,6 +3005,7 @@
       } catch (_) {}
 
       await refreshCameraList(state.videoTrack);
+      SuperAgenteTelaInicial.enforceHomeScreenLaw('camera_iniciada');
       if (!silent) AgenteUI.showToast('Câmera pronta');
     }
 
@@ -2876,8 +3014,8 @@
       if (now - state.lastSnapAt < SNAP_COOLDOWN_MS) return;
       state.lastSnapAt = now;
 
-      AgenteCriticoOrquestrador.auditDesignAndState('capture_check');
-      if (!AgenteCriticoOrquestrador.auditDesignAndState('pre_capture')) return;
+      SuperAgenteTelaInicial.commandSubordinates('capture_check');
+      if (!SuperAgenteTelaInicial.commandSubordinates('pre_capture')) return;
 
       if (!video.videoWidth || !video.videoHeight) {
         startCamera(null, true);
@@ -2969,19 +3107,19 @@
     };
   })();
 
-  // Inicialização sob comando do Agente Principal
+  // Inicialização sob comando supremo do Super Agente de Tela Inicial
   AgenteUI.bindEvents();
   AgenteCamera.bindOpticsGestures();
   AgenteUI.syncInstallCard();
   AgenteUI.syncSettingsUi();
-  AgenteCriticoOrquestrador.auditDesignAndState('boot');
+  SuperAgenteTelaInicial.commandSubordinates('boot');
   AgenteFila.restorePhotosFromSystem();
   AgenteGPS.initKmDatabase();
   AgenteGPS.initGeolocation();
   AgenteCamera.startCamera(null, true);
   AgenteUI.enterFullscreen();
   state.clockTimer = setInterval(() => {
-    AgenteCriticoOrquestrador.auditDesignAndState('periodic');
+    SuperAgenteTelaInicial.commandSubordinates('periodic');
     AgenteUI.renderHud();
   }, 1000);
 })();
