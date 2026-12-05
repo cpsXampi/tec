@@ -14,7 +14,7 @@
 <style>
   :root {
     --bg: #06080a;
-    --panel: rgba(10, 14, 18, 0.72);
+    --panel: rgba(10, 14, 18, 0.76);
     --panel-border: rgba(255, 255, 255, 0.14);
     --acc: #ffd600;
     --wa: #25d366;
@@ -76,12 +76,12 @@
     transform: translateX(-50%);
     z-index: 16;
     pointer-events: none;
-    padding: 4px 10px;
+    padding: 4px 11px;
     border-radius: 999px;
-    background: rgba(10, 14, 18, 0.72);
+    background: rgba(10, 14, 18, 0.78);
     border: 1px solid var(--panel-border);
     color: var(--acc);
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 800;
     letter-spacing: 0.03em;
     opacity: 0;
@@ -149,14 +149,14 @@
     position: absolute;
     top: -6px;
     right: -4px;
-    min-width: 18px;
-    height: 18px;
+    min-width: 19px;
+    height: 19px;
     padding: 0 5px;
     border-radius: 999px;
     background: var(--acc);
     color: #06080a;
-    border: 1.5px solid rgba(10, 14, 18, 0.9);
-    font-size: 10px;
+    border: 1.5px solid rgba(10, 14, 18, 0.95);
+    font-size: 10.5px;
     font-weight: 900;
     line-height: 1;
     display: none;
@@ -177,13 +177,13 @@
   }
 
   #btn-settings-icon {
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: 50%;
-    background: rgba(10, 14, 18, 0.58);
+    background: rgba(10, 14, 18, 0.65);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     color: var(--muted);
     cursor: pointer;
     display: grid;
@@ -193,8 +193,8 @@
   }
 
   #btn-settings-icon svg {
-    width: 17px;
-    height: 17px;
+    width: 18px;
+    height: 18px;
     stroke: currentColor;
     fill: none;
     stroke-width: 1.85;
@@ -205,7 +205,7 @@
   #btn-settings-icon:active {
     transform: scale(0.92) rotate(35deg);
     color: var(--acc);
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.14);
   }
 
   #settings-modal {
@@ -213,7 +213,7 @@
     position: fixed;
     inset: 0;
     z-index: 24;
-    background: rgba(6, 8, 10, 0.82);
+    background: rgba(6, 8, 10, 0.84);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     align-items: center;
@@ -245,27 +245,26 @@
   }
 
   .settings-title {
-    font-size: 14px;
+    font-size: 14.5px;
     font-weight: 800;
     color: var(--acc);
     letter-spacing: 0.02em;
   }
 
   #btn-close-settings {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     background: rgba(255, 255, 255, 0.06);
     color: var(--text);
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1;
     cursor: pointer;
     display: grid;
     place-items: center;
   }
 
-  /* Card destacado de instalação do atalho dentro das Configurações */
   .install-highlight-card {
     background: linear-gradient(135deg, rgba(255, 214, 0, 0.18) 0%, rgba(37, 211, 102, 0.12) 100%);
     border: 1.5px solid rgba(255, 214, 0, 0.55);
@@ -370,7 +369,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: 40vh;
+    max-height: 38vh;
     overflow-y: auto;
   }
 
@@ -440,6 +439,11 @@
     box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
   }
 
+  #gps-dot.warn {
+    background: #f59e0b;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+  }
+
   #hud-km {
     font-size: 22px;
     font-weight: 800;
@@ -491,7 +495,7 @@
   }
 
   .side-slot {
-    min-width: 108px;
+    min-width: 112px;
     display: flex;
     justify-content: center;
   }
@@ -532,8 +536,8 @@
     min-height: 46px;
     padding: 0 15px;
     border-radius: 999px;
-    border: 1px solid rgba(37, 211, 102, 0.42);
-    background: rgba(10, 14, 18, 0.8);
+    border: 1px solid rgba(37, 211, 102, 0.45);
+    background: rgba(10, 14, 18, 0.84);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     color: #e2fbe8;
@@ -557,8 +561,8 @@
   }
 
   #btn-zap:not(:disabled):hover {
-    background: rgba(18, 28, 22, 0.9);
-    border-color: rgba(37, 211, 102, 0.78);
+    background: rgba(18, 28, 22, 0.92);
+    border-color: rgba(37, 211, 102, 0.8);
   }
 
   #btn-zap:disabled {
@@ -570,13 +574,12 @@
     transform: scale(0.96);
   }
 
-  /* Bandeja de Revisão e Envio do Lote WhatsApp */
   #batch-drawer {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 25;
-    background: rgba(6, 8, 10, 0.84);
+    background: rgba(6, 8, 10, 0.86);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     align-items: flex-end;
@@ -591,7 +594,7 @@
   .batch-box {
     width: 100%;
     max-width: 480px;
-    max-height: 82dvh;
+    max-height: 84dvh;
     background: #0d1218;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 18px;
@@ -681,7 +684,7 @@
     right: 0;
     bottom: 0;
     padding: 16px 8px 6px;
-    background: linear-gradient(to top, rgba(6, 8, 10, 0.92), transparent);
+    background: linear-gradient(to top, rgba(6, 8, 10, 0.94), transparent);
     font-size: 10.5px;
     font-weight: 700;
     color: var(--acc);
@@ -703,7 +706,7 @@
     height: 26px;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(10, 14, 18, 0.85);
+    background: rgba(10, 14, 18, 0.88);
     color: #fca5a5;
     font-size: 15px;
     font-weight: 800;
@@ -731,7 +734,7 @@
   }
 
   #btn-batch-send-now:disabled {
-    opacity: 0.45;
+    opacity: 0.55;
     cursor: not-allowed;
   }
 
@@ -740,7 +743,7 @@
     position: fixed;
     inset: 0;
     z-index: 22;
-    background: rgba(6, 8, 10, 0.86);
+    background: rgba(6, 8, 10, 0.88);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     align-items: center;
@@ -796,7 +799,7 @@
     transform: translate(-50%, -8px);
     z-index: 30;
     pointer-events: none;
-    background: rgba(15, 20, 26, 0.94);
+    background: rgba(15, 20, 26, 0.95);
     border: 1px solid var(--panel-border);
     color: var(--text);
     padding: 7px 14px;
@@ -871,6 +874,11 @@
   .km-disp-dot.ok {
     background: #22c55e;
     box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+  }
+
+  .km-disp-dot.warn {
+    background: #f59e0b;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
   }
 
   .km-offroad-dot {
@@ -1133,7 +1141,6 @@
   </div>
 </footer>
 
-<!-- Bandeja de Revisão Rápida antes de disparar no WhatsApp -->
 <div id="batch-drawer" role="dialog" aria-modal="true" aria-label="Fotos prontas para envio">
   <div class="batch-box">
     <div class="batch-head">
@@ -1182,7 +1189,6 @@
       <button id="btn-close-settings" type="button" aria-label="Fechar configurações">×</button>
     </div>
 
-    <!-- Opção de baixar atalho em destaque no topo das configurações -->
     <div id="install-highlight-card" class="install-highlight-card">
       <div class="install-card-top">
         <div class="install-card-icon" aria-hidden="true">
@@ -1247,6 +1253,7 @@
   const STORE_NAME = 'photos_store';
   const TILE_STORE_NAME = 'map_tiles_store';
   const MAX_CACHED_TILES = 450;
+  const PREFS_KEY = 'km_report_user_prefs_v1';
 
   const $ = (id) => document.getElementById(id);
   const video = $('video');
@@ -1340,8 +1347,40 @@
     kmDisplayMode: false,
     wakeLockSentinel: null,
     noSleepAudioCtx: null,
-    noSleepOsc: null
+    noSleepOsc: null,
+    isSharingNow: false
   };
+
+  function loadUserPrefs() {
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (typeof p.showRealAddress === 'boolean') state.showRealAddress = p.showRealAddress;
+      if (['nearest', 'only_label', 'address_only'].includes(p.offroadKmMode)) {
+        state.offroadKmMode = p.offroadKmMode;
+      }
+      if (typeof p.selectedDeviceId === 'string' && p.selectedDeviceId) {
+        state.selectedDeviceId = p.selectedDeviceId;
+        state.manualCameraSelection = Boolean(p.manualCameraSelection);
+      }
+      if (typeof p.facingMode === 'string' && (p.facingMode === 'user' || p.facingMode === 'environment')) {
+        state.facingMode = p.facingMode;
+      }
+    } catch (_) {}
+  }
+
+  function saveUserPrefs() {
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({
+        showRealAddress: state.showRealAddress,
+        offroadKmMode: state.offroadKmMode,
+        selectedDeviceId: state.selectedDeviceId,
+        manualCameraSelection: state.manualCameraSelection,
+        facingMode: state.facingMode
+      }));
+    } catch (_) {}
+  }
 
   function unlockScreenOrientation() {
     try {
@@ -1355,7 +1394,7 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1500);
+    state.toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1600);
   }
 
   function triggerFlash() {
@@ -1420,21 +1459,34 @@
     return `${state.coords.lat.toFixed(6)}, ${state.coords.lon.toFixed(6)}`;
   }
 
-  function isGpsActiveAndOk() {
-    if (state.coords.lat === null || state.coords.lon === null) return false;
-    if (!Number.isFinite(state.coords.lat) || !Number.isFinite(state.coords.lon)) return false;
-    if (!state.coords.updatedAt || (Date.now() - state.coords.updatedAt) > 15000) return false;
-    if (typeof state.coords.accuracy === 'number' && Number.isFinite(state.coords.accuracy) && state.coords.accuracy > 100) {
-      return false;
+  function getGpsQualityState() {
+    if (state.coords.lat === null || state.coords.lon === null) return 'off';
+    if (!Number.isFinite(state.coords.lat) || !Number.isFinite(state.coords.lon)) return 'off';
+    const age = state.coords.updatedAt ? (Date.now() - state.coords.updatedAt) : Infinity;
+    if (age > 20000) return 'off';
+    if (age > 8000 || (typeof state.coords.accuracy === 'number' && state.coords.accuracy > 65)) {
+      return 'warn';
     }
-    return true;
+    return 'ok';
   }
 
   function syncGpsIndicator() {
-    if (!gpsDot) return;
-    const ok = isGpsActiveAndOk();
-    gpsDot.classList.toggle('ok', ok);
-    gpsDot.title = ok ? 'GPS ativo e OK' : 'GPS sem sinal ou aguardando fixação';
+    const q = getGpsQualityState();
+    const titleMap = {
+      ok: 'GPS ativo e preciso',
+      warn: 'GPS com sinal fraco ou em atualização',
+      off: 'GPS sem sinal ou aguardando fixação'
+    };
+    if (gpsDot) {
+      gpsDot.classList.toggle('ok', q === 'ok');
+      gpsDot.classList.toggle('warn', q === 'warn');
+      gpsDot.title = titleMap[q];
+    }
+    if (kmDispDot) {
+      kmDispDot.classList.toggle('ok', q === 'ok');
+      kmDispDot.classList.toggle('warn', q === 'warn');
+      kmDispDot.title = titleMap[q];
+    }
   }
 
   function renderHud() {
@@ -1443,7 +1495,6 @@
     const addrStr = getRealAddressText();
     const dtStr = formatDateTime();
     const coordStr = getCoordText();
-    const gpsOk = isGpsActiveAndOk();
     const isOffRoad = Boolean(state.offHighway);
     const showDot = isOffRoad && state.offroadKmMode !== 'address_only';
 
@@ -1479,10 +1530,6 @@
     }
     if (kmDispDt) kmDispDt.textContent = dtStr;
     if (kmDispCoord) kmDispCoord.textContent = coordStr;
-    if (kmDispDot) {
-      kmDispDot.classList.toggle('ok', gpsOk);
-      kmDispDot.title = gpsOk ? 'GPS ativo e OK' : 'GPS sem sinal ou aguardando fixação';
-    }
   }
 
   function syncMemoryUi() {
@@ -1569,8 +1616,6 @@
         coords: row.coords || null,
         kmText: row.kmText || '',
         dtText: row.dtText || '',
-        mapBlob: null,
-        mapFile: null,
         combinedBlob: null,
         combinedFile: null
       }));
@@ -1612,7 +1657,7 @@
     if (!batchGrid) return;
     const n = state.photos.length;
     if (batchCountTitle) batchCountTitle.textContent = String(n);
-    if (btnBatchSendNow) {
+    if (btnBatchSendNow && !state.isSharingNow) {
       btnBatchSendNow.disabled = n === 0;
       btnBatchSendNow.textContent = n === 1
         ? 'ENVIAR 1 FOTO NO WHATSAPP'
@@ -1629,6 +1674,7 @@
       img.src = objUrl;
       img.alt = p.kmText || `Foto ${idx + 1}`;
       img.onload = () => URL.revokeObjectURL(objUrl);
+      img.onerror = () => URL.revokeObjectURL(objUrl);
 
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
@@ -1643,7 +1689,10 @@
       const meta = document.createElement('div');
       meta.className = 'batch-item-meta';
       const timeOnly = (p.dtText || '').split(' ')[1] || p.dtText || '';
-      meta.innerHTML = `${p.kmText || `Foto ${idx + 1}`}<small>${timeOnly}</small>`;
+      meta.textContent = p.kmText || `Foto ${idx + 1}`;
+      const small = document.createElement('small');
+      small.textContent = timeOnly;
+      meta.appendChild(small);
 
       card.appendChild(img);
       card.appendChild(delBtn);
@@ -1659,6 +1708,7 @@
   }
 
   function closeBatchDrawer() {
+    if (state.isSharingNow) return;
     batchDrawer?.classList.remove('show');
   }
 
@@ -1816,8 +1866,6 @@
     const metersPerLat = 111319.49079327358;
     const metersPerLon = metersPerLat * Math.cos(refLat * rad);
 
-    const ax = 0;
-    const ay = 0;
     const bx = (bLon - aLon) * metersPerLon;
     const by = (bLat - aLat) * metersPerLat;
     const px = (pLon - aLon) * metersPerLon;
@@ -1825,16 +1873,14 @@
 
     const abLenSq = bx * bx + by * by;
     if (abLenSq <= 1e-6) {
-      const dist = Math.hypot(px - ax, py - ay);
-      return { t: 0, dist };
+      return { t: 0, dist: Math.hypot(px, py) };
     }
 
     const rawT = (px * bx + py * by) / abLenSq;
     const t = Math.max(0, Math.min(1, rawT));
     const projX = bx * t;
     const projY = by * t;
-    const dist = Math.hypot(px - projX, py - projY);
-    return { t, dist };
+    return { t, dist: Math.hypot(px - projX, py - projY) };
   }
 
   function computeHighwayKmAtCoord(lat, lon) {
@@ -2316,7 +2362,7 @@
     state.zoom = 1;
   }
 
-  async function startCamera(explicitDeviceId = null, silent = false) {
+  async function startCamera(explicitDeviceId = null, silent = true) {
     const targetDeviceId = typeof explicitDeviceId === 'string'
       ? explicitDeviceId
       : (state.manualCameraSelection ? state.selectedDeviceId : '');
@@ -2382,9 +2428,16 @@
     }
 
     if (!stream) {
-      permDesc.textContent = 'Permita o acesso à câmera e à localização no navegador e toque em Ativar Agora.';
+      if (state.manualCameraSelection) {
+        state.manualCameraSelection = false;
+        state.selectedDeviceId = '';
+        saveUserPrefs();
+        return startCamera('', silent);
+      }
+      permDesc.textContent = lastErr?.name === 'NotAllowedError'
+        ? 'O acesso à câmera foi bloqueado. Libere nas permissões do navegador e toque em Ativar Agora.'
+        : 'Toque abaixo para liberar a câmera e o GPS do aparelho.';
       permGate.classList.add('show');
-      showToast(lastErr?.name === 'NotAllowedError' ? 'Permissão de câmera pendente' : 'Não foi possível trocar a câmera');
       return;
     }
 
@@ -2407,6 +2460,7 @@
     if (actualSettings.facingMode) {
       state.facingMode = actualSettings.facingMode;
     }
+    saveUserPrefs();
 
     configureAutoFocus(state.videoTrack);
     setupTrackZoom(state.videoTrack);
@@ -2446,6 +2500,7 @@
         btn.addEventListener('click', async () => {
           state.manualCameraSelection = true;
           state.selectedDeviceId = cam.deviceId;
+          saveUserPrefs();
           closeSettingsModal();
           await startCamera(cam.deviceId, false);
         });
@@ -2468,6 +2523,7 @@
         state.manualCameraSelection = false;
         state.selectedDeviceId = '';
         state.facingMode = m.mode;
+        saveUserPrefs();
         closeSettingsModal();
         await startCamera('', false);
       });
@@ -2760,7 +2816,7 @@
 
       if (mapImg) {
         outCtx.save();
-        outCtx.globalAlpha = 0.8;
+        outCtx.globalAlpha = 0.84;
         outCtx.shadowColor = 'rgba(0, 0, 0, 0.45)';
         outCtx.shadowBlur = 10;
         outCtx.shadowOffsetY = 3;
@@ -2778,7 +2834,7 @@
         outCtx.restore();
 
         outCtx.save();
-        outCtx.globalAlpha = 0.85;
+        outCtx.globalAlpha = 0.88;
         outCtx.lineWidth = 2.5;
         outCtx.strokeStyle = 'rgba(255, 214, 0, 0.92)';
         outCtx.beginPath();
@@ -2802,35 +2858,49 @@
   }
 
   async function shareFilesToWhatsApp(items) {
-    if (!items || !items.length) return;
+    if (!items || !items.length || state.isSharingNow) return;
+    state.isSharingNow = true;
+
+    const total = items.length;
     if (btnBatchSendNow) {
       btnBatchSendNow.disabled = true;
-      btnBatchSendNow.textContent = 'PREPARANDO MAPAS E FOTOS…';
-    }
-    showToast('Preparando envio pelo WhatsApp…');
-
-    const files = [];
-    for (const p of items) {
-      const readyFile = await buildPhotoWithEmbeddedMapFile(p);
-      files.push(readyFile);
+      btnBatchSendNow.textContent = `PREPARANDO 1/${total}…`;
     }
 
-    if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
-      try {
-        await navigator.share({ files });
-        consumeSentMemory();
-        showToast('Enviado — fila limpa');
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') {
-          syncMemoryUi();
+    try {
+      const files = [];
+      for (let i = 0; i < total; i++) {
+        if (btnBatchSendNow) {
+          btnBatchSendNow.textContent = `PREPARANDO ${i + 1}/${total}…`;
+        }
+        const readyFile = await buildPhotoWithEmbeddedMapFile(items[i]);
+        files.push(readyFile);
+      }
+
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
+        try {
+          await navigator.share({ files });
+          state.isSharingNow = false;
+          consumeSentMemory();
+          showToast('Enviado — fila limpa');
           return;
+        } catch (err) {
+          state.isSharingNow = false;
+          syncMemoryUi();
+          if (err && err.name === 'AbortError') {
+            showToast('Envio cancelado — fotos mantidas na fila');
+            return;
+          }
         }
       }
-    }
 
-    consumeSentMemory();
-    window.open('https://wa.me/', '_blank', 'noopener');
+      state.isSharingNow = false;
+      consumeSentMemory();
+      window.open('https://wa.me/', '_blank', 'noopener');
+    } finally {
+      state.isSharingNow = false;
+      syncMemoryUi();
+    }
   }
 
   function capturePhoto() {
@@ -2839,7 +2909,7 @@
       return;
     }
     if (!video.videoWidth || !video.videoHeight) {
-      startCamera();
+      startCamera(null, true);
       showToast('Iniciando câmera…');
       return;
     }
@@ -2955,9 +3025,12 @@
     ctx.font = `500 ${subSize}px ${fontStack}`;
     ctx.fillText(coordLine, textX, curY, maxTextW);
 
+    navigator.vibrate?.(15);
+    triggerFlash();
+
     canvas.toBlob((blob) => {
       if (!blob || state.photos.length >= MAX_PHOTOS) return;
-      const id = Date.now();
+      const id = Date.now() + Math.floor(Math.random() * 100);
       const seq = state.photos.length + 1;
       const safeKm = getKmText().replace(/\s+/g, '_').replace(/[^\w,-]/g, '') || 'KM';
       const name = `${safeKm}_${String(seq).padStart(2, '0')}_${id}.jpg`;
@@ -2970,8 +3043,6 @@
         coords: snapCoords,
         kmText: kmLine || cityLine,
         dtText: dtLine,
-        mapBlob: null,
-        mapFile: null,
         combinedBlob: null,
         combinedFile: null
       };
@@ -2979,9 +3050,6 @@
       state.photos.push(record);
       savePhotoToSystem(record);
       syncMemoryUi();
-      navigator.vibrate?.(15);
-      triggerFlash();
-
       showToast(`Na fila (${state.photos.length}/${MAX_PHOTOS})`);
     }, 'image/jpeg', 0.96);
   }
@@ -3131,6 +3199,7 @@
 
   btnToggleRealAddress?.addEventListener('click', () => {
     state.showRealAddress = !state.showRealAddress;
+    saveUserPrefs();
     syncRealAddressUi();
     closeSettingsModal();
     if (state.showRealAddress && state.coords.lat !== null && state.coords.lon !== null) {
@@ -3148,6 +3217,7 @@
     if (mode === 'address_only') {
       state.showRealAddress = true;
     }
+    saveUserPrefs();
     syncRealAddressUi();
     closeSettingsModal();
     if (state.coords.lat !== null && state.coords.lon !== null) {
@@ -3184,12 +3254,15 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       unlockScreenOrientation();
+      if (!state.kmDisplayMode && (!state.stream || !state.videoTrack || state.videoTrack.readyState === 'ended')) {
+        startCamera(null, true);
+      }
+      initGeolocation();
       if (state.kmDisplayMode) {
         requestKeepScreenAwake();
         enterFullScreenNow();
-        initGeolocation();
-        renderHud();
       }
+      renderHud();
     }
   });
 
@@ -3208,7 +3281,6 @@
     if (state.db) state.db.close();
   });
 
-  /* Instalação do atalho em destaque dentro das Configurações */
   let deferredInstallPrompt = null;
 
   const isStandaloneApp =
@@ -3292,16 +3364,18 @@
     }
   });
 
+  loadUserPrefs();
   unlockScreenOrientation();
   setupAppManifest();
   syncInstallUi();
+  syncRealAddressUi();
   renderHud();
   syncMemoryUi();
   restorePhotosFromSystem();
   state.clockTimer = setInterval(renderHud, 1000);
   initKmDatabase();
   initGeolocation();
-  startCamera();
+  startCamera(null, true);
 })();
 </script>
 </body>
