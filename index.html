@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <link id="app-manifest" rel="manifest">
-<title>KM Câmera • Sistema Consolidado</title>
+<title>KM Câmera • Orquestração Crítica</title>
 <style>
   :root {
     --bg: #000000;
@@ -75,7 +75,7 @@
     left: 0;
     right: 0;
     height: calc(var(--safe-top) + 76px);
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.82), rgba(0, 0, 0, 0.28) 65%, transparent);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.84), rgba(0, 0, 0, 0.30) 65%, transparent);
     z-index: 12;
     pointer-events: none;
   }
@@ -117,7 +117,7 @@
     height: 36px;
     padding: 0 12px;
     border-radius: 999px;
-    background: rgba(18, 19, 23, 0.78);
+    background: rgba(18, 19, 23, 0.8);
     border: 1px solid var(--border);
     color: #fff;
     font-size: 11px;
@@ -136,7 +136,7 @@
     height: 36px;
     padding: 0 11px;
     border-radius: 999px;
-    background: rgba(18, 19, 23, 0.78);
+    background: rgba(18, 19, 23, 0.8);
     border: 1px solid var(--border);
     color: var(--muted);
     font-size: 10.5px;
@@ -162,7 +162,7 @@
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: rgba(18, 19, 23, 0.78);
+    background: rgba(18, 19, 23, 0.8);
     border: 1px solid var(--border);
     color: #fff;
     cursor: pointer;
@@ -245,7 +245,7 @@
     z-index: 10;
     pointer-events: none;
     max-width: calc(100vw - 28px);
-    background: rgba(10, 11, 14, 0.85);
+    background: rgba(10, 11, 14, 0.86);
     border: 1px solid var(--border);
     border-radius: 18px;
     padding: 11px 14px;
@@ -1094,7 +1094,7 @@
 
   const MAX_PHOTOS = 50;
   const GRID_DEG = 0.01;
-  const DB_NAME = 'km_report_turbo_db';
+  const DB_NAME = 'km_report_orchestrated_db';
   const STORE_NAME = 'photos_store';
   const TILE_STORE_NAME = 'map_tiles_store';
   const GEO_STORE_NAME = 'geo_cache_store';
@@ -1105,7 +1105,7 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // Estado compartilhado unificado pelo Consolidador HTML
+  // Estado compartilhado supervisionado pelo Agente Crítico & Orquestrador
   const state = {
     stream: null,
     videoTrack: null,
@@ -1149,10 +1149,126 @@
     sendingQueue: false,
     savingGallery: false,
     activeBuilds: 0,
-    buildQueue: []
+    buildQueue: [],
+    criticAuditCount: 0,
+    lastCriticReason: ''
   };
 
-  // Agente UI & Modos de Campo
+  // =========================================================================
+  // AGENTE SUPERIOR: CRÍTICO DE DESIGN & FUNCIONALIDADE (ORQUESTRADOR)
+  // Autoridade máxima: audita falhas, corrige inconsistências e dá ordens.
+  // =========================================================================
+  const AgenteCriticoOrquestrador = (() => {
+    function order(targetAgentName, command, payload = null, reason = '') {
+      state.criticAuditCount++;
+      state.lastCriticReason = reason || command;
+      switch (targetAgentName) {
+        case 'UI':
+          return AgenteUI.executeOrder(command, payload);
+        case 'GPS':
+          return AgenteGPS.executeOrder(command, payload);
+        case 'COMPOSICAO':
+          return AgenteComposicao.executeOrder(command, payload);
+        case 'FILA':
+          return AgenteFila.executeOrder(command, payload);
+        case 'WHATSAPP':
+          return AgenteWhatsApp.executeOrder(command, payload);
+        case 'CAMERA':
+          return AgenteCamera.executeOrder(command, payload);
+        default:
+          return null;
+      }
+    }
+
+    function auditDesignAndState(context = 'periodic') {
+      // 1. Coerência entre modo fora da rodovia e exibição de endereço
+      if (state.offroadKmMode === 'address_only' && !state.showRealAddress) {
+        state.showRealAddress = true;
+        order('UI', 'SYNC_SETTINGS', null, 'Modo só endereço exige endereço real ativo');
+      }
+
+      // 2. Proteção contra estados de bloqueio presos em operações assíncronas
+      if (state.sendingQueue && state.photos.length === 0) {
+        state.sendingQueue = false;
+        order('UI', 'SYNC_MEMORY', null, 'Libera trava de envio com fila vazia');
+      }
+      if (state.savingGallery && state.photos.length === 0) {
+        state.savingGallery = false;
+        order('UI', 'SYNC_MEMORY', null, 'Libera trava de salvamento com fila vazia');
+      }
+
+      // 3. Supervisão da câmera em retorno de tela ou captura
+      if (!state.kmDisplayMode && (!state.videoTrack || state.videoTrack.readyState === 'ended') && state.stream) {
+        order('CAMERA', 'RESTART_SAFE', { silent: true }, 'Trilha de câmera encerrada detectada');
+      }
+
+      // 4. Supervisão de zoom e legibilidade
+      if (!Number.isFinite(state.zoom) || state.zoom < 0.5 || state.zoom > 10) {
+        order('CAMERA', 'RESET_ZOOM', null, 'Zoom fora da faixa segura corrigido');
+      }
+
+      // 5. Garante WakeLock ativo no mostrador de KM quando visível
+      if (state.kmDisplayMode && document.visibilityState === 'visible') {
+        order('UI', 'ENSURE_WAKELOCK', null, 'Mantém tela ativa no mostrador de KM');
+      }
+
+      // 6. Evita fila acima do limite máximo
+      if (state.photos.length > MAX_PHOTOS) {
+        order('FILA', 'ENFORCE_CAP', MAX_PHOTOS, 'Limite de fila aplicado');
+      }
+
+      if (context === 'pre_capture') {
+        if (state.photos.length >= MAX_PHOTOS) {
+          order('UI', 'TOAST', `Fila cheia (${MAX_PHOTOS})`, 'Bloqueia captura além do limite');
+          return false;
+        }
+      }
+
+      if (context === 'pre_dispatch') {
+        if (!state.photos.length) {
+          order('UI', 'TOAST', 'Nenhuma foto na fila', 'Impede despacho vazio');
+          return false;
+        }
+        order('COMPOSICAO', 'WARMUP_QUEUE', [...state.photos], 'Pré-monta itens antes do despacho');
+      }
+
+      return true;
+    }
+
+    function beforeDispatch(snapshot) {
+      if (!Array.isArray(snapshot) || !snapshot.length) return false;
+      order('COMPOSICAO', 'WARMUP_QUEUE', snapshot, 'Garante imagem com mapa pronta antes do WhatsApp');
+      return true;
+    }
+
+    function afterDispatch(result) {
+      if (result?.status === 'sent') {
+        order('FILA', 'CONSUME_SENT', null, 'Envio concluído: limpa fila e armazenamento');
+        order('UI', 'TOAST', result.toast || 'Enviado', 'Confirma envio ao usuário');
+      } else if (result?.status === 'cancelled') {
+        order('UI', 'TOAST', 'Envio cancelado', 'Preserva fila após cancelamento');
+      } else if (result?.status === 'fallback_link') {
+        order('UI', 'TOAST', result.toast || 'Abrindo WhatsApp…', 'Mantém fila para conferência até retorno');
+      }
+    }
+
+    function afterGallerySave(count) {
+      order('UI', 'CLOSE_DRAWER', null, 'Fecha gaveta após salvar');
+      order('UI', 'TOAST', count === 1 ? 'Salvo para ver depois' : `${count} fotos salvas`, 'Fila mantida para uso posterior');
+    }
+
+    return {
+      order,
+      auditDesignAndState,
+      beforeDispatch,
+      afterDispatch,
+      afterGallerySave
+    };
+  })();
+
+  // =========================================================================
+  // AGENTE UI & MODOS DE CAMPO
+  // =========================================================================
   const AgenteUI = (() => {
     const els = {
       video: $('video'),
@@ -1400,7 +1516,7 @@
         delBtn.textContent = '×';
         delBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          AgenteFila.removeSinglePhoto(p.id);
+          AgenteCriticoOrquestrador.order('FILA', 'REMOVE_SINGLE', p.id, 'Exclusão manual na gaveta');
         });
 
         const meta = document.createElement('div');
@@ -1492,6 +1608,28 @@
       }
     }
 
+    function executeOrder(command, payload) {
+      switch (command) {
+        case 'TOAST':
+          if (payload) showToast(String(payload));
+          return true;
+        case 'SYNC_SETTINGS':
+          syncSettingsUi();
+          return true;
+        case 'SYNC_MEMORY':
+          syncMemoryUi();
+          return true;
+        case 'CLOSE_DRAWER':
+          els.batchDrawer.classList.remove('show');
+          return true;
+        case 'ENSURE_WAKELOCK':
+          requestWakeLockSafe();
+          return true;
+        default:
+          return false;
+      }
+    }
+
     let deferredInstall = null;
     const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone === true;
 
@@ -1550,10 +1688,7 @@
 
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
-          if (state.kmDisplayMode) requestWakeLockSafe();
-          if (!state.videoTrack || state.videoTrack.readyState === 'ended') {
-            AgenteCamera.startCamera(state.manualCameraSelection ? state.selectedDeviceId : null, true);
-          }
+          AgenteCriticoOrquestrador.auditDesignAndState('resume');
           AgenteUI.renderHud(true);
         }
       });
@@ -1592,7 +1727,9 @@
       });
 
       els.btnCloseBatch.addEventListener('click', () => els.batchDrawer.classList.remove('show'));
-      els.btnBatchClearAll.addEventListener('click', () => AgenteFila.clearAllPendingPhotos());
+      els.btnBatchClearAll.addEventListener('click', () => {
+        AgenteCriticoOrquestrador.order('FILA', 'CLEAR_ALL', null, 'Limpeza solicitada na gaveta');
+      });
       els.btnBatchSaveGallery.addEventListener('click', () => AgenteFila.saveQueueToGallery());
       els.btnBatchSendNow.addEventListener('click', () => AgenteWhatsApp.shareQueue());
 
@@ -1651,11 +1788,14 @@
       renderCameraSettings,
       syncSettingsUi,
       syncInstallCard,
+      executeOrder,
       bindEvents
     };
   })();
 
-  // Agente GPS & Rodovia
+  // =========================================================================
+  // AGENTE GPS & RODOVIA
+  // =========================================================================
   const AgenteGPS = (() => {
     const RAD = Math.PI / 180;
     const EARTH_R = 6371000;
@@ -1981,6 +2121,14 @@
       );
     }
 
+    function executeOrder(command) {
+      if (command === 'FORCE_HUD') {
+        AgenteUI.renderHud(true);
+        return true;
+      }
+      return false;
+    }
+
     return {
       getKmText,
       getRealAddressText,
@@ -1988,11 +2136,14 @@
       isGpsOk,
       initKmDatabase,
       updateCityFromApi,
-      initGeolocation
+      initGeolocation,
+      executeOrder
     };
   })();
 
-  // Agente Composição & Satélite
+  // =========================================================================
+  // AGENTE COMPOSIÇÃO & SATÉLITE
+  // =========================================================================
   const AgenteComposicao = (() => {
     const canvas = $('canvas');
     const ctx = canvas.getContext('2d', { alpha: false });
@@ -2271,15 +2422,28 @@
       return record.buildPromise;
     }
 
+    function executeOrder(command, payload) {
+      if (command === 'WARMUP_QUEUE' && Array.isArray(payload)) {
+        payload.forEach((p) => {
+          if (p && !p.combinedFile) buildPhotoWithMap(p).catch(() => {});
+        });
+        return true;
+      }
+      return false;
+    }
+
     return {
       canvas,
       renderCloseSatelliteCanvas,
       stampFrameWithHud,
-      buildPhotoWithMap
+      buildPhotoWithMap,
+      executeOrder
     };
   })();
 
-  // Agente Fila & Armazenamento
+  // =========================================================================
+  // AGENTE FILA & ARMAZENAMENTO
+  // =========================================================================
   const AgenteFila = (() => {
     function openSystemStorage() {
       return new Promise((resolve) => {
@@ -2443,11 +2607,32 @@
             await new Promise((r) => setTimeout(r, 120));
           }
         }
-        AgenteUI.els.batchDrawer.classList.remove('show');
-        AgenteUI.showToast(files.length === 1 ? 'Salvo para ver depois' : `${files.length} fotos salvas`);
+        AgenteCriticoOrquestrador.afterGallerySave(files.length);
       } finally {
         state.savingGallery = false;
         AgenteUI.syncMemoryUi();
+      }
+    }
+
+    function executeOrder(command, payload) {
+      switch (command) {
+        case 'CONSUME_SENT':
+          consumeSentMemory();
+          return true;
+        case 'REMOVE_SINGLE':
+          removeSinglePhoto(payload);
+          return true;
+        case 'CLEAR_ALL':
+          clearAllPendingPhotos();
+          return true;
+        case 'ENFORCE_CAP':
+          if (typeof payload === 'number' && state.photos.length > payload) {
+            state.photos = state.photos.slice(0, payload);
+            AgenteUI.syncMemoryUi();
+          }
+          return true;
+        default:
+          return false;
       }
     }
 
@@ -2457,11 +2642,14 @@
       consumeSentMemory,
       removeSinglePhoto,
       clearAllPendingPhotos,
-      saveQueueToGallery
+      saveQueueToGallery,
+      executeOrder
     };
   })();
 
-  // Agente Despacho WhatsApp
+  // =========================================================================
+  // AGENTE DESPACHO WHATSAPP
+  // =========================================================================
   const AgenteWhatsApp = (() => {
     function buildReportSummaryText(items) {
       return items.map((p, idx) => {
@@ -2497,8 +2685,11 @@
 
     async function shareQueue() {
       if (!state.photos.length || state.sendingQueue) return;
+      if (!AgenteCriticoOrquestrador.auditDesignAndState('pre_dispatch')) return;
+
       state.sendingQueue = true;
       const snapshot = [...state.photos];
+      AgenteCriticoOrquestrador.beforeDispatch(snapshot);
       AgenteUI.els.btnZap.disabled = true;
       AgenteUI.els.btnBatchSendNow.disabled = true;
       AgenteUI.els.btnBatchSendNow.textContent = 'ENVIANDO…';
@@ -2518,23 +2709,21 @@
             : { text: summaryText };
           try {
             await navigator.share(payload);
-            AgenteFila.consumeSentMemory();
-            AgenteUI.showToast('Enviado');
+            AgenteCriticoOrquestrador.afterDispatch({ status: 'sent', toast: 'Enviado' });
             return;
           } catch (err) {
             if (err?.name === 'AbortError') {
-              AgenteUI.showToast('Envio cancelado');
+              AgenteCriticoOrquestrador.afterDispatch({ status: 'cancelled' });
               return;
             }
             if (payload.files) {
               try {
                 await navigator.share({ text: summaryText });
-                AgenteFila.consumeSentMemory();
-                AgenteUI.showToast('Texto enviado');
+                AgenteCriticoOrquestrador.afterDispatch({ status: 'sent', toast: 'Texto enviado' });
                 return;
               } catch (err2) {
                 if (err2?.name === 'AbortError') {
-                  AgenteUI.showToast('Envio cancelado');
+                  AgenteCriticoOrquestrador.afterDispatch({ status: 'cancelled' });
                   return;
                 }
               }
@@ -2545,7 +2734,10 @@
         await copyTextFallback(summaryText);
         const waUrl = `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
         const opened = window.open(waUrl, '_blank', 'noopener');
-        AgenteUI.showToast(opened ? 'Abrindo WhatsApp…' : 'Texto copiado para colar');
+        AgenteCriticoOrquestrador.afterDispatch({
+          status: 'fallback_link',
+          toast: opened ? 'Abrindo WhatsApp…' : 'Texto copiado para colar'
+        });
       } finally {
         state.sendingQueue = false;
         AgenteUI.els.btnBatchSendNow.disabled = false;
@@ -2553,13 +2745,24 @@
       }
     }
 
+    function executeOrder(command) {
+      if (command === 'TRIGGER_SEND') {
+        shareQueue();
+        return true;
+      }
+      return false;
+    }
+
     return {
       withTimeout,
-      shareQueue
+      shareQueue,
+      executeOrder
     };
   })();
 
-  // Agente Câmera & Óptica
+  // =========================================================================
+  // AGENTE CÂMERA & ÓPTICA
+  // =========================================================================
   const AgenteCamera = (() => {
     const video = AgenteUI.els.video;
 
@@ -2678,10 +2881,9 @@
       if (now - state.lastSnapAt < SNAP_COOLDOWN_MS) return;
       state.lastSnapAt = now;
 
-      if (state.photos.length >= MAX_PHOTOS) {
-        AgenteUI.showToast('Fila cheia');
-        return;
-      }
+      AgenteCriticoOrquestrador.auditDesignAndState('capture_check');
+      if (!AgenteCriticoOrquestrador.auditDesignAndState('pre_capture')) return;
+
       if (!video.videoWidth || !video.videoHeight) {
         startCamera(null, true);
         AgenteUI.showToast('Iniciando câmera…');
@@ -2750,25 +2952,43 @@
       });
     }
 
+    function executeOrder(command, payload) {
+      switch (command) {
+        case 'RESET_ZOOM':
+          applyZoom(1);
+          return true;
+        case 'RESTART_SAFE':
+          startCamera(state.manualCameraSelection ? state.selectedDeviceId : null, Boolean(payload?.silent));
+          return true;
+        default:
+          return false;
+      }
+    }
+
     return {
       refreshCameraList,
       startCamera,
       capturePhoto,
-      bindOpticsGestures
+      bindOpticsGestures,
+      executeOrder
     };
   })();
 
-  // Consolidador HTML: inicialização coordenada de todos os agentes
+  // Inicialização sob comando do Agente Crítico & Orquestrador
   AgenteUI.bindEvents();
   AgenteCamera.bindOpticsGestures();
   AgenteUI.syncInstallCard();
   AgenteUI.syncSettingsUi();
+  AgenteCriticoOrquestrador.auditDesignAndState('boot');
   AgenteFila.restorePhotosFromSystem();
   AgenteGPS.initKmDatabase();
   AgenteGPS.initGeolocation();
   AgenteCamera.startCamera(null, true);
   AgenteUI.enterFullscreen();
-  state.clockTimer = setInterval(AgenteUI.renderHud, 1000);
+  state.clockTimer = setInterval(() => {
+    AgenteCriticoOrquestrador.auditDesignAndState('periodic');
+    AgenteUI.renderHud();
+  }, 1000);
 })();
 </script>
 </body>
