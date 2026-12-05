@@ -9,22 +9,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 <link id="app-manifest" rel="manifest">
-<title>KM Câmera • Orquestração Crítica</title>
+<title>KM Câmera • Diretriz do Agente Principal</title>
 <style>
   :root {
     --bg: #000000;
-    --surface: rgba(14, 15, 19, 0.88);
+    --surface: rgba(12, 13, 17, 0.88);
     --surface-soft: rgba(255, 255, 255, 0.06);
-    --border: rgba(255, 255, 255, 0.15);
-    --border-strong: rgba(255, 255, 255, 0.30);
+    --border: rgba(255, 255, 255, 0.16);
+    --border-strong: rgba(255, 255, 255, 0.32);
     --acc: #ffd600;
-    --acc-soft: rgba(255, 214, 0, 0.16);
+    --acc-soft: rgba(255, 214, 0, 0.18);
     --wa: #25d366;
     --save: #38bdf8;
     --danger: #ef4444;
     --ok: #22c55e;
     --text: #ffffff;
-    --muted: #b8bcc4;
+    --muted: #c2c6cf;
     --safe-top: max(10px, env(safe-area-inset-top));
     --safe-bottom: max(16px, env(safe-area-inset-bottom));
   }
@@ -66,7 +66,6 @@
     object-fit: cover;
     display: block;
     transform-origin: center center;
-    will-change: transform;
   }
 
   #top-scrim {
@@ -75,7 +74,7 @@
     left: 0;
     right: 0;
     height: calc(var(--safe-top) + 76px);
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.84), rgba(0, 0, 0, 0.30) 65%, transparent);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.86), rgba(0, 0, 0, 0.30) 68%, transparent);
     z-index: 12;
     pointer-events: none;
   }
@@ -85,8 +84,8 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: calc(var(--safe-bottom) + 224px);
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.48) 62%, transparent);
+    height: calc(var(--safe-bottom) + 228px);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.50) 64%, transparent);
     z-index: 9;
     pointer-events: none;
   }
@@ -114,10 +113,10 @@
   }
 
   .top-pill {
-    height: 36px;
-    padding: 0 12px;
+    height: 38px;
+    padding: 0 13px;
     border-radius: 999px;
-    background: rgba(18, 19, 23, 0.8);
+    background: rgba(16, 17, 21, 0.82);
     border: 1px solid var(--border);
     color: #fff;
     font-size: 11px;
@@ -127,16 +126,15 @@
     align-items: center;
     gap: 6px;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
   }
 
   .top-pill:active { transform: scale(0.97); }
 
   #gps-status-chip {
-    height: 36px;
-    padding: 0 11px;
+    height: 38px;
+    padding: 0 12px;
     border-radius: 999px;
-    background: rgba(18, 19, 23, 0.8);
+    background: rgba(16, 17, 21, 0.82);
     border: 1px solid var(--border);
     color: var(--muted);
     font-size: 10.5px;
@@ -149,7 +147,7 @@
   }
 
   #gps-status-chip.ok {
-    border-color: rgba(34, 197, 94, 0.48);
+    border-color: rgba(34, 197, 94, 0.5);
     color: #86efac;
   }
 
@@ -159,16 +157,15 @@
   }
 
   .icon-circle-btn {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    background: rgba(18, 19, 23, 0.8);
+    background: rgba(16, 17, 21, 0.82);
     border: 1px solid var(--border);
     color: #fff;
     cursor: pointer;
     display: grid;
     place-items: center;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.38);
   }
 
   .icon-circle-btn:active { transform: scale(0.95); }
@@ -189,12 +186,12 @@
     margin-top: -39px;
     border-radius: 50%;
     border: 2px solid var(--acc);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 0 14px rgba(255, 214, 0, 0.2);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65);
     z-index: 14;
     pointer-events: none;
     opacity: 0;
-    transform: scale(1.25);
-    transition: opacity 0.16s ease, transform 0.16s ease;
+    transform: scale(1.24);
+    transition: opacity 0.15s ease, transform 0.15s ease;
   }
 
   #focus-ring.active {
@@ -211,8 +208,8 @@
     pointer-events: none;
     padding: 5px 13px;
     border-radius: 999px;
-    background: rgba(12, 13, 16, 0.92);
-    border: 1px solid rgba(255, 214, 0, 0.4);
+    background: rgba(12, 13, 16, 0.94);
+    border: 1px solid rgba(255, 214, 0, 0.42);
     color: var(--acc);
     font-size: 12.5px;
     font-weight: 800;
@@ -230,26 +227,25 @@
     background: #fff;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.09s ease-out;
+    transition: opacity 0.08s ease-out;
   }
 
   #flash.on {
-    opacity: 0.8;
+    opacity: 0.78;
     transition: none;
   }
 
   #hud {
     position: fixed;
     left: 14px;
-    bottom: calc(var(--safe-bottom) + 140px);
+    bottom: calc(var(--safe-bottom) + 142px);
     z-index: 10;
     pointer-events: none;
     max-width: calc(100vw - 28px);
-    background: rgba(10, 11, 14, 0.86);
+    background: rgba(10, 11, 14, 0.88);
     border: 1px solid var(--border);
     border-radius: 18px;
     padding: 11px 14px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
   }
 
   .hud-km-row {
@@ -272,7 +268,7 @@
   }
 
   #hud-km {
-    font-size: 25px;
+    font-size: 26px;
     font-weight: 900;
     color: var(--acc);
     line-height: 1.1;
@@ -283,7 +279,7 @@
   .hud-meta-line {
     margin-top: 4px;
     padding-top: 4px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
     font-size: 12.5px;
     font-weight: 700;
     color: var(--text);
@@ -336,14 +332,14 @@
     gap: 4px;
     padding: 4px 6px;
     border-radius: 999px;
-    background: rgba(16, 17, 21, 0.84);
+    background: rgba(16, 17, 21, 0.86);
     border: 1px solid var(--border);
   }
 
   .zoom-preset {
-    min-width: 34px;
-    height: 26px;
-    padding: 0 7px;
+    min-width: 36px;
+    height: 28px;
+    padding: 0 8px;
     border: none;
     border-radius: 999px;
     background: transparent;
@@ -392,7 +388,7 @@
     height: 48px;
     border-radius: 14px;
     border: 1.5px solid var(--border-strong);
-    background: rgba(20, 21, 26, 0.84);
+    background: rgba(20, 21, 26, 0.86);
     overflow: hidden;
     cursor: pointer;
     display: grid;
@@ -425,7 +421,7 @@
     bottom: 3px;
     padding: 1px 5px;
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.88);
+    background: rgba(0, 0, 0, 0.9);
     color: var(--acc);
     font-size: 9.5px;
     font-weight: 900;
@@ -435,11 +431,11 @@
   #btn-gallery-thumb.has-photo #gallery-count-pill { display: inline-block; }
 
   #btn-save-quick {
-    height: 44px;
-    padding: 0 11px;
+    height: 46px;
+    padding: 0 12px;
     border-radius: 999px;
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    background: rgba(12, 34, 48, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.48);
+    background: rgba(12, 34, 48, 0.9);
     color: #bae6fd;
     font-size: 10.5px;
     font-weight: 900;
@@ -467,8 +463,8 @@
 
   #btn-snap {
     position: relative;
-    width: 76px;
-    height: 76px;
+    width: 78px;
+    height: 78px;
     border-radius: 50%;
     border: 3.5px solid #ffffff;
     background: rgba(255, 255, 255, 0.08);
@@ -480,8 +476,8 @@
 
   #btn-snap::after {
     content: "";
-    width: 60px;
-    height: 60px;
+    width: 62px;
+    height: 62px;
     border-radius: 50%;
     background: #ffffff;
     transition: transform 0.07s ease, background 0.07s ease;
@@ -593,11 +589,11 @@
   .batch-head-actions { display: flex; gap: 8px; }
 
   #btn-batch-clear-all {
-    height: 30px;
-    padding: 0 10px;
+    height: 32px;
+    padding: 0 11px;
     border-radius: 999px;
-    border: 1px solid rgba(248, 113, 113, 0.4);
-    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.42);
+    background: rgba(239, 68, 68, 0.16);
     color: #fca5a5;
     font-size: 11px;
     font-weight: 700;
@@ -605,8 +601,8 @@
   }
 
   #btn-close-batch, #btn-close-settings {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
     border: 1px solid var(--border);
     background: rgba(255, 255, 255, 0.06);
@@ -644,7 +640,7 @@
     left: 6px;
     padding: 2px 7px;
     border-radius: 999px;
-    background: rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.82);
     border: 1px solid rgba(255, 255, 255, 0.16);
     color: #fff;
     font-size: 10px;
@@ -674,8 +670,8 @@
     position: absolute;
     top: 6px;
     right: 6px;
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     border: 1px solid rgba(255, 255, 255, 0.25);
     background: rgba(0, 0, 0, 0.86);
@@ -748,7 +744,7 @@
 
   #btn-install-app {
     width: 100%;
-    min-height: 40px;
+    min-height: 42px;
     border: none;
     border-radius: 999px;
     background: var(--acc);
@@ -783,7 +779,7 @@
 
   .cam-option-btn, .mode-choice-btn, .settings-toggle-btn {
     width: 100%;
-    min-height: 42px;
+    min-height: 44px;
     padding: 8px 13px;
     border-radius: 14px;
     border: 1px solid var(--border);
@@ -820,7 +816,6 @@
     font-weight: 800;
     opacity: 0;
     transition: opacity 0.12s ease, transform 0.12s ease;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
     max-width: calc(100vw - 32px);
     white-space: nowrap;
     overflow: hidden;
@@ -877,7 +872,7 @@
   }
 
   #km-disp-value {
-    font-size: clamp(48px, 15vw, 96px);
+    font-size: clamp(50px, 16vw, 100px);
     font-weight: 900;
     color: var(--acc);
     line-height: 1.05;
@@ -898,7 +893,7 @@
   }
 
   .km-disp-btn {
-    min-height: 42px;
+    min-height: 44px;
     padding: 0 18px;
     border-radius: 999px;
     border: 1px solid var(--border-strong);
@@ -911,7 +906,7 @@
 
   @media (max-width: 390px) {
     #btn-save-quick span { display: none; }
-    #btn-save-quick { width: 42px; padding: 0; justify-content: center; }
+    #btn-save-quick { width: 44px; padding: 0; justify-content: center; }
     #btn-zap { padding: 0 11px; }
   }
 </style>
@@ -1094,7 +1089,7 @@
 
   const MAX_PHOTOS = 50;
   const GRID_DEG = 0.01;
-  const DB_NAME = 'km_report_orchestrated_db';
+  const DB_NAME = 'km_report_principal_db';
   const STORE_NAME = 'photos_store';
   const TILE_STORE_NAME = 'map_tiles_store';
   const GEO_STORE_NAME = 'geo_cache_store';
@@ -1105,7 +1100,6 @@
 
   const $ = (id) => document.getElementById(id);
 
-  // Estado compartilhado supervisionado pelo Agente Crítico & Orquestrador
   const state = {
     stream: null,
     videoTrack: null,
@@ -1155,8 +1149,8 @@
   };
 
   // =========================================================================
-  // AGENTE SUPERIOR: CRÍTICO DE DESIGN & FUNCIONALIDADE (ORQUESTRADOR)
-  // Autoridade máxima: audita falhas, corrige inconsistências e dá ordens.
+  // AGENTE PRINCIPAL: CRÍTICO DE DESIGN & FUNCIONALIDADE (ORQUESTRADOR)
+  // Exige coerência óptica, persistência confirmada e tolerância a falhas.
   // =========================================================================
   const AgenteCriticoOrquestrador = (() => {
     function order(targetAgentName, command, payload = null, reason = '') {
@@ -1181,55 +1175,49 @@
     }
 
     function auditDesignAndState(context = 'periodic') {
-      // 1. Coerência entre modo fora da rodovia e exibição de endereço
       if (state.offroadKmMode === 'address_only' && !state.showRealAddress) {
         state.showRealAddress = true;
-        order('UI', 'SYNC_SETTINGS', null, 'Modo só endereço exige endereço real ativo');
+        order('UI', 'SYNC_SETTINGS', null, 'Regra do Agente Principal: modo só endereço exige endereço ativo');
       }
 
-      // 2. Proteção contra estados de bloqueio presos em operações assíncronas
       if (state.sendingQueue && state.photos.length === 0) {
         state.sendingQueue = false;
-        order('UI', 'SYNC_MEMORY', null, 'Libera trava de envio com fila vazia');
+        order('UI', 'SYNC_MEMORY', null, 'Remove trava de envio em fila vazia');
       }
       if (state.savingGallery && state.photos.length === 0) {
         state.savingGallery = false;
-        order('UI', 'SYNC_MEMORY', null, 'Libera trava de salvamento com fila vazia');
+        order('UI', 'SYNC_MEMORY', null, 'Remove trava de salvamento em fila vazia');
       }
 
-      // 3. Supervisão da câmera em retorno de tela ou captura
       if (!state.kmDisplayMode && (!state.videoTrack || state.videoTrack.readyState === 'ended') && state.stream) {
-        order('CAMERA', 'RESTART_SAFE', { silent: true }, 'Trilha de câmera encerrada detectada');
+        order('CAMERA', 'RESTART_SAFE', { silent: true }, 'Recupera câmera encerrada');
       }
 
-      // 4. Supervisão de zoom e legibilidade
-      if (!Number.isFinite(state.zoom) || state.zoom < 0.5 || state.zoom > 10) {
-        order('CAMERA', 'RESET_ZOOM', null, 'Zoom fora da faixa segura corrigido');
+      if (!Number.isFinite(state.zoom) || state.zoom < 0.6 || state.zoom > 8) {
+        order('CAMERA', 'RESET_ZOOM', null, 'Corrige zoom fora do intervalo permitido');
       }
 
-      // 5. Garante WakeLock ativo no mostrador de KM quando visível
       if (state.kmDisplayMode && document.visibilityState === 'visible') {
         order('UI', 'ENSURE_WAKELOCK', null, 'Mantém tela ativa no mostrador de KM');
       }
 
-      // 6. Evita fila acima do limite máximo
       if (state.photos.length > MAX_PHOTOS) {
-        order('FILA', 'ENFORCE_CAP', MAX_PHOTOS, 'Limite de fila aplicado');
+        order('FILA', 'ENFORCE_CAP', MAX_PHOTOS, 'Aplica limite máximo da fila');
       }
 
       if (context === 'pre_capture') {
         if (state.photos.length >= MAX_PHOTOS) {
-          order('UI', 'TOAST', `Fila cheia (${MAX_PHOTOS})`, 'Bloqueia captura além do limite');
+          order('UI', 'TOAST', `Fila cheia (${MAX_PHOTOS})`, 'Impede ultrapassar limite da fila');
           return false;
         }
       }
 
       if (context === 'pre_dispatch') {
         if (!state.photos.length) {
-          order('UI', 'TOAST', 'Nenhuma foto na fila', 'Impede despacho vazio');
+          order('UI', 'TOAST', 'Nenhuma foto na fila', 'Bloqueia despacho sem itens');
           return false;
         }
-        order('COMPOSICAO', 'WARMUP_QUEUE', [...state.photos], 'Pré-monta itens antes do despacho');
+        order('COMPOSICAO', 'WARMUP_QUEUE', [...state.photos], 'Prepara imagens compostas antes do envio');
       }
 
       return true;
@@ -1237,24 +1225,24 @@
 
     function beforeDispatch(snapshot) {
       if (!Array.isArray(snapshot) || !snapshot.length) return false;
-      order('COMPOSICAO', 'WARMUP_QUEUE', snapshot, 'Garante imagem com mapa pronta antes do WhatsApp');
+      order('COMPOSICAO', 'WARMUP_QUEUE', snapshot, 'Garante composição com mapa antes do WhatsApp');
       return true;
     }
 
     function afterDispatch(result) {
       if (result?.status === 'sent') {
-        order('FILA', 'CONSUME_SENT', null, 'Envio concluído: limpa fila e armazenamento');
-        order('UI', 'TOAST', result.toast || 'Enviado', 'Confirma envio ao usuário');
+        order('FILA', 'CONSUME_SENT', null, 'Envio confirmado: limpa fila');
+        order('UI', 'TOAST', result.toast || 'Enviado', 'Informa sucesso do envio');
       } else if (result?.status === 'cancelled') {
-        order('UI', 'TOAST', 'Envio cancelado', 'Preserva fila após cancelamento');
+        order('UI', 'TOAST', 'Envio cancelado', 'Mantém fila íntegra após cancelamento');
       } else if (result?.status === 'fallback_link') {
-        order('UI', 'TOAST', result.toast || 'Abrindo WhatsApp…', 'Mantém fila para conferência até retorno');
+        order('UI', 'TOAST', result.toast || 'Abrindo WhatsApp…', 'Mantém fila até retorno do usuário');
       }
     }
 
     function afterGallerySave(count) {
       order('UI', 'CLOSE_DRAWER', null, 'Fecha gaveta após salvar');
-      order('UI', 'TOAST', count === 1 ? 'Salvo para ver depois' : `${count} fotos salvas`, 'Fila mantida para uso posterior');
+      order('UI', 'TOAST', count === 1 ? 'Salvo para ver depois' : `${count} fotos salvas`, 'Fila mantida para revisão posterior');
     }
 
     return {
@@ -1516,7 +1504,7 @@
         delBtn.textContent = '×';
         delBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          AgenteCriticoOrquestrador.order('FILA', 'REMOVE_SINGLE', p.id, 'Exclusão manual na gaveta');
+          AgenteCriticoOrquestrador.order('FILA', 'REMOVE_SINGLE', p.id, 'Exclusão individual na gaveta');
         });
 
         const meta = document.createElement('div');
@@ -2218,7 +2206,7 @@
           tasks.push(new Promise((res) => {
             const img = new Image();
             img.crossOrigin = 'anonymous';
-            const t = setTimeout(() => res(), 2400);
+            const t = setTimeout(() => res(), 2000);
             img.onload = () => {
               clearTimeout(t);
               mCtx.drawImage(img, dx, dy, tileSize, tileSize);
@@ -2240,7 +2228,7 @@
       mCtx.strokeStyle = '#06080a';
       mCtx.stroke();
 
-      const blob = await new Promise((resolve) => mCanvas.toBlob(resolve, 'image/jpeg', 0.96));
+      const blob = await new Promise((resolve) => mCanvas.toBlob(resolve, 'image/jpeg', 0.95));
       if (blob && loadedTiles > 0) {
         if (state.mapCache.size > 30) {
           const firstKey = state.mapCache.keys().next().value;
@@ -2260,18 +2248,10 @@
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
 
-      if (!hardwareZoom && zoomLevel !== 1) {
-        if (zoomLevel > 1) {
-          const cw = vw / zoomLevel;
-          const ch = vh / zoomLevel;
-          ctx.drawImage(videoEl, (vw - cw) * 0.5, (vh - ch) * 0.5, cw, ch, 0, 0, vw, vh);
-        } else {
-          ctx.fillStyle = '#000';
-          ctx.fillRect(0, 0, vw, vh);
-          const dw = vw * zoomLevel;
-          const dh = vh * zoomLevel;
-          ctx.drawImage(videoEl, (vw - dw) * 0.5, (vh - dh) * 0.5, dw, dh);
-        }
+      if (!hardwareZoom && zoomLevel > 1) {
+        const cw = vw / zoomLevel;
+        const ch = vh / zoomLevel;
+        ctx.drawImage(videoEl, (vw - cw) * 0.5, (vh - ch) * 0.5, cw, ch, 0, 0, vw, vh);
       } else {
         ctx.drawImage(videoEl, 0, 0, vw, vh);
       }
@@ -2318,13 +2298,13 @@
       ctx.save();
       ctx.fillStyle = 'rgba(10, 12, 15, 0.84)';
       ctx.fillRect(boxX, boxY, boxW, boxH);
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
       ctx.lineWidth = Math.max(1.5, Math.round(base * 0.05));
       ctx.strokeRect(boxX, boxY, boxW, boxH);
 
       let y = boxY + padY;
       ctx.textBaseline = 'top';
-      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.78)';
       ctx.shadowBlur = Math.max(2, Math.round(base * 0.12));
       for (let i = 0; i < lines.length; i++) {
         const l = lines[i];
@@ -2411,7 +2391,7 @@
           }
         }
 
-        const blob = await new Promise((res) => out.toBlob(res, 'image/jpeg', 0.96));
+        const blob = await new Promise((res) => out.toBlob(res, 'image/jpeg', 0.95));
         if (!blob) return record.file;
         record.combinedFile = new File([blob], record.name.replace(/\.jpg$/i, '_MAPA.jpg'), { type: 'image/jpeg' });
         return record.combinedFile;
@@ -2442,7 +2422,7 @@
   })();
 
   // =========================================================================
-  // AGENTE FILA & ARMAZENAMENTO
+  // AGENTE FILA & ARMAZENAMENTO (TRANSAÇÕES CONFIRMADAS)
   // =========================================================================
   const AgenteFila = (() => {
     function openSystemStorage() {
@@ -2463,37 +2443,52 @@
     }
 
     function savePhotoToSystem(record) {
-      if (!state.db) return;
-      try {
-        const tx = state.db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).put({
-          id: record.id,
-          name: record.name,
-          blob: record.blob,
-          coords: record.coords || null,
-          kmText: record.kmText || '',
-          cityText: record.cityText || '',
-          addrText: record.addrText || '',
-          coordText: record.coordText || '',
-          dtText: record.dtText || ''
-        });
-      } catch (_) {}
+      return new Promise((resolve) => {
+        if (!state.db) return resolve(false);
+        try {
+          const tx = state.db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put({
+            id: record.id,
+            name: record.name,
+            blob: record.blob,
+            coords: record.coords || null,
+            kmText: record.kmText || '',
+            cityText: record.cityText || '',
+            addrText: record.addrText || '',
+            coordText: record.coordText || '',
+            dtText: record.dtText || ''
+          });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
     }
 
     function deletePhotoFromSystem(id) {
-      if (!state.db) return;
-      try {
-        const tx = state.db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(id);
-      } catch (_) {}
+      return new Promise((resolve) => {
+        if (!state.db) return resolve(false);
+        try {
+          const tx = state.db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
     }
 
     function clearSystemStorage() {
-      if (!state.db) return;
-      try {
-        const tx = state.db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).clear();
-      } catch (_) {}
+      return new Promise((resolve) => {
+        if (!state.db) return resolve(false);
+        try {
+          const tx = state.db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
     }
 
     async function restorePhotosFromSystem() {
@@ -2528,7 +2523,7 @@
       } catch (_) {}
     }
 
-    function enqueueCapturedBlob(blob, meta, snapCoords) {
+    async function enqueueCapturedBlob(blob, meta, snapCoords) {
       if (!blob || state.photos.length >= MAX_PHOTOS) return;
       const id = Date.now() + Math.floor(Math.random() * 100);
       const name = `KM_${state.photos.length + 1}_${id}.jpg`;
@@ -2547,31 +2542,31 @@
         buildPromise: null
       };
       state.photos.push(record);
-      savePhotoToSystem(record);
+      await savePhotoToSystem(record);
       AgenteUI.syncMemoryUi();
       AgenteUI.showToast(state.photos.length >= MAX_PHOTOS ? `Fila cheia (${MAX_PHOTOS})` : `Na fila (${state.photos.length})`);
       if (snapCoords) AgenteComposicao.buildPhotoWithMap(record).catch(() => {});
     }
 
-    function consumeSentMemory() {
+    async function consumeSentMemory() {
       state.photos = [];
-      clearSystemStorage();
+      await clearSystemStorage();
       AgenteUI.els.batchDrawer.classList.remove('show');
       AgenteUI.syncMemoryUi();
     }
 
-    function removeSinglePhoto(id) {
+    async function removeSinglePhoto(id) {
       const idx = state.photos.findIndex((p) => p.id === id);
       if (idx < 0) return;
       state.photos.splice(idx, 1);
-      deletePhotoFromSystem(id);
+      await deletePhotoFromSystem(id);
       AgenteUI.syncMemoryUi();
       if (!state.photos.length) AgenteUI.els.batchDrawer.classList.remove('show');
     }
 
-    function clearAllPendingPhotos() {
+    async function clearAllPendingPhotos() {
       state.photos = [];
-      clearSystemStorage();
+      await clearSystemStorage();
       AgenteUI.els.batchDrawer.classList.remove('show');
       AgenteUI.syncMemoryUi();
     }
@@ -2761,23 +2756,23 @@
   })();
 
   // =========================================================================
-  // AGENTE CÂMERA & ÓPTICA
+  // AGENTE CÂMERA & ÓPTICA (DIRETRIZ DO AGENTE PRINCIPAL)
   // =========================================================================
   const AgenteCamera = (() => {
     const video = AgenteUI.els.video;
 
     function applyZoom(nextZoom) {
-      const minZ = state.hardwareZoom && state.zoomRange ? Math.min(1, state.zoomRange.min) : 0.6;
-      const maxZ = state.hardwareZoom && state.zoomRange ? state.zoomRange.max : 8;
-      const z = Math.min(maxZ, Math.max(minZ, Number(nextZoom.toFixed(2))));
+      const minAllowed = state.hardwareZoom && state.zoomRange ? state.zoomRange.min : 1;
+      const maxAllowed = state.hardwareZoom && state.zoomRange ? Math.min(8, state.zoomRange.max) : 8;
+      const clamped = Math.min(maxAllowed, Math.max(minAllowed, Number(nextZoom.toFixed(2))));
+      const z = state.hardwareZoom ? clamped : Math.max(1, clamped);
       state.zoom = z;
 
       if (state.hardwareZoom && state.videoTrack?.applyConstraints) {
-        const hwTarget = Math.min(state.zoomRange.max, Math.max(state.zoomRange.min, z));
-        state.videoTrack.applyConstraints({ advanced: [{ zoom: hwTarget }] }).catch(() => {});
-        video.style.transform = z < 1 ? `scale(${z})` : 'scale(1)';
+        state.videoTrack.applyConstraints({ advanced: [{ zoom: z }] }).catch(() => {});
+        video.style.transform = 'scale(1)';
       } else {
-        video.style.transform = `scale(${z})`;
+        video.style.transform = z > 1 ? `scale(${z})` : 'scale(1)';
       }
 
       AgenteUI.syncZoomPresets(z);
@@ -2901,7 +2896,7 @@
       AgenteComposicao.canvas.toBlob((blob) => {
         if (!blob || state.photos.length >= MAX_PHOTOS) return;
         AgenteFila.enqueueCapturedBlob(blob, meta, snapCoords);
-      }, 'image/jpeg', 0.96);
+      }, 'image/jpeg', 0.95);
     }
 
     function bindOpticsGestures() {
@@ -2974,7 +2969,7 @@
     };
   })();
 
-  // Inicialização sob comando do Agente Crítico & Orquestrador
+  // Inicialização sob comando do Agente Principal
   AgenteUI.bindEvents();
   AgenteCamera.bindOpticsGestures();
   AgenteUI.syncInstallCard();
