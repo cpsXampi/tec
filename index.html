@@ -6,8 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<title>DNIT • Defensa Simples e Envio</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<title>DNIT • Apoio Defensa Metálica</title>
 <style>
   :root {
     --bg: #07090d;
@@ -40,15 +39,14 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
-  #map, #fallback-canvas, #draw-layer {
+  #scene-canvas, #draw-layer {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
   }
 
-  #map { z-index: 1; }
-  #fallback-canvas { display: none; z-index: 2; }
+  #scene-canvas { z-index: 1; }
   #draw-layer { z-index: 5; touch-action: none; }
 
   #top-bar {
@@ -95,7 +93,7 @@
   }
 
   #hud-km {
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 900;
     color: var(--acc);
     line-height: 1.05;
@@ -133,19 +131,6 @@
     color: var(--acc);
   }
 
-  .round-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--panel);
-    color: var(--text);
-    font-size: 16px;
-    font-weight: 900;
-    cursor: pointer;
-    line-height: 1;
-  }
-
   #extra-panel {
     display: none;
     position: fixed;
@@ -174,6 +159,12 @@
 
   .extra-row span.val { color: var(--acc); font-variant-numeric: tabular-nums; }
 
+  input[type="range"] {
+    width: 100%;
+    height: 20px;
+    accent-color: var(--acc);
+  }
+
   .km-manual-row {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -191,18 +182,6 @@
     font-size: 12px;
     font-weight: 700;
     user-select: text;
-  }
-
-  input[type="range"] {
-    width: 100%;
-    height: 20px;
-    accent-color: var(--acc);
-  }
-
-  .extra-btns {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 6px;
   }
 
   #bottom-bar {
@@ -278,13 +257,14 @@
   }
 
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #file-photo { display: none; }
 </style>
 </head>
 <body>
-<div id="map"></div>
-<canvas id="fallback-canvas"></canvas>
+<canvas id="scene-canvas"></canvas>
 <canvas id="draw-layer"></canvas>
 <div id="toast"></div>
+<input id="file-photo" type="file" accept="image/*" capture="environment">
 
 <header id="top-bar">
   <div class="km-box">
@@ -292,12 +272,11 @@
       <span id="gps-dot"></span>
       <div id="hud-km">BR-116 • KM --</div>
     </div>
-    <div id="hud-sub">DNIT SNV SP/RJ • Arraste para desenhar a defensa</div>
+    <div id="hud-sub">Apoio Defensa Metálica • Desenhe no acostamento</div>
   </div>
   <div class="top-actions">
-    <button id="btn-zoom-out" type="button" class="round-btn" title="Diminuir zoom">−</button>
-    <button id="btn-zoom-in" type="button" class="round-btn" title="Aumentar zoom">+</button>
-    <button id="btn-gps" type="button" class="pill">GPS</button>
+    <button id="btn-photo" type="button" class="pill active">Foto Local</button>
+    <button id="btn-terminal" type="button" class="pill active">Terminal</button>
   </div>
 </header>
 
@@ -307,15 +286,10 @@
     <button id="btn-apply-km" type="button" class="pill active">Fixar KM</button>
   </div>
   <div class="extra-row">
-    <span>Linha de implantação da defensa</span>
-    <span id="lbl-offset" class="val">+2,50m</span>
+    <span>Porte da defensa metálica</span>
+    <span id="lbl-scale" class="val">100%</span>
   </div>
-  <input id="rng-offset" type="range" min="-60" max="60" value="25">
-  <div class="extra-btns">
-    <button id="btn-snap" type="button" class="pill active">Snap: ON</button>
-    <button id="btn-pan" type="button" class="pill">Mover Mapa</button>
-    <button id="btn-2pt" type="button" class="pill">2 Pontos</button>
-  </div>
+  <input id="rng-scale" type="range" min="50" max="170" value="100">
 </section>
 
 <footer id="bottom-bar">
@@ -331,44 +305,37 @@
   </button>
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 (() => {
   'use strict';
 
   const RODOVIA = 'BR-116';
   const UF_TRECHO = 'SP/RJ';
-  const ELEMENTO_DNIT = 'DEFENSA';
+  const ELEMENTO_DNIT = 'DEFENSA METALICA';
   const RAD = Math.PI / 180;
   const EARTH_R = 6371000;
   const GRID_DEG = 0.01;
-  const LIFT_PX = 46;
-  const SNAP_PX = 42;
-  const MIN_STEP_PX = 9;
-  const STRAIGHT_TOL_DEG = 8;
+  const LIFT_PX = 42;
+  const MIN_STEP_PX = 7;
 
   const $ = (id) => document.getElementById(id);
 
   const els = {
-    map: $('map'),
-    fallback: $('fallback-canvas'),
+    scene: $('scene-canvas'),
     draw: $('draw-layer'),
+    filePhoto: $('file-photo'),
     toast: $('toast'),
     gpsDot: $('gps-dot'),
     hudKm: $('hud-km'),
     hudSub: $('hud-sub'),
-    btnZoomOut: $('btn-zoom-out'),
-    btnZoomIn: $('btn-zoom-in'),
-    btnGps: $('btn-gps'),
+    btnPhoto: $('btn-photo'),
+    btnTerminal: $('btn-terminal'),
     extraPanel: $('extra-panel'),
     btnExtra: $('btn-extra'),
     inpKm: $('inp-km'),
     btnApplyKm: $('btn-apply-km'),
-    lblOffset: $('lbl-offset'),
-    rngOffset: $('rng-offset'),
-    btnSnap: $('btn-snap'),
-    btnPan: $('btn-pan'),
-    btn2pt: $('btn-2pt'),
+    lblScale: $('lbl-scale'),
+    rngScale: $('rng-scale'),
     btnUndo: $('btn-undo'),
     btnGenerate: $('btn-generate'),
     btnSend: $('btn-send'),
@@ -376,14 +343,9 @@
   };
 
   const state = {
-    map: null,
-    sat: null,
-    zoom: 18,
-    panMode: false,
-    twoPointMode: false,
-    firstPt: null,
-    snap: true,
-    offsetM: 2.5,
+    photoImg: null,
+    showTerminal: true,
+    scale: 1.0,
     coords: { lat: -22.9249, lon: -45.4616, acc: null, ts: 0 },
     hasGps: false,
     km: null,
@@ -408,8 +370,6 @@
     return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
   };
 
-  const fmtSigned = (m) => `${m >= 0 ? '+' : ''}${m.toFixed(2).replace('.', ',')}m`;
-
   function fmtKmDnit(v) {
     if (typeof v !== 'number' || !Number.isFinite(v)) return `${RODOVIA} • KM --`;
     const totalM = Math.round((v * 1000) / 5) * 5;
@@ -431,20 +391,6 @@
     return Number.isFinite(num) ? num : null;
   }
 
-  function pathLengthPx(pts) {
-    if (!pts || pts.length < 2) return 0;
-    let sum = 0;
-    for (let i = 1; i < pts.length; i++) {
-      sum += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-    }
-    return sum;
-  }
-
-  function totalDefensaMeters() {
-    const pxScale = Math.max(0.05, mpp());
-    return state.defensas.reduce((acc, d) => acc + pathLengthPx(d?.pts) * pxScale, 0);
-  }
-
   function toast(msg) {
     els.toast.textContent = msg;
     els.toast.classList.add('show');
@@ -457,155 +403,6 @@
     const dLon = (bLon - aLon) * RAD;
     const x = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * RAD) * Math.cos(bLat * RAD) * Math.sin(dLon / 2) ** 2;
     return 2 * EARTH_R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
-  }
-
-  function mpp() {
-    const lat = state.map ? state.map.getCenter().lat : state.coords.lat;
-    const z = state.map ? state.map.getZoom() : state.zoom;
-    return (156543.03392 * Math.cos(lat * RAD)) / Math.pow(2, z);
-  }
-
-  function lineY() {
-    return els.draw.height * 0.5 + (state.offsetM / Math.max(0.05, mpp()));
-  }
-
-  function snapPt(pt) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const y0 = lineY();
-    let x = pt.x;
-    let y = pt.y;
-    let snapped = false;
-
-    if (state.snap && Math.abs(y - y0) <= SNAP_PX * dpr) {
-      y = y0;
-      snapped = true;
-    }
-
-    // Alinha horizontalmente quando próximo ao ponto inicial (ou quando ambos encaixaram na linha)
-    if (state.twoPointMode && state.firstPt) {
-      const dx = Math.abs(x - state.firstPt.x);
-      const dy = Math.abs(y - state.firstPt.y);
-      if ((state.firstPt.snapped && snapped) || (dx > 20 * dpr && dy <= 10 * dpr)) {
-        y = state.firstPt.y;
-        snapped = true;
-      }
-    }
-
-    return { x, y, snapped };
-  }
-
-  function refineStroke(pts) {
-    if (!pts || pts.length < 2) return pts || [];
-    const start = pts[0];
-    const end = pts[pts.length - 1];
-    const dx = end.x - start.x;
-    const dy = end.y - start.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist < 4) return [];
-
-    // Se o traço for quase reto (na horizontal ou no eixo), entrega uma linha limpa
-    const angleDeg = Math.abs(Math.atan2(dy, dx) * 180 / Math.PI);
-    const nearHoriz = angleDeg <= STRAIGHT_TOL_DEG || Math.abs(angleDeg - 180) <= STRAIGHT_TOL_DEG;
-    const nearVert = Math.abs(angleDeg - 90) <= STRAIGHT_TOL_DEG;
-    const straightLine = dist > 24 && (nearHoriz || nearVert);
-
-    if (straightLine) {
-      const snappedY = nearHoriz && Math.abs(start.y - end.y) <= 14 ? start.y : end.y;
-      return [{ x: start.x, y: start.y }, { x: end.x, y: snappedY }];
-    }
-
-    // Suavização simples de 3 pontos para eliminar tremor sem perder curva
-    const smooth = [pts[0]];
-    for (let i = 1; i < pts.length - 1; i++) {
-      smooth.push({
-        x: (pts[i - 1].x + pts[i].x * 2 + pts[i + 1].x) * 0.25,
-        y: (pts[i - 1].y + pts[i].y * 2 + pts[i + 1].y) * 0.25
-      });
-    }
-    smooth.push(pts[pts.length - 1]);
-    return smooth;
-  }
-
-  function pointerToCanvas(clientX, clientY, lift) {
-    const r = els.draw.getBoundingClientRect();
-    const sx = els.draw.width / Math.max(1, r.width);
-    const sy = els.draw.height / Math.max(1, r.height);
-    const dy = lift ? LIFT_PX : 0;
-    return {
-      x: (clientX - r.left) * sx,
-      y: Math.max(6, (clientY - r.top - dy) * sy)
-    };
-  }
-
-  function setZoom(z) {
-    state.zoom = Math.max(14, Math.min(20, z));
-    if (state.map && state.map.getZoom() !== state.zoom) state.map.setZoom(state.zoom);
-    if (els.fallback.style.display === 'block') drawFallback();
-    render();
-  }
-
-  function setPan(on) {
-    state.panMode = Boolean(on);
-    els.btnPan.classList.toggle('active', state.panMode);
-    els.draw.style.pointerEvents = state.panMode ? 'none' : 'auto';
-    if (!state.map) return;
-    if (state.panMode) {
-      state.map.dragging.enable();
-      state.map.touchZoom.enable();
-    } else {
-      state.map.dragging.disable();
-      state.map.touchZoom.disable();
-    }
-  }
-
-  function drawFallback() {
-    const c = els.fallback;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    c.width = Math.max(1, Math.round(window.innerWidth * dpr));
-    c.height = Math.max(1, Math.round(window.innerHeight * dpr));
-    c.style.display = 'block';
-    const ctx = c.getContext('2d');
-    const w = c.width;
-    const h = c.height;
-    const pxM = Math.max(16, 3.6 / Math.max(0.05, mpp()));
-
-    ctx.fillStyle = '#1d2d1e';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#282c32';
-    ctx.fillRect(0, h * 0.5 - pxM * 1.4, w, pxM * 2.8);
-    ctx.fillStyle = '#3f4650';
-    ctx.fillRect(0, h * 0.5 - pxM * 2.0, w, pxM * 0.6);
-    ctx.fillRect(0, h * 0.5 + pxM * 1.4, w, pxM * 0.6);
-  }
-
-  function initMap() {
-    if (!window.L) {
-      drawFallback();
-      return;
-    }
-    try {
-      state.map = L.map('map', {
-        center: [state.coords.lat, state.coords.lon],
-        zoom: state.zoom,
-        maxZoom: 20,
-        zoomControl: false,
-        attributionControl: false
-      });
-      state.sat = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        { maxZoom: 20, crossOrigin: true }
-      );
-      state.sat.addTo(state.map);
-      state.sat.on('tileerror', () => drawFallback());
-      state.map.on('move zoom moveend zoomend', () => {
-        const z = state.map.getZoom();
-        if (typeof z === 'number') state.zoom = z;
-        render();
-      });
-      setPan(false);
-    } catch (_) {
-      drawFallback();
-    }
   }
 
   function calcKm() {
@@ -668,7 +465,6 @@
     if (!('geolocation' in navigator)) return;
     navigator.geolocation.watchPosition(
       (pos) => {
-        const first = !state.hasGps;
         state.hasGps = true;
         state.coords = {
           lat: pos.coords.latitude,
@@ -677,7 +473,6 @@
           ts: Date.now()
         };
         calcKm();
-        if (first && state.map) state.map.setView([state.coords.lat, state.coords.lon], state.zoom);
         updateHud();
       },
       () => updateHud(),
@@ -691,145 +486,276 @@
     els.hudKm.textContent = state.offRoad && !state.manualKm
       ? `${RODOVIA} • FORA DO EIXO`
       : fmtKmDnit(state.km);
-    const modeTxt = state.manualKm ? 'KM fixado' : (ok ? 'GPS ativo' : 'GPS local');
-    const accTxt = typeof state.coords.acc === 'number' && !state.manualKm ? ` • ±${Math.round(state.coords.acc)}m` : '';
-    els.hudSub.textContent = `DNIT SNV ${UF_TRECHO} • ${modeTxt}${accTxt} • Snap ${state.snap ? 'ON' : 'OFF'}`;
+    const modeTxt = state.manualKm ? 'KM fixado' : (ok ? 'GPS ativo' : 'Sem GPS');
+    els.hudSub.textContent = `Apoio Defensa Metálica • ${modeTxt}`;
   }
 
-  function drawDefensa(ctx, def) {
-    const pts = def.pts;
+  function drawSceneBase(ctx, w, h) {
+    if (state.photoImg) {
+      const iw = state.photoImg.naturalWidth || state.photoImg.width;
+      const ih = state.photoImg.naturalHeight || state.photoImg.height;
+      if (iw && ih) {
+        ctx.fillStyle = '#07090d';
+        ctx.fillRect(0, 0, w, h);
+        const scale = Math.max(w / iw, h / ih);
+        const dw = iw * scale;
+        const dh = ih * scale;
+        ctx.drawImage(state.photoImg, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
+        return;
+      }
+    }
+
+    // Cenário padrão ilustrativo de rodovia e acostamento em curva
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.42);
+    sky.addColorStop(0, '#c8d6e5');
+    sky.addColorStop(1, '#eef3f8');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h * 0.45);
+
+    ctx.fillStyle = '#265c2b';
+    ctx.fillRect(0, h * 0.25, w, h * 0.35);
+
+    // Pista e acostamento
+    ctx.beginPath();
+    ctx.moveTo(w * 0.08, h * 0.32);
+    ctx.quadraticCurveTo(w * 0.34, h * 0.48, 0, h);
+    ctx.lineTo(w * 0.68, h);
+    ctx.quadraticCurveTo(w * 0.46, h * 0.48, w * 0.16, h * 0.32);
+    ctx.closePath();
+    ctx.fillStyle = '#474c54';
+    ctx.fill();
+
+    // Faixa branca da borda do acostamento
+    ctx.beginPath();
+    ctx.moveTo(w * 0.15, h * 0.32);
+    ctx.quadraticCurveTo(w * 0.43, h * 0.48, w * 0.42, h);
+    ctx.lineWidth = Math.max(3, w * 0.008);
+    ctx.strokeStyle = '#f8fafc';
+    ctx.stroke();
+
+    // Acostamento externo
+    ctx.beginPath();
+    ctx.moveTo(w * 0.16, h * 0.32);
+    ctx.quadraticCurveTo(w * 0.45, h * 0.48, w * 0.66, h);
+    ctx.lineTo(w, h);
+    ctx.lineTo(w, h * 0.52);
+    ctx.quadraticCurveTo(w * 0.42, h * 0.44, w * 0.16, h * 0.32);
+    ctx.closePath();
+    ctx.fillStyle = '#5c6066';
+    ctx.fill();
+
+    // Talude gramado à direita
+    ctx.beginPath();
+    ctx.moveTo(w * 0.17, h * 0.32);
+    ctx.quadraticCurveTo(w * 0.56, h * 0.48, w, h * 0.86);
+    ctx.lineTo(w, h * 0.22);
+    ctx.closePath();
+    ctx.fillStyle = '#3c7a2a';
+    ctx.fill();
+  }
+
+  function refineStroke(pts) {
+    if (!pts || pts.length < 2) return pts || [];
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) {
+      len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    }
+    if (len < 6) return [];
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length - 1; i++) {
+      out.push({
+        x: (pts[i - 1].x + pts[i].x * 2 + pts[i + 1].x) * 0.25,
+        y: (pts[i - 1].y + pts[i].y * 2 + pts[i + 1].y) * 0.25
+      });
+    }
+    out.push(pts[pts.length - 1]);
+    return out;
+  }
+
+  function drawMetalDefensa(ctx, pts, preview) {
     if (!pts || pts.length < 2) return;
-    const pxScale = Math.max(0.05, mpp());
-    const railPx = Math.max(8, Math.min(34, (0.75 / pxScale) * 0.45));
-    const postGapPx = Math.max(16, 2.0 / pxScale);
+    const baseThick = Math.max(10, Math.min(28, (els.draw.width / 46) * state.scale));
 
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
+    // Sombra no solo/acostamento
     ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y + railPx * 0.7);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + railPx * 0.7);
-    ctx.strokeStyle = 'rgba(0,0,0,0.4)';
-    ctx.lineWidth = Math.max(3, railPx * 0.45);
+    ctx.moveTo(pts[0].x, pts[0].y + baseThick * 0.85);
+    for (let i = 1; i < pts.length; i++) {
+      ctx.lineTo(pts[i].x, pts[i].y + baseThick * 0.85);
+    }
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.36)';
+    ctx.lineWidth = Math.max(4, baseThick * 0.55);
     ctx.stroke();
 
+    // Postes metálicos de sustentação ao longo do traçado
+    const postStep = Math.max(18, baseThick * 2.4);
     let acc = 0;
-    const post = (p) => {
-      const pw = Math.max(3, railPx * 0.34);
-      const ph = railPx * 1.3;
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(p.x - pw * 0.65, p.y - ph * 0.4, pw * 1.3, ph * 1.1);
-      ctx.fillStyle = '#f97316';
-      ctx.fillRect(p.x - pw * 0.4, p.y - ph * 0.35, pw * 0.8, ph * 0.9);
+    const drawPost = (p, factor) => {
+      const pw = Math.max(3, baseThick * 0.34 * factor);
+      const ph = baseThick * 1.45 * factor;
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(p.x - pw * 0.5, p.y - ph * 0.35, pw, ph);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(p.x - pw * 0.5, p.y - ph * 0.35, pw, ph);
     };
-    post(pts[0]);
-    for (let i = 1; i < pts.length; i++) {
-      acc += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-      if (acc >= postGapPx || i === pts.length - 1) {
-        acc = 0;
-        post(pts[i]);
-      }
-    }
+
+    const p0 = pts[0];
+    const t0 = Math.max(0.45, Math.min(1.35, p0.y / Math.max(1, els.draw.height * 0.65)));
+    drawPost(p0, t0);
 
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1];
       const b = pts[i];
+      acc += Math.hypot(b.x - a.x, b.y - a.y);
+      if (acc >= postStep || i === pts.length - 1) {
+        acc = 0;
+        const f = Math.max(0.45, Math.min(1.35, b.y / Math.max(1, els.draw.height * 0.65)));
+        drawPost(b, f);
+      }
+    }
 
+    // Lâmina metálica ondulada (fita) com perspectiva leve pela altura na tela
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1];
+      const b = pts[i];
+      const f = Math.max(0.45, Math.min(1.35, ((a.y + b.y) * 0.5) / Math.max(1, els.draw.height * 0.65)));
+      const wRail = baseThick * f;
+
+      // Contorno escuro
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = '#090d16';
-      ctx.lineWidth = railPx + 2;
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = wRail + 2.5;
       ctx.stroke();
 
+      // Corpo galvanizado
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = railPx;
+      ctx.strokeStyle = preview ? '#e2e8f0' : '#cbd5e1';
+      ctx.lineWidth = wRail;
       ctx.stroke();
 
+      // Friso superior claro / brilho metálico
       ctx.beginPath();
-      ctx.moveTo(a.x, a.y - railPx * 0.25);
-      ctx.lineTo(b.x, b.y - railPx * 0.25);
+      ctx.moveTo(a.x, a.y - wRail * 0.26);
+      ctx.lineTo(b.x, b.y - wRail * 0.26);
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(1.2, railPx * 0.16);
+      ctx.lineWidth = Math.max(1.2, wRail * 0.18);
+      ctx.stroke();
+
+      // Friso inferior sombreado
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y + wRail * 0.26);
+      ctx.lineTo(b.x, b.y + wRail * 0.26);
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = Math.max(1.2, wRail * 0.16);
       ctx.stroke();
     }
 
-    const lenM = pathLengthPx(pts) * pxScale;
-    if (lenM >= 0.5) {
-      const mid = pts[Math.floor(pts.length * 0.5)];
-      const txt = `${ELEMENTO_DNIT} ${lenM.toFixed(1).replace('.', ',')}m`;
-      ctx.font = '800 13px sans-serif';
-      const tw = ctx.measureText(txt).width;
-      ctx.fillStyle = 'rgba(10,12,16,0.9)';
-      ctx.fillRect(mid.x - tw * 0.5 - 6, mid.y - 26, tw + 12, 20);
-      ctx.strokeStyle = '#ffd600';
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(mid.x - tw * 0.5 - 6, mid.y - 26, tw + 12, 20);
-      ctx.fillStyle = '#ffd600';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(txt, mid.x - tw * 0.5, mid.y - 16);
+    // Terminal / bloco de extremidade com faixa amarelo e preto (como na foto)
+    if (state.showTerminal && !preview) {
+      const end = pts[pts.length - 1];
+      const prev = pts[Math.max(0, pts.length - 2)];
+      const ang = Math.atan2(end.y - prev.y, end.x - prev.x);
+      const f = Math.max(0.55, Math.min(1.35, end.y / Math.max(1, els.draw.height * 0.65)));
+      const bw = baseThick * 1.45 * f;
+      const bh = baseThick * 1.75 * f;
+
+      ctx.save();
+      ctx.translate(end.x, end.y);
+      ctx.rotate(ang);
+
+      // Caixa cinza do terminal
+      ctx.fillStyle = '#94a3b8';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 2;
+      ctx.fillRect(-bw * 0.4, -bh * 0.55, bw * 1.2, bh);
+      ctx.strokeRect(-bw * 0.4, -bh * 0.55, bw * 1.2, bh);
+
+      // Face frontal zebrada amarelo e preto
+      const fx = bw * 0.55;
+      const fy = -bh * 0.55;
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(fx, fy, bw * 0.45, bh);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(fx, fy, bw * 0.45, bh);
+      ctx.clip();
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = Math.max(2.5, bh * 0.18);
+      for (let s = -bh; s < bh * 2; s += Math.max(6, bh * 0.34)) {
+        ctx.beginPath();
+        ctx.moveTo(fx - 4, fy + s);
+        ctx.lineTo(fx + bw * 0.55, fy + s + bh * 0.55);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.strokeRect(fx, fy, bw * 0.45, bh);
+
+      ctx.restore();
     }
 
     ctx.restore();
   }
 
   function render() {
-    const ctx = els.draw.getContext('2d');
     const w = els.draw.width;
     const h = els.draw.height;
-    ctx.clearRect(0, 0, w, h);
+    const sctx = els.scene.getContext('2d');
+    drawSceneBase(sctx, w, h);
 
-    const y0 = lineY();
-    ctx.save();
-    ctx.strokeStyle = state.snap ? 'rgba(34, 197, 94, 0.7)' : 'rgba(255, 255, 255, 0.25)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([10, 8]);
-    ctx.beginPath();
-    ctx.moveTo(0, y0);
-    ctx.lineTo(w, y0);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    const dctx = els.draw.getContext('2d');
+    dctx.clearRect(0, 0, w, h);
 
-    if (state.firstPt) {
-      ctx.beginPath();
-      ctx.arc(state.firstPt.x, state.firstPt.y, 7, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffd600';
-      ctx.fill();
-      if (state.pointer) {
-        drawDefensa(ctx, { pts: [state.firstPt, { x: state.pointer.x, y: state.pointer.y }] });
-      }
+    for (const d of state.defensas) {
+      drawMetalDefensa(dctx, d.pts, false);
+    }
+    if (state.current) {
+      drawMetalDefensa(dctx, state.current.pts, true);
     }
 
-    for (const d of state.defensas) drawDefensa(ctx, d);
-    if (state.current) drawDefensa(ctx, state.current);
-
-    if (state.pointer && !state.panMode) {
+    if (state.pointer) {
       const p = state.pointer;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.snapped ? 12 : 8, 0, Math.PI * 2);
-      ctx.strokeStyle = p.snapped ? '#22c55e' : '#ffd600';
-      ctx.lineWidth = 2.2;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = p.snapped ? '#22c55e' : '#ffffff';
-      ctx.fill();
+      dctx.save();
+      dctx.beginPath();
+      dctx.arc(p.x, p.y, 8, 0, Math.PI * 2);
+      dctx.strokeStyle = '#ffd600';
+      dctx.lineWidth = 2.2;
+      dctx.stroke();
+      dctx.beginPath();
+      dctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+      dctx.fillStyle = '#ffffff';
+      dctx.fill();
+      dctx.restore();
     }
-
-    ctx.restore();
   }
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    els.draw.width = Math.max(1, Math.round(window.innerWidth * dpr));
-    els.draw.height = Math.max(1, Math.round(window.innerHeight * dpr));
-    if (els.fallback.style.display === 'block') drawFallback();
+    const w = Math.max(1, Math.round(window.innerWidth * dpr));
+    const h = Math.max(1, Math.round(window.innerHeight * dpr));
+    els.scene.width = w;
+    els.scene.height = h;
+    els.draw.width = w;
+    els.draw.height = h;
     render();
+  }
+
+  function pointerToCanvas(clientX, clientY, lift) {
+    const r = els.draw.getBoundingClientRect();
+    const sx = els.draw.width / Math.max(1, r.width);
+    const sy = els.draw.height / Math.max(1, r.height);
+    const dy = lift ? LIFT_PX : 0;
+    return {
+      x: (clientX - r.left) * sx,
+      y: Math.max(6, (clientY - r.top - dy) * sy)
+    };
   }
 
   async function sha256Hex(blob) {
@@ -843,7 +769,7 @@
 
   async function generateItem() {
     if (!state.defensas.length) {
-      toast('Desenhe a defensa primeiro');
+      toast('Desenhe onde terá defensa metálica');
       return;
     }
     const prevPtr = state.pointer;
@@ -856,34 +782,13 @@
     out.width = w;
     out.height = h;
     const ctx = out.getContext('2d', { alpha: false });
-    ctx.fillStyle = '#0b1118';
-    ctx.fillRect(0, 0, w, h);
 
-    let hasTiles = false;
-    if (state.map && els.fallback.style.display !== 'block') {
-      const mr = els.map.getBoundingClientRect();
-      const sx = w / Math.max(1, mr.width);
-      const sy = h / Math.max(1, mr.height);
-      els.map.querySelectorAll('.leaflet-tile-pane img.leaflet-tile').forEach((img) => {
-        if (!img.complete || !img.naturalWidth) return;
-        const r = img.getBoundingClientRect();
-        try {
-          ctx.drawImage(img, (r.left - mr.left) * sx, (r.top - mr.top) * sy, r.width * sx, r.height * sy);
-          hasTiles = true;
-        } catch (_) {}
-      });
-    }
-    if (!hasTiles) {
-      drawFallback();
-      ctx.drawImage(els.fallback, 0, 0, w, h);
-    }
-
+    ctx.drawImage(els.scene, 0, 0, w, h);
     ctx.drawImage(els.draw, 0, 0, w, h);
 
     const kmTxt = state.offRoad && !state.manualKm ? `${RODOVIA} • FORA DO EIXO` : fmtKmDnit(state.km);
-    const extTxt = `${totalDefensaMeters().toFixed(1).replace('.', ',')}m`;
     const dtTxt = nowStr();
-    const banner = `DNIT ${RODOVIA}/${UF_TRECHO} • ${ELEMENTO_DNIT} • ${kmTxt.replace(`${RODOVIA} • `, '')} • EXT ${extTxt} • AFAST ${fmtSigned(state.offsetM)} • ${dtTxt}`;
+    const banner = `DNIT ${RODOVIA}/${UF_TRECHO} • ${ELEMENTO_DNIT} • ${kmTxt.replace(`${RODOVIA} • `, '')} • ${dtTxt}`;
 
     ctx.fillStyle = 'rgba(10,12,16,0.92)';
     ctx.fillRect(12, 12, w - 24, 30);
@@ -902,19 +807,18 @@
     state.pointer = prevPtr;
     render();
 
-    const file = new File([blob], `DNIT_${RODOVIA}_${ELEMENTO_DNIT}_${shortId}.jpg`, { type: 'image/jpeg' });
+    const file = new File([blob], `DNIT_${RODOVIA}_DEFENSA_${shortId}.jpg`, { type: 'image/jpeg' });
     state.queue.push({
       id: Date.now() + Math.random(),
       file,
       shortId,
       kmTxt,
-      extTxt,
       dtTxt,
       hash
     });
     els.badge.textContent = String(state.queue.length);
     els.btnSend.disabled = false;
-    toast(`Defensa gerada (${shortId})`);
+    toast(`Gerado ${shortId}`);
   }
 
   async function sendQueue() {
@@ -923,7 +827,7 @@
     const list = [...state.queue];
     const files = list.map((x) => x.file);
     const text = list.map((x) =>
-      `DNIT ${UF_TRECHO} • ${ELEMENTO_DNIT} • ${x.kmTxt} • Extensão: ${x.extTxt} [${x.shortId}]\nData/Hora: ${x.dtTxt}\nSHA-256: ${x.hash}`
+      `DNIT ${UF_TRECHO} • ${ELEMENTO_DNIT} • ${x.kmTxt} [${x.shortId}]\nData/Hora: ${x.dtTxt}\nSHA-256: ${x.hash}`
     ).join('\n\n');
 
     try {
@@ -934,7 +838,7 @@
           state.queue = [];
           els.badge.textContent = '0';
           els.btnSend.disabled = true;
-          toast('Defensa enviada');
+          toast('Enviado');
           return;
         } catch (err) {
           if (err?.name === 'AbortError') return;
@@ -946,16 +850,38 @@
     }
   }
 
-  els.btnZoomOut.addEventListener('click', () => setZoom(state.zoom - 1));
-  els.btnZoomIn.addEventListener('click', () => setZoom(state.zoom + 1));
+  els.btnPhoto.addEventListener('click', () => els.filePhoto.click());
 
-  els.btnGps.addEventListener('click', () => {
-    state.manualKm = false;
-    calcKm();
-    if (state.map) state.map.setView([state.coords.lat, state.coords.lon], state.zoom);
-    updateHud();
+  els.filePhoto.addEventListener('change', () => {
+    const f = els.filePhoto.files?.[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      state.photoImg = img;
+      render();
+      toast('Foto carregada');
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  });
+
+  els.btnTerminal.addEventListener('click', () => {
+    state.showTerminal = !state.showTerminal;
+    els.btnTerminal.classList.toggle('active', state.showTerminal);
     render();
-    toast(fmtKmDnit(state.km));
+  });
+
+  els.btnExtra.addEventListener('click', () => {
+    const open = els.extraPanel.classList.toggle('open');
+    els.btnExtra.classList.toggle('active', open);
+  });
+
+  els.rngScale.addEventListener('input', () => {
+    const pct = Number(els.rngScale.value) || 100;
+    state.scale = pct / 100;
+    els.lblScale.textContent = `${pct}%`;
+    render();
   });
 
   els.btnApplyKm.addEventListener('click', () => {
@@ -964,7 +890,7 @@
       state.manualKm = false;
       calcKm();
       updateHud();
-      toast('KM automático pelo GPS/SNV');
+      toast('KM automático');
       return;
     }
     state.km = parsed;
@@ -973,38 +899,7 @@
     toast(`Fixado ${fmtKmDnit(state.km)}`);
   });
 
-  els.btnExtra.addEventListener('click', () => {
-    const open = els.extraPanel.classList.toggle('open');
-    els.btnExtra.classList.toggle('active', open);
-    if (!open) setPan(false);
-  });
-
-  els.rngOffset.addEventListener('input', () => {
-    state.offsetM = (Number(els.rngOffset.value) || 0) / 10;
-    els.lblOffset.textContent = fmtSigned(state.offsetM);
-    render();
-  });
-
-  els.btnSnap.addEventListener('click', () => {
-    state.snap = !state.snap;
-    els.btnSnap.textContent = `Snap: ${state.snap ? 'ON' : 'OFF'}`;
-    els.btnSnap.classList.toggle('active', state.snap);
-    updateHud();
-    render();
-  });
-
-  els.btnPan.addEventListener('click', () => setPan(!state.panMode));
-
-  els.btn2pt.addEventListener('click', () => {
-    state.twoPointMode = !state.twoPointMode;
-    state.firstPt = null;
-    els.btn2pt.classList.toggle('active', state.twoPointMode);
-    toast(state.twoPointMode ? 'Toque início e fim da defensa' : 'Traço livre');
-    render();
-  });
-
   els.btnUndo.addEventListener('click', () => {
-    state.firstPt = null;
     if (state.defensas.length) {
       state.defensas.pop();
       render();
@@ -1015,46 +910,25 @@
   els.btnSend.addEventListener('click', sendQueue);
 
   els.draw.addEventListener('pointerdown', (e) => {
-    if (state.panMode) return;
     e.preventDefault();
     const isTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
-    const raw = pointerToCanvas(e.clientX, e.clientY, isTouch);
-    const pt = snapPt(raw);
-    state.pointer = { x: pt.x, y: pt.y, snapped: pt.snapped };
-
-    if (state.twoPointMode) {
-      if (!state.firstPt) {
-        state.firstPt = { x: pt.x, y: pt.y, snapped: pt.snapped };
-        render();
-      } else {
-        const endPt = { x: pt.x, y: pt.y };
-        if (Math.hypot(endPt.x - state.firstPt.x, endPt.y - state.firstPt.y) >= 4) {
-          state.defensas.push({ pts: [{ x: state.firstPt.x, y: state.firstPt.y }, endPt] });
-        }
-        state.firstPt = null;
-        render();
-      }
-      return;
-    }
-
+    const pt = pointerToCanvas(e.clientX, e.clientY, isTouch);
+    state.pointer = pt;
     els.draw.setPointerCapture?.(e.pointerId);
     state.drawing = true;
-    state.current = { pts: [{ x: pt.x, y: pt.y }] };
+    state.current = { pts: [pt] };
     render();
   });
 
   els.draw.addEventListener('pointermove', (e) => {
-    if (state.panMode) return;
     const isTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
-    const raw = pointerToCanvas(e.clientX, e.clientY, isTouch || state.drawing);
-    const pt = snapPt(raw);
-    state.pointer = { x: pt.x, y: pt.y, snapped: pt.snapped };
-
+    const pt = pointerToCanvas(e.clientX, e.clientY, isTouch || state.drawing);
+    state.pointer = pt;
     if (state.drawing && state.current) {
       e.preventDefault();
       const last = state.current.pts[state.current.pts.length - 1];
       if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= MIN_STEP_PX) {
-        state.current.pts.push({ x: pt.x, y: pt.y });
+        state.current.pts.push(pt);
       }
     }
     render();
@@ -1063,9 +937,9 @@
   const endDraw = () => {
     state.pointer = null;
     if (state.drawing && state.current) {
-      const cleanPts = refineStroke(state.current.pts);
-      if (cleanPts.length >= 2) {
-        state.defensas.push({ pts: cleanPts });
+      const clean = refineStroke(state.current.pts);
+      if (clean.length >= 2) {
+        state.defensas.push({ pts: clean });
       }
     }
     state.drawing = false;
@@ -1075,15 +949,9 @@
 
   els.draw.addEventListener('pointerup', endDraw);
   els.draw.addEventListener('pointercancel', endDraw);
-  window.addEventListener('resize', () => {
-    resize();
-    if (state.map) {
-      try { state.map.invalidateSize(); } catch (_) {}
-    }
-  });
+  window.addEventListener('resize', resize);
 
   resize();
-  initMap();
   loadCsv();
   initGps();
   updateHud();
