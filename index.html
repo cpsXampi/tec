@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Satélite • Defesa 3D Dimensionada, Legendas &amp; SHA-256</title>
+<title>KM • Projeto Satélite Defesa 3D Rápida &amp; SHA-256</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
   :root {
@@ -22,8 +22,8 @@
     --info: #38bdf8;
     --text: #ffffff;
     --muted: #cbd5e1;
-    --safe-top: max(12px, env(safe-area-inset-top));
-    --safe-bottom: max(18px, env(safe-area-inset-bottom));
+    --safe-top: max(10px, env(safe-area-inset-top));
+    --safe-bottom: max(16px, env(safe-area-inset-bottom));
   }
 
   * {
@@ -84,7 +84,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
     pointer-events: none;
   }
@@ -94,20 +94,20 @@
   .top-group {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
   }
 
   .top-pill {
-    height: 34px;
-    padding: 0 11px;
+    height: 32px;
+    padding: 0 10px;
     border-radius: 999px;
     background: var(--panel);
     border: 1px solid var(--border);
     color: #fff;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 800;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.02em;
     cursor: pointer;
     white-space: nowrap;
   }
@@ -125,8 +125,8 @@
   }
 
   #gps-chip {
-    height: 34px;
-    padding: 0 11px;
+    height: 32px;
+    padding: 0 10px;
     border-radius: 999px;
     background: var(--panel);
     border: 1px solid var(--border);
@@ -135,7 +135,7 @@
     font-weight: 800;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     font-variant-numeric: tabular-nums;
   }
 
@@ -145,7 +145,7 @@
   #hud {
     position: fixed;
     left: 10px;
-    bottom: calc(var(--safe-bottom) + 178px);
+    bottom: calc(var(--safe-bottom) + 214px);
     z-index: 15;
     pointer-events: none;
     background: rgba(10, 12, 16, 0.9);
@@ -206,15 +206,15 @@
 
   .sliders-panel {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 7px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 8px;
     background: rgba(10, 12, 16, 0.92);
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 6px 9px;
   }
 
-  .slider-box { display: flex; flex-direction: column; gap: 2px; }
+  .slider-box { display: flex; flex-direction: column; gap: 1px; }
 
   .slider-label {
     display: flex;
@@ -228,7 +228,7 @@
 
   input[type="range"] {
     width: 100%;
-    height: 18px;
+    height: 17px;
     accent-color: var(--acc);
     cursor: pointer;
   }
@@ -244,7 +244,7 @@
   }
 
   .status-btn {
-    height: 29px;
+    height: 28px;
     border: none;
     border-radius: 999px;
     background: transparent;
@@ -266,7 +266,7 @@
 
   #btn-queue {
     position: relative;
-    height: 44px;
+    height: 42px;
     padding: 0 12px;
     border-radius: 999px;
     border: 1.5px solid rgba(255, 255, 255, 0.28);
@@ -290,7 +290,7 @@
   }
 
   #btn-save-art {
-    height: 44px;
+    height: 42px;
     border-radius: 999px;
     border: 1px solid rgba(255, 214, 0, 0.7);
     background: rgba(16, 18, 24, 0.95);
@@ -301,7 +301,7 @@
   }
 
   #btn-zap {
-    height: 44px;
+    height: 42px;
     padding: 0 14px;
     border-radius: 999px;
     border: none;
@@ -500,7 +500,8 @@
 <header id="top-bar">
   <div class="top-group">
     <button id="btn-mode-map" type="button" class="top-pill active-tool">DESENHAR 3D</button>
-    <button id="btn-center-gps" type="button" class="top-pill">GPS</button>
+    <button id="btn-quick-span" type="button" class="top-pill">RÁPIDO 2 PT</button>
+    <button id="btn-center-gps" type="button" class="top-pill">KM / GPS</button>
     <button id="btn-layer-type" type="button" class="top-pill">SATÉLITE</button>
   </div>
   <div class="top-group">
@@ -517,13 +518,17 @@
     <span id="gps-dot"></span>
     <div id="hud-km">KM --</div>
   </div>
-  <div id="hud-spec">Ref. 3D: Lâmina simples • Faixa 3,60m • Poste 2,0m</div>
+  <div id="hud-spec">Guia implant: +2,50m • Escala -- • Lâmina 0,75m • Postes 2,0m</div>
   <div id="hud-dt">--/--/---- --:--:--</div>
   <div id="hud-coord">Coord: --</div>
 </section>
 
 <footer id="bottom-panel">
   <div class="sliders-panel">
+    <div class="slider-box">
+      <div class="slider-label"><span>POS. DEFENSA (m)</span><span id="lbl-offset">+2,50m</span></div>
+      <input id="rng-offset" type="range" min="-60" max="60" value="25">
+    </div>
     <div class="slider-box">
       <div class="slider-label"><span>LARGURA</span><span id="lbl-width">100%</span></div>
       <input id="rng-width" type="range" min="40" max="220" value="100">
@@ -561,12 +566,12 @@
 <div id="text-modal">
   <div class="text-modal-box">
     <label for="note-input">Legenda sobre o mapa de satélite (toque no mapa para posicionar)</label>
-    <input id="note-input" type="text" maxlength="70" placeholder="Ex.: Defensa dupla • Sondar fibra a cada 4m">
+    <input id="note-input" type="text" maxlength="70" placeholder="Ex.: Implantar defensa • Sondar fibra a cada 4m">
     <div class="quick-chips" id="quick-chips">
+      <button type="button" class="quick-chip" data-txt="Implantar defensa aqui">Implantar defensa aqui</button>
       <button type="button" class="quick-chip" data-txt="Sondar a cada 4m">Sondar a cada 4m</button>
       <button type="button" class="quick-chip" data-txt="Duto PEAD / Fibra">Duto PEAD / Fibra</button>
       <button type="button" class="quick-chip" data-txt="Sem interferência">Sem interferência</button>
-      <button type="button" class="quick-chip" data-txt="Acostamento / Talude">Acostamento / Talude</button>
     </div>
     <div class="text-modal-btns">
       <button id="btn-note-cancel" type="button" class="top-pill" style="height:38px;">Cancelar</button>
@@ -599,13 +604,11 @@
 
   const MAX_ITEMS = 50;
   const MAX_LEDGER = 120;
-  const STORAGE_KEY = 'sat_defesa3d_ledger_v1';
+  const STORAGE_KEY = 'sat_defesa3d_km_v1';
   const GRID_DEG = 0.01;
   const RAD = Math.PI / 180;
   const EARTH_R = 6371000;
 
-  // Especificações geométricas de referência viária (m)
-  // Faixa de rolamento ~3,60m, acostamento ~2,50m, espaçamento típico de postes ~2,0m (4,0m ou 1,33m conforme arranjo)
   const ROAD_SPEC = {
     laneWidthM: 3.6,
     shoulderWidthM: 2.5,
@@ -621,6 +624,7 @@
     drawLayer: $('draw-layer'),
     toast: $('toast'),
     btnModeMap: $('btn-mode-map'),
+    btnQuickSpan: $('btn-quick-span'),
     btnCenterGps: $('btn-center-gps'),
     btnLayerType: $('btn-layer-type'),
     btnPin: $('btn-pin'),
@@ -633,9 +637,11 @@
     hudSpec: $('hud-spec'),
     hudDt: $('hud-dt'),
     hudCoord: $('hud-coord'),
+    rngOffset: $('rng-offset'),
     rngWidth: $('rng-width'),
     rngAngle: $('rng-angle'),
     rngSize: $('rng-size'),
+    lblOffset: $('lbl-offset'),
     lblWidth: $('lbl-width'),
     lblAngle: $('lbl-angle'),
     lblSize: $('lbl-size'),
@@ -664,11 +670,12 @@
     map: null,
     satLayer: null,
     labelsLayer: null,
-    layerMode: 'satellite', // 'satellite' | 'hybrid'
-    interactiveMap: false, // false = desenha 3D no mapa; true = arrasta/zoom no mapa
-    toolMode: 'draw', // 'draw' | 'pin' | 'text'
+    layerMode: 'satellite',
+    interactiveMap: false,
+    toolMode: 'draw', // 'draw' | 'quick2pt' | 'pin' | 'text'
+    quickStartPt: null,
     pendingText: '',
-    coords: { lat: -22.9249, lon: -45.4616, accuracy: null, updatedAt: 0 }, // fallback inicial Via Dutra / Vale do Paraíba
+    coords: { lat: -22.9249, lon: -45.4616, accuracy: null, updatedAt: 0 },
     hasLiveGps: false,
     gpsKm: null,
     offHighway: false,
@@ -679,6 +686,7 @@
     texts: [],
     activeStroke: null,
     isDrawing: false,
+    installOffsetM: 2.5,
     widthScale: 1.0,
     angleDeg: 0,
     captionScale: 1.3,
@@ -691,6 +699,7 @@
 
   const pad2 = (n) => String(n).padStart(2, '0');
   const formatDateTime = (d = new Date()) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  const formatMetersSigned = (m) => `${m >= 0 ? '+' : ''}${m.toFixed(2).replace('.', ',')}m`;
 
   function showToast(msg) {
     els.toast.textContent = msg;
@@ -723,15 +732,11 @@
     return (156543.03392 * Math.cos(lat * RAD)) / Math.pow(2, zoom);
   }
 
-  // =========================================================================
-  // MAPA DE SATÉLITE LOCAL (LEAFLET + FALLBACK OFFLINE)
-  // =========================================================================
   function initMap() {
     if (!window.L) {
       renderFallbackMap();
       return;
     }
-
     try {
       state.map = L.map('map', {
         center: [state.coords.lat, state.coords.lon],
@@ -752,11 +757,7 @@
       );
 
       state.satLayer.addTo(state.map);
-
-      state.satLayer.on('tileerror', () => {
-        renderFallbackMap();
-      });
-
+      state.satLayer.on('tileerror', () => renderFallbackMap());
       state.map.on('move zoom moveend zoomend', () => {
         updateSpecHud();
         renderDrawLayer();
@@ -771,7 +772,7 @@
 
   function setMapInteractive(active) {
     state.interactiveMap = Boolean(active);
-    els.btnModeMap.textContent = state.interactiveMap ? 'MAPA ATIVO (PAN)' : 'DESENHAR 3D';
+    els.btnModeMap.textContent = state.interactiveMap ? 'MAPA (PAN)' : 'DESENHAR 3D';
     els.btnModeMap.classList.toggle('active-tool', !state.interactiveMap);
     els.drawLayer.style.pointerEvents = state.interactiveMap ? 'none' : 'auto';
     if (state.map) {
@@ -813,20 +814,17 @@
     const ctx = c.getContext('2d');
     const w = c.width;
     const h = c.height;
-
-    // Terreno satelital sintético com vegetação, acostamento e pista
-    ctx.fillStyle = '#1d2d1e';
-    ctx.fillRect(0, 0, w, h);
-
     const mpp = metersPerPixel();
     const lanePx = Math.max(14, ROAD_SPEC.laneWidthM / mpp);
     const shoulderPx = Math.max(8, ROAD_SPEC.shoulderWidthM / mpp);
+
+    ctx.fillStyle = '#1d2d1e';
+    ctx.fillRect(0, 0, w, h);
 
     ctx.save();
     ctx.translate(w * 0.5, h * 0.5);
     ctx.rotate((state.angleDeg * RAD) * 0.25);
 
-    // Pista dupla com acostamento
     ctx.fillStyle = '#272b30';
     ctx.fillRect(-w, -lanePx * 1.3, w * 2, lanePx * 2.6);
 
@@ -834,7 +832,6 @@
     ctx.fillRect(-w, -lanePx * 1.3 - shoulderPx, w * 2, shoulderPx);
     ctx.fillRect(-w, lanePx * 1.3, w * 2, shoulderPx);
 
-    // Eixo central tracejado
     ctx.strokeStyle = '#ffd600';
     ctx.lineWidth = Math.max(2, lanePx * 0.06);
     ctx.setLineDash([lanePx * 1.2, lanePx * 1.0]);
@@ -846,7 +843,7 @@
   }
 
   // =========================================================================
-  // MOTOR DE DEFENSA 3D DIMENSIONADA SOBRE O MAPA
+  // GUIA EXATA DE IMPLANTAÇÃO + DESENHO RÁPIDO 3D SOBRE O MAPA
   // =========================================================================
   const Defesa3DMap = {
     rotatePoints(pts, pivot, angleDeg) {
@@ -883,20 +880,97 @@
       return out;
     },
 
+    offsetPoints(pts, offsetPx) {
+      if (!offsetPx || pts.length < 2) return pts;
+      return pts.map((p, i) => {
+        const a = pts[Math.max(0, i - 1)];
+        const b = pts[Math.min(pts.length - 1, i + 1)];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy) || 1;
+        // Normal perpendicular
+        const nx = -dy / len;
+        const ny = dx / len;
+        return { x: p.x + nx * offsetPx, y: p.y + ny * offsetPx };
+      });
+    },
+
+    // Sobrepõe exatamente onde vai a defensa (linha/faixa de implantação + marcador do KM atual)
+    drawPlacementOverlay(ctx, w, h, mpp, sizeScale) {
+      const safeMpp = Math.max(0.05, mpp || 0.35);
+      const offsetPx = state.installOffsetM / safeMpp;
+      const cy = h * 0.5;
+      const targetY = cy + offsetPx;
+
+      ctx.save();
+      // Eixo de referência (borda/faixa)
+      ctx.strokeStyle = 'rgba(255, 214, 0, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(0, cy);
+      ctx.lineTo(w, cy);
+      ctx.stroke();
+
+      // Linha exata onde entra a defensa conforme offset em metros
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([12, 6]);
+      ctx.beginPath();
+      ctx.moveTo(0, targetY);
+      ctx.lineTo(w, targetY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Etiqueta da posição exata da defensa + KM atual no centro
+      const font = Math.max(11, Math.round(12 * sizeScale));
+      const kmLabel = state.offHighway ? 'Fora da rodovia' : formatKm(state.gpsKm);
+      const tag = `${kmLabel} • Linha Defensa ${formatMetersSigned(state.installOffsetM)}`;
+      ctx.font = `800 ${font}px sans-serif`;
+      const tw = ctx.measureText(tag).width;
+      const bw = tw + font * 0.9;
+      const bh = font + font * 0.55;
+      const bx = Math.min(w - bw - 10, Math.max(10, w * 0.5 - bw * 0.5));
+      const by = Math.min(h - bh - 10, Math.max(10, targetY - bh - 6));
+
+      ctx.fillStyle = 'rgba(10, 12, 16, 0.9)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(bx, by, bw, bh);
+
+      ctx.fillStyle = '#86efac';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(tag, bx + font * 0.45, by + bh * 0.5);
+
+      // Ponto de início do lançamento rápido em 2 toques
+      if (state.quickStartPt) {
+        ctx.beginPath();
+        ctx.arc(state.quickStartPt.x, state.quickStartPt.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffd600';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#000';
+        ctx.stroke();
+      }
+      ctx.restore();
+    },
+
     drawGuardrail3D(ctx, strokeObj, mpp, sizeScale = 1.3) {
       const rawPts = Array.isArray(strokeObj) ? strokeObj : (strokeObj?.points || []);
       const wFactor = Array.isArray(strokeObj) ? state.widthScale : (strokeObj?.widthScale ?? state.widthScale);
       const angDeg = Array.isArray(strokeObj) ? state.angleDeg : (strokeObj?.angleDeg ?? state.angleDeg);
+      const offM = Array.isArray(strokeObj) ? state.installOffsetM : (strokeObj?.installOffsetM ?? state.installOffsetM);
       const lblScale = Array.isArray(strokeObj) ? sizeScale : (strokeObj?.sizeScale ?? sizeScale);
 
       const pts = this.resamplePath(rawPts, 8);
       if (pts.length < 2) return;
 
-      const pivot = pts[Math.floor(pts.length * 0.5)];
-      const rotPts = this.rotatePoints(pts, pivot, angDeg);
-
-      // Dimensão física projetada em pixels a partir de m/px e largura manual
       const safeMpp = Math.max(0.05, mpp || 0.35);
+      const shiftedPts = this.offsetPoints(pts, offM / safeMpp);
+      const pivot = shiftedPts[Math.floor(shiftedPts.length * 0.5)];
+      const rotPts = this.rotatePoints(shiftedPts, pivot, angDeg);
+
       const physicalRailM = ROAD_SPEC.railHeightM * wFactor;
       const railPx = Math.max(7, Math.min(42, (physicalRailM / safeMpp) * 0.45));
       const postSpacingPx = Math.max(14, ROAD_SPEC.postSpacingM / safeMpp);
@@ -905,7 +979,7 @@
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // Sombra projetada no pavimento/terreno
+      // Sombra no solo
       for (let i = 1; i < rotPts.length; i++) {
         const a = rotPts[i - 1];
         const b = rotPts[i];
@@ -917,7 +991,7 @@
         ctx.stroke();
       }
 
-      // Postes verticais 3D ao longo do traçado
+      // Postes metálicos
       let accDist = 0;
       const drawPost = (pt) => {
         const pw = Math.max(3, railPx * 0.34);
@@ -937,7 +1011,7 @@
         }
       }
 
-      // Lâmina metálica 3D (borda escura, corpo metálico, crista clara e base)
+      // Lâmina 3D
       for (let i = 1; i < rotPts.length; i++) {
         const a = rotPts[i - 1];
         const b = rotPts[i];
@@ -971,7 +1045,6 @@
         ctx.stroke();
       }
 
-      // Etiquetas INÍCIO e FIM dimensionadas pelo controle de legendas
       const font = Math.max(11, Math.round(13 * lblScale));
       const drawBadge = (pt, label, color) => {
         ctx.save();
@@ -1148,6 +1221,7 @@
         coordText: rec.coordText,
         surveyStatus: rec.surveyStatus,
         pinCount: rec.pinCount,
+        offsetM: rec.offsetM,
         widthPct: rec.widthPct,
         angleDeg: rec.angleDeg,
         sizePct: rec.sizePct,
@@ -1161,14 +1235,14 @@
       if (!list.length) return 'Nenhum registro no histórico.';
       return list.map((e, i) => [
         `#${i + 1} [${e.shortCode}] ${e.kmText} • ${e.dtText}`,
-        `GPS: ${e.coordText} • Status: ${e.surveyStatus === 'cleared' ? 'LIBERADO' : 'SONDAGEM'}`,
+        `GPS: ${e.coordText} • Pos: ${formatMetersSigned(e.offsetM ?? 2.5)} • Status: ${e.surveyStatus === 'cleared' ? 'LIBERADO' : 'SONDAGEM'}`,
         `SHA-256: ${e.sha256}`
       ].join('\n')).join('\n\n');
     }
   };
 
   // =========================================================================
-  // GPS, SNV KM E RENDERIZAÇÃO DO OVERLAY 3D
+  // GPS, SNV KM E FLUXO PRINCIPAL
   // =========================================================================
   function updateNearestKm() {
     if (!state.kmDb.length || state.coords.lat === null || state.coords.lon === null) return;
@@ -1252,7 +1326,7 @@
   function updateSpecHud() {
     const mpp = metersPerPixel();
     const widthM = (ROAD_SPEC.railHeightM * state.widthScale).toFixed(2).replace('.', ',');
-    els.hudSpec.textContent = `Escala ~${mpp.toFixed(2)}m/px • Lâmina ${widthM}m • Âng ${state.angleDeg}° • Postes ${ROAD_SPEC.postSpacingM}m`;
+    els.hudSpec.textContent = `Guia ${formatMetersSigned(state.installOffsetM)} • Escala ~${mpp.toFixed(2)}m/px • Lâmina ${widthM}m • Âng ${state.angleDeg}°`;
   }
 
   function renderHud() {
@@ -1286,6 +1360,7 @@
     ctx.clearRect(0, 0, els.drawLayer.width, els.drawLayer.height);
     const mpp = metersPerPixel();
 
+    Defesa3DMap.drawPlacementOverlay(ctx, els.drawLayer.width, els.drawLayer.height, mpp, state.captionScale);
     for (const s of state.strokes) Defesa3DMap.drawGuardrail3D(ctx, s, mpp, state.captionScale);
     if (state.activeStroke) Defesa3DMap.drawGuardrail3D(ctx, state.activeStroke, mpp, state.captionScale);
     Defesa3DMap.drawPins(ctx, state.pins, state.captionScale);
@@ -1311,7 +1386,6 @@
     ctx.fillStyle = '#0b1118';
     ctx.fillRect(0, 0, w, h);
 
-    // Captura tiles visíveis do mapa de satélite ou fallback
     let drewTiles = false;
     if (state.map && els.fallbackCanvas.style.display !== 'block') {
       const mapRect = els.mapEl.getBoundingClientRect();
@@ -1337,17 +1411,15 @@
       ctx.drawImage(els.fallbackCanvas, 0, 0, w, h);
     }
 
-    // Sobrepõe arte 3D, sondagens e textos
     ctx.drawImage(els.drawLayer, 0, 0, w, h);
 
     const kmText = state.offHighway ? 'Fora da rodovia' : formatKm(state.gpsKm);
     const dtText = formatDateTime();
     const coordText = getCoordText();
 
-    // Faixa superior de status e legenda de referência geométrica
     const statusBanner = state.surveyStatus === 'cleared'
-      ? `LIBERADO SEM RESSALVAS • ${kmText} • ${coordText}`
-      : `SONDAGEM FIBRA PRÉVIA • ${kmText} • ${coordText}`;
+      ? `LIBERADO SEM RESSALVAS • ${kmText} • Pos ${formatMetersSigned(state.installOffsetM)}`
+      : `SONDAGEM FIBRA PRÉVIA • ${kmText} • Pos ${formatMetersSigned(state.installOffsetM)}`;
     const bannerBg = state.surveyStatus === 'cleared' ? 'rgba(22, 101, 52, 0.92)' : 'rgba(154, 52, 18, 0.92)';
     const bannerBorder = state.surveyStatus === 'cleared' ? '#86efac' : '#fdba74';
     const bh = Math.max(26, Math.round(Math.min(w, h) * 0.038));
@@ -1389,7 +1461,7 @@
     const built = await captureMapWithArt();
     if (!built?.blob) return null;
 
-    const fileName = `SAT_DEFESA3D_${built.shortCode}.jpg`;
+    const fileName = `PROJETO_DEFESA3D_${built.shortCode}.jpg`;
     const rec = {
       id: Date.now() + Math.floor(Math.random() * 100),
       name: fileName,
@@ -1402,6 +1474,7 @@
       coordText: built.coordText,
       surveyStatus: state.surveyStatus,
       pinCount: state.pins.length,
+      offsetM: state.installOffsetM,
       widthPct: Math.round(state.widthScale * 100),
       angleDeg: state.angleDeg,
       sizePct: Math.round(state.captionScale * 100),
@@ -1423,9 +1496,10 @@
         : 'AGUARDANDO SONDAGEM DE FIBRA ÓPTICA (Conferir antes da implantação)';
       const notesLine = r.notesList?.length ? `\nLegendas: ${r.notesList.join(' | ')}` : '';
       return [
-        `${prefix}SATÉLITE + DEFENSA 3D • ${r.kmText} • [${r.shortCode}]`,
+        `${prefix}PROJETO DEFENSA 3D • ${r.kmText} • [${r.shortCode}]`,
         `GPS: ${r.coordText} | Data/Hora: ${r.dtText}`,
-        `Status: ${statusTxt} | Sondagens: ${r.pinCount} | Largura: ${r.widthPct}% | Ângulo: ${r.angleDeg}° | Legenda: ${r.sizePct}%`,
+        `Posição: ${formatMetersSigned(r.offsetM ?? 2.5)} | Status: ${statusTxt} | Sondagens: ${r.pinCount}`,
+        `Largura: ${r.widthPct}% | Ângulo: ${r.angleDeg}° | Legenda: ${r.sizePct}%`,
         `Integridade SHA-256: ${r.sha256}${notesLine}`
       ].join('\n');
     }).join('\n\n');
@@ -1523,22 +1597,29 @@
 
   function setTool(mode) {
     state.toolMode = mode;
+    if (mode !== 'quick2pt') state.quickStartPt = null;
+    els.btnQuickSpan.classList.toggle('active-tool', mode === 'quick2pt');
     els.btnPin.classList.toggle('active-tool', mode === 'pin');
     els.btnText.classList.toggle('active-tool', mode === 'text');
     if (mode !== 'draw' && state.interactiveMap) setMapInteractive(false);
+    renderDrawLayer();
   }
 
-  // Eventos
   els.btnModeMap.addEventListener('click', () => {
     setMapInteractive(!state.interactiveMap);
     showToast(state.interactiveMap ? 'Arraste e dê zoom no satélite' : 'Modo desenho 3D ativo');
+  });
+
+  els.btnQuickSpan.addEventListener('click', () => {
+    setTool(state.toolMode === 'quick2pt' ? 'draw' : 'quick2pt');
+    showToast(state.toolMode === 'quick2pt' ? 'Toque INÍCIO e depois FIM no mapa' : 'Modo traço livre 3D');
   });
 
   els.btnCenterGps.addEventListener('click', () => {
     if (state.map && state.coords.lat !== null && state.coords.lon !== null) {
       state.map.setView([state.coords.lat, state.coords.lon], Math.max(18, state.map.getZoom()));
       renderDrawLayer();
-      showToast('Centralizado na localização');
+      showToast(`Centralizado (${formatKm(state.gpsKm)})`);
     } else {
       renderFallbackMap();
       renderDrawLayer();
@@ -1594,15 +1675,27 @@
     state.pins = [];
     state.texts = [];
     state.activeStroke = null;
+    state.quickStartPt = null;
+    state.installOffsetM = 2.5;
     state.widthScale = 1.0;
     state.angleDeg = 0;
     state.captionScale = 1.3;
+    els.rngOffset.value = '25';
+    els.lblOffset.textContent = '+2,50m';
     els.rngWidth.value = '100';
     els.lblWidth.textContent = '100%';
     els.rngAngle.value = '0';
     els.lblAngle.textContent = '0°';
     els.rngSize.value = '130';
     els.lblSize.textContent = '130%';
+    renderDrawLayer();
+  });
+
+  els.rngOffset.addEventListener('input', () => {
+    const m = (Number(els.rngOffset.value) || 0) / 10;
+    state.installOffsetM = m;
+    els.lblOffset.textContent = formatMetersSigned(m);
+    updateSpecHud();
     renderDrawLayer();
   });
 
@@ -1671,6 +1764,28 @@
     e.preventDefault();
     const pt = getDrawPoint(e.clientX, e.clientY);
 
+    if (state.toolMode === 'quick2pt') {
+      if (!state.quickStartPt) {
+        state.quickStartPt = pt;
+        showToast('Agora toque no ponto FIM');
+        renderDrawLayer();
+      } else {
+        const segPts = [state.quickStartPt, pt];
+        state.strokes.push({
+          points: segPts,
+          installOffsetM: state.installOffsetM,
+          widthScale: state.widthScale,
+          angleDeg: state.angleDeg,
+          sizeScale: state.captionScale
+        });
+        state.quickStartPt = null;
+        setTool('draw');
+        showToast('Defensa 3D lançada');
+        renderDrawLayer();
+      }
+      return;
+    }
+
     if (state.toolMode === 'pin') {
       state.pins.push(pt);
       renderDrawLayer();
@@ -1692,6 +1807,7 @@
     state.isDrawing = true;
     state.activeStroke = {
       points: [pt],
+      installOffsetM: state.installOffsetM,
       widthScale: state.widthScale,
       angleDeg: state.angleDeg,
       sizeScale: state.captionScale
