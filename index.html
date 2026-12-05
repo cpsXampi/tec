@@ -6,8 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<title>DNIT • Futura Defensa Metálica (Proporção Real)</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<title>DNIT • Foto e Defensa</title>
 <style>
   :root {
     --bg: #07090d;
@@ -40,15 +39,14 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
-  #map, #fallback-canvas, #draw-layer {
+  #photo-canvas, #draw-layer {
     position: fixed;
     inset: 0;
     width: 100%;
     height: 100%;
   }
 
-  #map { z-index: 1; }
-  #fallback-canvas { display: none; z-index: 2; }
+  #photo-canvas { z-index: 1; }
   #draw-layer { z-index: 5; touch-action: none; }
 
   #top-bar {
@@ -108,15 +106,9 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .top-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
   .pill {
     height: 36px;
-    padding: 0 12px;
+    padding: 0 14px;
     border-radius: 999px;
     border: 1px solid var(--border);
     background: var(--panel);
@@ -131,19 +123,6 @@
     border-color: var(--acc);
     background: rgba(255, 214, 0, 0.22);
     color: var(--acc);
-  }
-
-  .round-btn {
-    width: 36px;
-    height: 36px;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--panel);
-    color: var(--text);
-    font-size: 16px;
-    font-weight: 900;
-    cursor: pointer;
-    line-height: 1;
   }
 
   #extra-panel {
@@ -163,23 +142,6 @@
 
   #extra-panel.open { display: flex; }
 
-  .extra-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    font-size: 11px;
-    font-weight: 800;
-  }
-
-  .extra-row span.val { color: var(--acc); font-variant-numeric: tabular-nums; }
-
-  input[type="range"] {
-    width: 100%;
-    height: 20px;
-    accent-color: var(--acc);
-  }
-
   .km-manual-row {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -197,12 +159,6 @@
     font-size: 12px;
     font-weight: 700;
     user-select: text;
-  }
-
-  .extra-btns {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6px;
   }
 
   #bottom-bar {
@@ -278,13 +234,14 @@
   }
 
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #file-photo { display: none; }
 </style>
 </head>
 <body>
-<div id="map"></div>
-<canvas id="fallback-canvas"></canvas>
+<canvas id="photo-canvas"></canvas>
 <canvas id="draw-layer"></canvas>
 <div id="toast"></div>
+<input id="file-photo" type="file" accept="image/*" capture="environment">
 
 <header id="top-bar">
   <div class="km-box">
@@ -292,13 +249,9 @@
       <span id="gps-dot"></span>
       <div id="hud-km">BR-116 • KM --</div>
     </div>
-    <div id="hud-sub">Futura defensa metálica • Clique no ponto</div>
+    <div id="hud-sub">Foto + Defensa • Desenhe antes de enviar</div>
   </div>
-  <div class="top-actions">
-    <button id="btn-zoom-out" type="button" class="round-btn" title="Diminuir zoom">−</button>
-    <button id="btn-zoom-in" type="button" class="round-btn" title="Aumentar zoom">+</button>
-    <button id="btn-gps" type="button" class="pill">GPS</button>
-  </div>
+  <button id="btn-photo" type="button" class="pill active">Foto</button>
 </header>
 
 <section id="extra-panel">
@@ -306,19 +259,10 @@
     <input id="inp-km" type="text" inputmode="decimal" placeholder="KM manual (ex.: 145,50 ou 145+500)">
     <button id="btn-apply-km" type="button" class="pill active">Fixar KM</button>
   </div>
-  <div class="extra-row">
-    <span>Proporção da defensa</span>
-    <span id="lbl-scale" class="val">100%</span>
-  </div>
-  <input id="rng-scale" type="range" min="60" max="170" value="100">
-  <div class="extra-btns">
-    <button id="btn-pan" type="button" class="pill">Mover Mapa</button>
-    <button id="btn-clear" type="button" class="pill">Nova Sequência</button>
-  </div>
 </section>
 
 <footer id="bottom-bar">
-  <button id="btn-extra" type="button" class="act-btn">Ajustes</button>
+  <button id="btn-extra" type="button" class="act-btn">KM</button>
   <button id="btn-undo" type="button" class="act-btn">Desfazer</button>
   <button id="btn-generate" type="button" class="act-btn">GERAR</button>
   <button id="btn-send" type="button" class="act-btn" disabled>
@@ -330,14 +274,13 @@
   </button>
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 (() => {
   'use strict';
 
   const RODOVIA = 'BR-116';
   const UF_TRECHO = 'SP/RJ';
-  const ELEMENTO_DNIT = 'FUTURA DEFENSA METALICA';
+  const ELEMENTO_DNIT = 'DEFENSA';
   const RAD = Math.PI / 180;
   const EARTH_R = 6371000;
   const GRID_DEG = 0.01;
@@ -346,24 +289,18 @@
   const $ = (id) => document.getElementById(id);
 
   const els = {
-    map: $('map'),
-    fallback: $('fallback-canvas'),
+    photo: $('photo-canvas'),
     draw: $('draw-layer'),
+    filePhoto: $('file-photo'),
     toast: $('toast'),
     gpsDot: $('gps-dot'),
     hudKm: $('hud-km'),
     hudSub: $('hud-sub'),
-    btnZoomOut: $('btn-zoom-out'),
-    btnZoomIn: $('btn-zoom-in'),
-    btnGps: $('btn-gps'),
+    btnPhoto: $('btn-photo'),
     extraPanel: $('extra-panel'),
     btnExtra: $('btn-extra'),
     inpKm: $('inp-km'),
     btnApplyKm: $('btn-apply-km'),
-    lblScale: $('lbl-scale'),
-    rngScale: $('rng-scale'),
-    btnPan: $('btn-pan'),
-    btnClear: $('btn-clear'),
     btnUndo: $('btn-undo'),
     btnGenerate: $('btn-generate'),
     btnSend: $('btn-send'),
@@ -371,11 +308,7 @@
   };
 
   const state = {
-    map: null,
-    sat: null,
-    zoom: 18,
-    panMode: false,
-    scale: 1.0,
+    photoImg: null,
     coords: { lat: -22.9249, lon: -45.4616, acc: null, ts: 0 },
     hasGps: false,
     km: null,
@@ -383,12 +316,9 @@
     offRoad: false,
     kmPts: [],
     kmGrid: new Map(),
-    // Cada defesa tem pts: [{x, y}, ...] onde cada clique adiciona um ponto e o arraste também desenha
     defensas: [],
-    activeIdx: -1,
+    current: null,
     drawing: false,
-    movedDuringDown: false,
-    pointer: null,
     queue: [],
     sending: false,
     toastTimer: 0
@@ -423,15 +353,6 @@
     return Number.isFinite(num) ? num : null;
   }
 
-  function pathLengthPx(pts) {
-    if (!pts || pts.length < 2) return 0;
-    let sum = 0;
-    for (let i = 1; i < pts.length; i++) {
-      sum += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-    }
-    return sum;
-  }
-
   function toast(msg) {
     els.toast.textContent = msg;
     els.toast.classList.add('show');
@@ -444,93 +365,6 @@
     const dLon = (bLon - aLon) * RAD;
     const x = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * RAD) * Math.cos(bLat * RAD) * Math.sin(dLon / 2) ** 2;
     return 2 * EARTH_R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
-  }
-
-  function mpp() {
-    const lat = state.map ? state.map.getCenter().lat : state.coords.lat;
-    const z = state.map ? state.map.getZoom() : state.zoom;
-    return (156543.03392 * Math.cos(lat * RAD)) / Math.pow(2, z);
-  }
-
-  function pointerToCanvas(clientX, clientY) {
-    const r = els.draw.getBoundingClientRect();
-    const sx = els.draw.width / Math.max(1, r.width);
-    const sy = els.draw.height / Math.max(1, r.height);
-    return {
-      x: (clientX - r.left) * sx,
-      y: (clientY - r.top) * sy
-    };
-  }
-
-  function setZoom(z) {
-    state.zoom = Math.max(14, Math.min(20, z));
-    if (state.map && state.map.getZoom() !== state.zoom) state.map.setZoom(state.zoom);
-    if (els.fallback.style.display === 'block') drawFallback();
-    render();
-  }
-
-  function setPan(on) {
-    state.panMode = Boolean(on);
-    els.btnPan.classList.toggle('active', state.panMode);
-    els.draw.style.pointerEvents = state.panMode ? 'none' : 'auto';
-    if (!state.map) return;
-    if (state.panMode) {
-      state.map.dragging.enable();
-      state.map.touchZoom.enable();
-    } else {
-      state.map.dragging.disable();
-      state.map.touchZoom.disable();
-    }
-  }
-
-  function drawFallback() {
-    const c = els.fallback;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    c.width = Math.max(1, Math.round(window.innerWidth * dpr));
-    c.height = Math.max(1, Math.round(window.innerHeight * dpr));
-    c.style.display = 'block';
-    const ctx = c.getContext('2d');
-    const w = c.width;
-    const h = c.height;
-    const pxM = Math.max(16, 3.6 / Math.max(0.05, mpp()));
-
-    ctx.fillStyle = '#1d2d1e';
-    ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = '#282c32';
-    ctx.fillRect(0, h * 0.5 - pxM * 1.4, w, pxM * 2.8);
-    ctx.fillStyle = '#3f4650';
-    ctx.fillRect(0, h * 0.5 - pxM * 2.0, w, pxM * 0.6);
-    ctx.fillRect(0, h * 0.5 + pxM * 1.4, w, pxM * 0.6);
-  }
-
-  function initMap() {
-    if (!window.L) {
-      drawFallback();
-      return;
-    }
-    try {
-      state.map = L.map('map', {
-        center: [state.coords.lat, state.coords.lon],
-        zoom: state.zoom,
-        maxZoom: 20,
-        zoomControl: false,
-        attributionControl: false
-      });
-      state.sat = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        { maxZoom: 20, crossOrigin: true }
-      );
-      state.sat.addTo(state.map);
-      state.sat.on('tileerror', () => drawFallback());
-      state.map.on('move zoom moveend zoomend', () => {
-        const z = state.map.getZoom();
-        if (typeof z === 'number') state.zoom = z;
-        render();
-      });
-      setPan(false);
-    } catch (_) {
-      drawFallback();
-    }
   }
 
   function calcKm() {
@@ -593,7 +427,6 @@
     if (!('geolocation' in navigator)) return;
     navigator.geolocation.watchPosition(
       (pos) => {
-        const first = !state.hasGps;
         state.hasGps = true;
         state.coords = {
           lat: pos.coords.latitude,
@@ -602,7 +435,6 @@
           ts: Date.now()
         };
         calcKm();
-        if (first && state.map) state.map.setView([state.coords.lat, state.coords.lon], state.zoom);
         updateHud();
       },
       () => updateHud(),
@@ -616,84 +448,70 @@
     els.hudKm.textContent = state.offRoad && !state.manualKm
       ? `${RODOVIA} • FORA DO EIXO`
       : fmtKmDnit(state.km);
-    const modeTxt = state.manualKm ? 'KM fixado' : (ok ? 'GPS ativo' : 'GPS local');
+    const modeTxt = state.manualKm ? 'KM fixado' : (ok ? 'GPS ativo' : 'Sem GPS');
     const accTxt = typeof state.coords.acc === 'number' && !state.manualKm ? ` • ±${Math.round(state.coords.acc)}m` : '';
     els.hudSub.textContent = `DNIT SNV ${UF_TRECHO} • ${modeTxt}${accTxt}`;
   }
 
-  // Proporção real baseada na escala física no mapa (metros por pixel)
-  function proportionalRailPx() {
-    const pxScale = Math.max(0.05, mpp());
-    // Defensa metálica dupla-onda tem ~0,31m de altura de perfil; no plano/satélite ajustamos na mesma proporção do zoom
-    const metersToPx = 0.75 / pxScale;
-    return Math.max(8, Math.min(34, metersToPx * 0.45 * state.scale));
+  function drawPhotoBase(ctx, w, h) {
+    ctx.fillStyle = '#0b1017';
+    ctx.fillRect(0, 0, w, h);
+    if (!state.photoImg) return;
+    const iw = state.photoImg.naturalWidth || state.photoImg.width;
+    const ih = state.photoImg.naturalHeight || state.photoImg.height;
+    if (!iw || !ih) return;
+    const scale = Math.min(w / iw, h / ih);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    ctx.drawImage(state.photoImg, (w - dw) * 0.5, (h - dh) * 0.5, dw, dh);
   }
 
-  function drawProportionalDefensa(ctx, pts, isActive) {
-    if (!pts || !pts.length) return;
-    const pxScale = Math.max(0.05, mpp());
-    const railPx = proportionalRailPx();
-    const postGapPx = Math.max(14, 2.0 / pxScale);
+  function drawDefensa(ctx, pts) {
+    if (!pts || pts.length < 2) return;
+    const railPx = Math.max(8, Math.min(24, els.draw.width / 56));
+    const postGap = Math.max(16, railPx * 2.2);
 
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Evidência de destaque da futura instalação no trecho escolhido
-    if (pts.length >= 2) {
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-      ctx.strokeStyle = isActive ? 'rgba(255, 214, 0, 0.38)' : 'rgba(255, 214, 0, 0.28)';
-      ctx.lineWidth = railPx * 2.3;
-      ctx.stroke();
+    // Sombra
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y + railPx * 0.65);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + railPx * 0.65);
+    ctx.strokeStyle = 'rgba(0,0,0,0.42)';
+    ctx.lineWidth = Math.max(3, railPx * 0.45);
+    ctx.stroke();
 
-      // Sombra projetada na mesma proporção
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x + railPx * 0.22, pts[0].y + railPx * 0.68);
-      for (let i = 1; i < pts.length; i++) {
-        ctx.lineTo(pts[i].x + railPx * 0.22, pts[i].y + railPx * 0.68);
-      }
-      ctx.strokeStyle = 'rgba(0, 0, 0, 0.46)';
-      ctx.lineWidth = Math.max(3, railPx * 0.52);
-      ctx.stroke();
-    }
-
-    // Postes de sustentação proporcionais ao espaçamento real (2m entre postes)
-    const drawPost = (p) => {
-      const pw = Math.max(3.5, railPx * 0.36);
-      const ph = railPx * 1.35;
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(p.x - pw * 0.6, p.y - ph * 0.35, pw * 1.2, ph * 1.05);
-      ctx.fillStyle = '#64748b';
-      ctx.fillRect(p.x - pw * 0.35, p.y - ph * 0.3, pw * 0.7, ph * 0.9);
-    };
-
-    drawPost(pts[0]);
+    // Postes
     let acc = 0;
+    const post = (p) => {
+      const pw = Math.max(3, railPx * 0.34);
+      const ph = railPx * 1.25;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(p.x - pw * 0.6, p.y - ph * 0.35, pw * 1.2, ph);
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(p.x - pw * 0.35, p.y - ph * 0.3, pw * 0.7, ph * 0.85);
+    };
+    post(pts[0]);
     for (let i = 1; i < pts.length; i++) {
-      const a = pts[i - 1];
-      const b = pts[i];
-      acc += Math.hypot(b.x - a.x, b.y - a.y);
-      if (acc >= postGapPx || i === pts.length - 1) {
+      acc += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      if (acc >= postGap || i === pts.length - 1) {
         acc = 0;
-        drawPost(b);
+        post(pts[i]);
       }
     }
 
-    // Lâmina metálica galvanizada com nervuras e brilho real
+    // Lâmina
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1];
       const b = pts[i];
-      const ang = Math.atan2(b.y - a.y, b.x - a.x);
-      const nx = -Math.sin(ang);
-      const ny = Math.cos(ang);
 
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = railPx + 2.4;
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = railPx + 2;
       ctx.stroke();
 
       ctx.beginPath();
@@ -704,139 +522,46 @@
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(a.x + nx * railPx * 0.24, a.y + ny * railPx * 0.24);
-      ctx.lineTo(b.x + nx * railPx * 0.24, b.y + ny * railPx * 0.24);
+      ctx.moveTo(a.x, a.y - railPx * 0.24);
+      ctx.lineTo(b.x, b.y - railPx * 0.24);
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(1.2, railPx * 0.2);
+      ctx.lineWidth = Math.max(1.2, railPx * 0.16);
       ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(a.x - nx * railPx * 0.24, a.y - ny * railPx * 0.24);
-      ctx.lineTo(b.x - nx * railPx * 0.24, b.y - ny * railPx * 0.24);
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = Math.max(1.2, railPx * 0.18);
-      ctx.stroke();
-    }
-
-    // Parafusos nas emendas/postes
-    const drawBolt = (p) => {
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, Math.max(1.3, railPx * 0.1), 0, Math.PI * 2);
-      ctx.fillStyle = '#334155';
-      ctx.fill();
-    };
-    drawBolt(pts[0]);
-    acc = 0;
-    for (let i = 1; i < pts.length; i++) {
-      acc += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-      if (acc >= postGapPx || i === pts.length - 1) {
-        acc = 0;
-        drawBolt(pts[i]);
-      }
-    }
-
-    // Terminal / bloco refletivo amarelo e preto na extremidade quando há pelo menos 2 pontos
-    if (pts.length >= 2) {
-      const end = pts[pts.length - 1];
-      const prev = pts[pts.length - 2];
-      const ang = Math.atan2(end.y - prev.y, end.x - prev.x);
-      const bw = railPx * 1.4;
-      const bh = railPx * 1.65;
-
-      ctx.save();
-      ctx.translate(end.x, end.y);
-      ctx.rotate(ang);
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 1.8;
-      ctx.fillRect(-bw * 0.35, -bh * 0.5, bw * 1.1, bh);
-      ctx.strokeRect(-bw * 0.35, -bh * 0.5, bw * 1.1, bh);
-
-      const fx = bw * 0.52;
-      const fy = -bh * 0.5;
-      ctx.fillStyle = '#facc15';
-      ctx.fillRect(fx, fy, bw * 0.42, bh);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(fx, fy, bw * 0.42, bh);
-      ctx.clip();
-      ctx.strokeStyle = '#111827';
-      ctx.lineWidth = Math.max(2, bh * 0.18);
-      for (let s = -bh; s < bh * 2; s += Math.max(5, bh * 0.34)) {
-        ctx.beginPath();
-        ctx.moveTo(fx - 3, fy + s);
-        ctx.lineTo(fx + bw * 0.5, fy + s + bh * 0.5);
-        ctx.stroke();
-      }
-      ctx.restore();
-      ctx.strokeRect(fx, fy, bw * 0.42, bh);
-      ctx.restore();
-    }
-
-    // Marcador de cada ponto clicado
-    for (let i = 0; i < pts.length; i++) {
-      ctx.beginPath();
-      ctx.arc(pts[i].x, pts[i].y, Math.max(3.5, railPx * 0.22), 0, Math.PI * 2);
-      ctx.fillStyle = i === 0 ? '#ffd600' : '#f8fafc';
-      ctx.fill();
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-    }
-
-    // Etiqueta de extensão real
-    const lenM = pathLengthPx(pts) * pxScale;
-    if (lenM >= 0.5) {
-      const mid = pts[Math.floor(pts.length * 0.5)];
-      const txt = `FUTURA DEFENSA • ${lenM.toFixed(1).replace('.', ',')}m`;
-      ctx.font = '800 12px sans-serif';
-      const tw = ctx.measureText(txt).width;
-      ctx.fillStyle = 'rgba(10,12,16,0.92)';
-      ctx.fillRect(mid.x - tw * 0.5 - 7, mid.y - 28, tw + 14, 21);
-      ctx.strokeStyle = '#ffd600';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(mid.x - tw * 0.5 - 7, mid.y - 28, tw + 14, 21);
-      ctx.fillStyle = '#ffd600';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(txt, mid.x - tw * 0.5, mid.y - 17.5);
     }
 
     ctx.restore();
   }
 
   function render() {
-    const ctx = els.draw.getContext('2d');
     const w = els.draw.width;
     const h = els.draw.height;
-    ctx.clearRect(0, 0, w, h);
+    drawPhotoBase(els.photo.getContext('2d'), w, h);
 
-    ctx.save();
-    for (let i = 0; i < state.defensas.length; i++) {
-      drawProportionalDefensa(ctx, state.defensas[i].pts, i === state.activeIdx);
-    }
-
-    if (state.pointer && !state.panMode) {
-      const p = state.pointer;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
-      ctx.strokeStyle = '#ffd600';
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.fill();
-    }
-    ctx.restore();
+    const dctx = els.draw.getContext('2d');
+    dctx.clearRect(0, 0, w, h);
+    for (const d of state.defensas) drawDefensa(dctx, d.pts);
+    if (state.current) drawDefensa(dctx, state.current.pts);
   }
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    els.draw.width = Math.max(1, Math.round(window.innerWidth * dpr));
-    els.draw.height = Math.max(1, Math.round(window.innerHeight * dpr));
-    if (els.fallback.style.display === 'block') drawFallback();
+    const w = Math.max(1, Math.round(window.innerWidth * dpr));
+    const h = Math.max(1, Math.round(window.innerHeight * dpr));
+    els.photo.width = w;
+    els.photo.height = h;
+    els.draw.width = w;
+    els.draw.height = h;
     render();
+  }
+
+  function pointerToCanvas(clientX, clientY) {
+    const r = els.draw.getBoundingClientRect();
+    const sx = els.draw.width / Math.max(1, r.width);
+    const sy = els.draw.height / Math.max(1, r.height);
+    return {
+      x: (clientX - r.left) * sx,
+      y: (clientY - r.top) * sy
+    };
   }
 
   async function sha256Hex(blob) {
@@ -849,13 +574,14 @@
   }
 
   async function generateItem() {
-    if (!state.defensas.length || state.defensas.every((d) => d.pts.length < 2)) {
-      toast('Clique no mapa para marcar a defensa');
+    if (!state.photoImg) {
+      toast('Tire ou escolha a foto primeiro');
       return;
     }
-    const prevPtr = state.pointer;
-    state.pointer = null;
-    render();
+    if (!state.defensas.length) {
+      toast('Desenhe a defensa na foto');
+      return;
+    }
 
     const w = els.draw.width;
     const h = els.draw.height;
@@ -863,28 +589,8 @@
     out.width = w;
     out.height = h;
     const ctx = out.getContext('2d', { alpha: false });
-    ctx.fillStyle = '#0b1118';
-    ctx.fillRect(0, 0, w, h);
 
-    let hasTiles = false;
-    if (state.map && els.fallback.style.display !== 'block') {
-      const mr = els.map.getBoundingClientRect();
-      const sx = w / Math.max(1, mr.width);
-      const sy = h / Math.max(1, mr.height);
-      els.map.querySelectorAll('.leaflet-tile-pane img.leaflet-tile').forEach((img) => {
-        if (!img.complete || !img.naturalWidth) return;
-        const r = img.getBoundingClientRect();
-        try {
-          ctx.drawImage(img, (r.left - mr.left) * sx, (r.top - mr.top) * sy, r.width * sx, r.height * sy);
-          hasTiles = true;
-        } catch (_) {}
-      });
-    }
-    if (!hasTiles) {
-      drawFallback();
-      ctx.drawImage(els.fallback, 0, 0, w, h);
-    }
-
+    ctx.drawImage(els.photo, 0, 0, w, h);
     ctx.drawImage(els.draw, 0, 0, w, h);
 
     const kmTxt = state.offRoad && !state.manualKm ? `${RODOVIA} • FORA DO EIXO` : fmtKmDnit(state.km);
@@ -905,10 +611,7 @@
     const hash = await sha256Hex(blob);
     const shortId = `ID-${hash.slice(0, 8).toUpperCase()}`;
 
-    state.pointer = prevPtr;
-    render();
-
-    const file = new File([blob], `DNIT_${RODOVIA}_FUTURA_DEFENSA_${shortId}.jpg`, { type: 'image/jpeg' });
+    const file = new File([blob], `DNIT_${RODOVIA}_${ELEMENTO_DNIT}_${shortId}.jpg`, { type: 'image/jpeg' });
     state.queue.push({
       id: Date.now() + Math.random(),
       file,
@@ -951,16 +654,25 @@
     }
   }
 
-  els.btnZoomOut.addEventListener('click', () => setZoom(state.zoom - 1));
-  els.btnZoomIn.addEventListener('click', () => setZoom(state.zoom + 1));
+  els.btnPhoto.addEventListener('click', () => els.filePhoto.click());
 
-  els.btnGps.addEventListener('click', () => {
-    state.manualKm = false;
-    calcKm();
-    if (state.map) state.map.setView([state.coords.lat, state.coords.lon], state.zoom);
-    updateHud();
-    render();
-    toast(fmtKmDnit(state.km));
+  els.filePhoto.addEventListener('change', () => {
+    const f = els.filePhoto.files?.[0];
+    if (!f) return;
+    const url = URL.createObjectURL(f);
+    const img = new Image();
+    img.onload = () => {
+      state.photoImg = img;
+      render();
+      toast('Foto carregada');
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  });
+
+  els.btnExtra.addEventListener('click', () => {
+    const open = els.extraPanel.classList.toggle('open');
+    els.btnExtra.classList.toggle('active', open);
   });
 
   els.btnApplyKm.addEventListener('click', () => {
@@ -969,7 +681,7 @@
       state.manualKm = false;
       calcKm();
       updateHud();
-      toast('KM automático pelo GPS/SNV');
+      toast('KM automático');
       return;
     }
     state.km = parsed;
@@ -978,98 +690,50 @@
     toast(`Fixado ${fmtKmDnit(state.km)}`);
   });
 
-  els.btnExtra.addEventListener('click', () => {
-    const open = els.extraPanel.classList.toggle('open');
-    els.btnExtra.classList.toggle('active', open);
-    if (!open) setPan(false);
-  });
-
-  els.rngScale.addEventListener('input', () => {
-    const pct = Number(els.rngScale.value) || 100;
-    state.scale = pct / 100;
-    els.lblScale.textContent = `${pct}%`;
-    render();
-  });
-
-  els.btnPan.addEventListener('click', () => setPan(!state.panMode));
-
-  els.btnClear.addEventListener('click', () => {
-    state.activeIdx = -1;
-    toast('Próximo clique inicia nova defensa');
-    render();
-  });
-
   els.btnUndo.addEventListener('click', () => {
-    const active = state.defensas[state.activeIdx];
-    if (active && active.pts.length > 1) {
-      active.pts.pop();
-    } else if (state.defensas.length) {
+    if (state.defensas.length) {
       state.defensas.pop();
-      state.activeIdx = state.defensas.length - 1;
-    } else {
-      state.activeIdx = -1;
+      render();
     }
-    render();
   });
 
   els.btnGenerate.addEventListener('click', generateItem);
   els.btnSend.addEventListener('click', sendQueue);
 
-  // A cada clique/toque adiciona o ponto na defesa ativa (ou cria uma nova) e estende se arrastar
   els.draw.addEventListener('pointerdown', (e) => {
-    if (state.panMode) return;
     e.preventDefault();
     const pt = pointerToCanvas(e.clientX, e.clientY);
-    state.pointer = pt;
-    state.drawing = true;
-    state.movedDuringDown = false;
     els.draw.setPointerCapture?.(e.pointerId);
-
-    if (state.activeIdx < 0 || !state.defensas[state.activeIdx]) {
-      state.defensas.push({ pts: [pt] });
-      state.activeIdx = state.defensas.length - 1;
-    } else {
-      const pts = state.defensas[state.activeIdx].pts;
-      const last = pts[pts.length - 1];
-      if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= 2) {
-        pts.push(pt);
-      }
-    }
+    state.drawing = true;
+    state.current = { pts: [pt] };
     render();
   });
 
   els.draw.addEventListener('pointermove', (e) => {
-    if (state.panMode) return;
+    if (!state.drawing || !state.current) return;
+    e.preventDefault();
     const pt = pointerToCanvas(e.clientX, e.clientY);
-    state.pointer = pt;
-    if (state.drawing && state.activeIdx >= 0 && state.defensas[state.activeIdx]) {
-      const pts = state.defensas[state.activeIdx].pts;
-      const last = pts[pts.length - 1];
-      if (last && Math.hypot(pt.x - last.x, pt.y - last.y) >= MIN_STEP_PX) {
-        state.movedDuringDown = true;
-        pts.push(pt);
-      }
+    const last = state.current.pts[state.current.pts.length - 1];
+    if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= MIN_STEP_PX) {
+      state.current.pts.push(pt);
+      render();
     }
-    render();
   });
 
   const endDraw = () => {
+    if (state.drawing && state.current && state.current.pts.length >= 2) {
+      state.defensas.push({ pts: state.current.pts });
+    }
     state.drawing = false;
-    state.movedDuringDown = false;
+    state.current = null;
     render();
   };
 
   els.draw.addEventListener('pointerup', endDraw);
   els.draw.addEventListener('pointercancel', endDraw);
-  window.addEventListener('resize', () => {
-    resize();
-    if (state.map) {
-      try { state.map.invalidateSize(); } catch (_) {}
-    }
-  });
+  window.addEventListener('resize', resize);
 
   resize();
-  initMap();
   loadCsv();
   initGps();
   updateHud();
