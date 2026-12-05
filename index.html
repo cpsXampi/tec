@@ -752,6 +752,7 @@
   const STORE_NAME = 'photos_store';
   const TILE_STORE_NAME = 'map_tiles_store';
   const DOUBLE_TAP_MS = 320;
+  const MAP_HQ_SIZE = 640;
 
   const $ = (id) => document.getElementById(id);
   const video = $('video');
@@ -839,7 +840,8 @@
     offroadKmMode: 'address_only',
     kmDisplayMode: false,
     wakeLockSentinel: null,
-    lastHudSig: ''
+    lastHudSig: '',
+    fullscreenBootDone: false
   };
 
   function isFullscreenActive() {
@@ -847,7 +849,10 @@
       document.fullscreenElement ||
       document.webkitFullscreenElement ||
       document.mozFullScreenElement ||
-      document.msFullscreenElement
+      document.msFullscreenElement ||
+      window.matchMedia?.('(display-mode: standalone)')?.matches ||
+      window.matchMedia?.('(display-mode: fullscreen)')?.matches ||
+      navigator.standalone === true
     );
   }
 
@@ -865,7 +870,6 @@
   }
 
   function exitFullscreen() {
-    if (!isFullscreenActive()) return Promise.resolve();
     const exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
     if (!exit) return Promise.resolve();
     try {
@@ -1309,7 +1313,7 @@
         };
         updateNearestKm();
         updateCityFromApi(state.coords.lat, state.coords.lon);
-        renderCloseSatelliteCanvas(state.coords, 360, 360).catch(() => {});
+        renderCloseSatelliteCanvas(state.coords, MAP_HQ_SIZE, MAP_HQ_SIZE).catch(() => {});
         renderHud();
       },
       () => renderHud(),
@@ -1336,6 +1340,10 @@
   }
 
   stageEl.addEventListener('touchstart', (e) => {
+    if (!state.fullscreenBootDone) {
+      state.fullscreenBootDone = true;
+      enterFullscreen();
+    }
     if (e.touches.length === 2) {
       state.isPinching = true;
       state.lastTapAt = 0;
@@ -1442,9 +1450,10 @@
       ? explicitDeviceId
       : (state.manualCameraSelection ? state.selectedDeviceId : '');
 
+    const hqVideo = { width: { ideal: 4096 }, height: { ideal: 2160 } };
     const constraints = targetId
-      ? [{ video: { deviceId: { exact: targetId }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }, { video: true, audio: false }]
-      : [{ video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false }, { video: true, audio: false }];
+      ? [{ video: { deviceId: { exact: targetId }, ...hqVideo }, audio: false }, { video: true, audio: false }]
+      : [{ video: { facingMode: { ideal: state.facingMode }, ...hqVideo }, audio: false }, { video: true, audio: false }];
 
     let stream = null;
     for (const c of constraints) {
@@ -1492,11 +1501,11 @@
     };
   }
 
-  async function renderCloseSatelliteCanvas(coords, w = 360, h = 360) {
+  async function renderCloseSatelliteCanvas(coords, w = MAP_HQ_SIZE, h = MAP_HQ_SIZE) {
     if (!coords || typeof coords.lat !== 'number' || typeof coords.lon !== 'number') {
       return null;
     }
-    const cacheKey = `${coords.lat.toFixed(4)}_${coords.lon.toFixed(4)}_${w}x${h}`;
+    const cacheKey = `${coords.lat.toFixed(5)}_${coords.lon.toFixed(5)}_${w}x${h}`;
     if (state.mapCache.has(cacheKey)) {
       return state.mapCache.get(cacheKey);
     }
@@ -1526,7 +1535,7 @@
         tasks.push(new Promise((res) => {
           const img = new Image();
           img.crossOrigin = 'anonymous';
-          const t = setTimeout(() => res(), 2500);
+          const t = setTimeout(() => res(), 4000);
           img.onload = () => { clearTimeout(t); mCtx.drawImage(img, dx, dy, tileSize, tileSize); res(); };
           img.onerror = () => { clearTimeout(t); res(); };
           img.src = url;
@@ -1536,16 +1545,16 @@
     await Promise.all(tasks);
 
     mCtx.beginPath();
-    mCtx.arc(w * 0.5, h * 0.5, 10, 0, Math.PI * 2);
+    mCtx.arc(w * 0.5, h * 0.5, 14, 0, Math.PI * 2);
     mCtx.fillStyle = '#ffd600';
     mCtx.fill();
-    mCtx.lineWidth = 3;
+    mCtx.lineWidth = 4;
     mCtx.strokeStyle = '#06080a';
     mCtx.stroke();
 
-    const blob = await new Promise((resolve) => mCanvas.toBlob(resolve, 'image/jpeg', 0.88));
+    const blob = await new Promise((resolve) => mCanvas.toBlob(resolve, 'image/jpeg', 0.96));
     if (blob) {
-      if (state.mapCache.size > 20) {
+      if (state.mapCache.size > 25) {
         const firstKey = state.mapCache.keys().next().value;
         state.mapCache.delete(firstKey);
       }
@@ -1571,12 +1580,14 @@
     out.width = pw;
     out.height = ph;
     const oCtx = out.getContext('2d', { alpha: false });
+    oCtx.imageSmoothingEnabled = true;
+    oCtx.imageSmoothingQuality = 'high';
     oCtx.drawImage(photoImg, 0, 0, pw, ph);
 
     if (record.coords) {
-      const size = Math.max(200, Math.min(420, Math.round(Math.min(pw, ph) * 0.3)));
-      const margin = Math.max(16, Math.round(Math.min(pw, ph) * 0.025));
-      const mapBlob = await renderCloseSatelliteCanvas(record.coords, size, size);
+      const size = Math.max(260, Math.min(MAP_HQ_SIZE, Math.round(Math.min(pw, ph) * 0.34)));
+      const margin = Math.max(18, Math.round(Math.min(pw, ph) * 0.025));
+      const mapBlob = await renderCloseSatelliteCanvas(record.coords, MAP_HQ_SIZE, MAP_HQ_SIZE);
       if (mapBlob) {
         const mapImg = await new Promise((res) => {
           const img = new Image();
@@ -1587,9 +1598,9 @@
         });
         if (mapImg) {
           oCtx.save();
-          oCtx.globalAlpha = 0.85;
+          oCtx.globalAlpha = 0.88;
           oCtx.drawImage(mapImg, pw - margin - size, margin, size, size);
-          oCtx.lineWidth = 3;
+          oCtx.lineWidth = Math.max(3, Math.round(size * 0.01));
           oCtx.strokeStyle = '#ffd600';
           oCtx.strokeRect(pw - margin - size, margin, size, size);
           oCtx.restore();
@@ -1597,7 +1608,7 @@
       }
     }
 
-    const blob = await new Promise((res) => out.toBlob(res, 'image/jpeg', 0.9));
+    const blob = await new Promise((res) => out.toBlob(res, 'image/jpeg', 0.96));
     if (!blob) return record.file;
     record.combinedFile = new File([blob], record.name.replace(/\.jpg$/i, '_MAPA.jpg'), { type: 'image/jpeg' });
     return record.combinedFile;
@@ -1643,6 +1654,8 @@
     const vh = video.videoHeight;
     canvas.width = vw;
     canvas.height = vh;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
 
     if (!state.hardwareZoom && state.zoom > 1) {
       const cw = vw / state.zoom;
@@ -1725,7 +1738,7 @@
       savePhotoToSystem(record);
       syncMemoryUi();
       showToast(`Na fila (${state.photos.length})`);
-    }, 'image/jpeg', 0.88);
+    }, 'image/jpeg', 0.96);
   }
 
   function syncSettingsUi() {
@@ -1795,16 +1808,27 @@
       name: 'KM Report',
       short_name: 'KM Report',
       start_url: window.location.href,
-      display: 'standalone',
+      display: 'fullscreen',
       background_color: '#06080a',
       theme_color: '#06080a'
     })], { type: 'application/manifest+json' });
     manifestLink.setAttribute('href', URL.createObjectURL(manifestBlob));
   }
 
-  document.addEventListener('pointerdown', () => {
+  document.addEventListener('DOMContentLoaded', () => {
     enterFullscreen();
-  }, { once: true, passive: true });
+  });
+
+  window.addEventListener('load', () => {
+    enterFullscreen();
+  });
+
+  document.addEventListener('pointerdown', () => {
+    if (!state.fullscreenBootDone) {
+      state.fullscreenBootDone = true;
+      enterFullscreen();
+    }
+  }, { passive: true });
 
   btnSnap.addEventListener('click', () => {
     enterFullscreen();
@@ -1865,6 +1889,7 @@
   initKmDatabase();
   initGeolocation();
   startCamera(null, true);
+  enterFullscreen();
   state.clockTimer = setInterval(renderHud, 1000);
 })();
 </script>
