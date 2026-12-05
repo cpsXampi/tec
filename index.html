@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<title>Defesa Simples • KM e Envio</title>
+<title>DNIT • Defensa Simples e Envio</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
   :root {
@@ -95,7 +95,7 @@
   }
 
   #hud-km {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 900;
     color: var(--acc);
     line-height: 1.05;
@@ -173,6 +173,25 @@
   }
 
   .extra-row span.val { color: var(--acc); font-variant-numeric: tabular-nums; }
+
+  .km-manual-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    align-items: center;
+  }
+
+  #inp-km {
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #090c12;
+    color: #fff;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 700;
+    user-select: text;
+  }
 
   input[type="range"] {
     width: 100%;
@@ -271,9 +290,9 @@
   <div class="km-box">
     <div class="km-line">
       <span id="gps-dot"></span>
-      <div id="hud-km">KM --</div>
+      <div id="hud-km">BR-116 • KM --</div>
     </div>
-    <div id="hud-sub">Arraste para desenhar a defesa</div>
+    <div id="hud-sub">DNIT SNV SP/RJ • Arraste para desenhar a defensa</div>
   </div>
   <div class="top-actions">
     <button id="btn-zoom-out" type="button" class="round-btn" title="Diminuir zoom">−</button>
@@ -283,8 +302,12 @@
 </header>
 
 <section id="extra-panel">
+  <div class="km-manual-row">
+    <input id="inp-km" type="text" inputmode="decimal" placeholder="KM manual (ex.: 145,50 ou 145+500)">
+    <button id="btn-apply-km" type="button" class="pill active">Fixar KM</button>
+  </div>
   <div class="extra-row">
-    <span>Linha de implantação</span>
+    <span>Linha de implantação da defensa</span>
     <span id="lbl-offset" class="val">+2,50m</span>
   </div>
   <input id="rng-offset" type="range" min="-60" max="60" value="25">
@@ -313,6 +336,9 @@
 (() => {
   'use strict';
 
+  const RODOVIA = 'BR-116';
+  const UF_TRECHO = 'SP/RJ';
+  const ELEMENTO_DNIT = 'DEFENSA';
   const RAD = Math.PI / 180;
   const EARTH_R = 6371000;
   const GRID_DEG = 0.01;
@@ -334,6 +360,8 @@
     btnGps: $('btn-gps'),
     extraPanel: $('extra-panel'),
     btnExtra: $('btn-extra'),
+    inpKm: $('inp-km'),
+    btnApplyKm: $('btn-apply-km'),
     lblOffset: $('lbl-offset'),
     rngOffset: $('rng-offset'),
     btnSnap: $('btn-snap'),
@@ -357,10 +385,11 @@
     coords: { lat: -22.9249, lon: -45.4616, acc: null, ts: 0 },
     hasGps: false,
     km: null,
+    manualKm: false,
     offRoad: false,
     kmPts: [],
     kmGrid: new Map(),
-    defenses: [],
+    defensas: [],
     current: null,
     drawing: false,
     pointer: null,
@@ -370,14 +399,49 @@
   };
 
   const pad2 = (n) => String(n).padStart(2, '0');
+  const pad3 = (n) => String(n).padStart(3, '0');
+
   const nowStr = () => {
     const d = new Date();
     return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
   };
+
   const fmtSigned = (m) => `${m >= 0 ? '+' : ''}${m.toFixed(2).replace('.', ',')}m`;
-  const fmtKm = (v) => (typeof v === 'number' && Number.isFinite(v))
-    ? `KM ${(Math.round(v * 100) / 100).toFixed(2).replace('.', ',')}`
-    : 'KM --';
+
+  function fmtKmDnit(v) {
+    if (typeof v !== 'number' || !Number.isFinite(v)) return `${RODOVIA} • KM --`;
+    const totalM = Math.round((v * 1000) / 5) * 5;
+    const kmInt = Math.floor(totalM / 1000);
+    const remM = Math.abs(totalM % 1000);
+    return `${RODOVIA} • KM ${kmInt}+${pad3(remM)}`;
+  }
+
+  function parseKmInput(raw) {
+    const clean = String(raw || '').trim().replace(',', '.');
+    if (!clean) return null;
+    const plusMatch = clean.match(/^(-?\d+)\s*\+\s*(\d{1,3})$/);
+    if (plusMatch) {
+      const k = Number(plusMatch[1]);
+      const m = Number(plusMatch[2].padEnd(3, '0'));
+      return Number.isFinite(k) && Number.isFinite(m) ? k + m / 1000 : null;
+    }
+    const num = Number(clean);
+    return Number.isFinite(num) ? num : null;
+  }
+
+  function totalDefensaMeters() {
+    const pxScale = Math.max(0.05, mpp());
+    let sum = 0;
+    for (const d of state.defensas) {
+      if (!d?.pts || d.pts.length < 2) continue;
+      let px = 0;
+      for (let i = 1; i < d.pts.length; i++) {
+        px += Math.hypot(d.pts[i].x - d.pts[i - 1].x, d.pts[i].y - d.pts[i - 1].y);
+      }
+      sum += px * pxScale;
+    }
+    return sum;
+  }
 
   function toast(msg) {
     els.toast.textContent = msg;
@@ -496,7 +560,7 @@
   }
 
   function calcKm() {
-    if (!state.kmPts.length) return;
+    if (state.manualKm || !state.kmPts.length) return;
     const cx = Math.floor(state.coords.lat / GRID_DEG);
     const cy = Math.floor(state.coords.lon / GRID_DEG);
     let best = Infinity;
@@ -575,12 +639,15 @@
   function updateHud() {
     const ok = state.hasGps && (Date.now() - state.coords.ts) <= 15000;
     els.gpsDot.classList.toggle('ok', ok);
-    els.hudKm.textContent = state.offRoad ? 'Fora da rodovia' : fmtKm(state.km);
-    const accTxt = typeof state.coords.acc === 'number' ? ` • ±${Math.round(state.coords.acc)}m` : '';
-    els.hudSub.textContent = `${ok ? 'GPS ativo' : 'GPS local'}${accTxt} • Snap ${state.snap ? 'ON' : 'OFF'}`;
+    els.hudKm.textContent = state.offRoad && !state.manualKm
+      ? `${RODOVIA} • FORA DO EIXO`
+      : fmtKmDnit(state.km);
+    const modeTxt = state.manualKm ? 'KM fixado' : (ok ? 'GPS ativo' : 'GPS local');
+    const accTxt = typeof state.coords.acc === 'number' && !state.manualKm ? ` • ±${Math.round(state.coords.acc)}m` : '';
+    els.hudSub.textContent = `DNIT SNV ${UF_TRECHO} • ${modeTxt}${accTxt} • Snap ${state.snap ? 'ON' : 'OFF'}`;
   }
 
-  function drawDefense(ctx, def) {
+  function drawDefensa(ctx, def) {
     const pts = def.pts;
     if (!pts || pts.length < 2) return;
     const pxScale = Math.max(0.05, mpp());
@@ -591,7 +658,6 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // Sombra
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y + railPx * 0.7);
     for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y + railPx * 0.7);
@@ -599,7 +665,6 @@
     ctx.lineWidth = Math.max(3, railPx * 0.45);
     ctx.stroke();
 
-    // Postes
     let acc = 0;
     const post = (p) => {
       const pw = Math.max(3, railPx * 0.34);
@@ -618,7 +683,6 @@
       }
     }
 
-    // Lâmina metálica 3D
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1];
       const b = pts[i];
@@ -645,7 +709,6 @@
       ctx.stroke();
     }
 
-    // Metragem do trecho
     let meters = 0;
     for (let i = 1; i < pts.length; i++) {
       meters += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
@@ -653,7 +716,7 @@
     const lenM = meters * pxScale;
     if (lenM >= 0.5) {
       const mid = pts[Math.floor(pts.length * 0.5)];
-      const txt = `${lenM.toFixed(1).replace('.', ',')}m`;
+      const txt = `${ELEMENTO_DNIT} ${lenM.toFixed(1).replace('.', ',')}m`;
       ctx.font = '800 13px sans-serif';
       const tw = ctx.measureText(txt).width;
       ctx.fillStyle = 'rgba(10,12,16,0.9)';
@@ -675,7 +738,6 @@
     const h = els.draw.height;
     ctx.clearRect(0, 0, w, h);
 
-    // Linha discreta de implantação
     const y0 = lineY();
     ctx.save();
     ctx.strokeStyle = state.snap ? 'rgba(34, 197, 94, 0.65)' : 'rgba(255, 255, 255, 0.25)';
@@ -694,10 +756,9 @@
       ctx.fill();
     }
 
-    for (const d of state.defenses) drawDefense(ctx, d);
-    if (state.current) drawDefense(ctx, state.current);
+    for (const d of state.defensas) drawDefensa(ctx, d);
+    if (state.current) drawDefensa(ctx, state.current);
 
-    // Ponta do lápis deslocada acima do dedo
     if (state.pointer && !state.panMode) {
       const p = state.pointer;
       ctx.beginPath();
@@ -733,8 +794,8 @@
   }
 
   async function generateItem() {
-    if (!state.defenses.length) {
-      toast('Desenhe a defesa primeiro');
+    if (!state.defensas.length) {
+      toast('Desenhe a defensa primeiro');
       return;
     }
     const prevPtr = state.pointer;
@@ -771,16 +832,18 @@
 
     ctx.drawImage(els.draw, 0, 0, w, h);
 
-    const kmTxt = state.offRoad ? 'Fora da rodovia' : fmtKm(state.km);
+    const kmTxt = state.offRoad && !state.manualKm ? `${RODOVIA} • FORA DO EIXO` : fmtKmDnit(state.km);
+    const extTxt = `${totalDefensaMeters().toFixed(1).replace('.', ',')}m`;
     const dtTxt = nowStr();
-    const banner = `${kmTxt} • Defesa (${fmtSigned(state.offsetM)}) • ${dtTxt}`;
-    ctx.fillStyle = 'rgba(10,12,16,0.9)';
+    const banner = `DNIT ${RODOVIA}/${UF_TRECHO} • ${ELEMENTO_DNIT} • ${kmTxt.replace(`${RODOVIA} • `, '')} • EXT ${extTxt} • AFAST ${fmtSigned(state.offsetM)} • ${dtTxt}`;
+
+    ctx.fillStyle = 'rgba(10,12,16,0.92)';
     ctx.fillRect(12, 12, w - 24, 30);
     ctx.strokeStyle = '#ffd600';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(12, 12, w - 24, 30);
     ctx.fillStyle = '#ffd600';
-    ctx.font = '800 13px sans-serif';
+    ctx.font = '800 12.5px sans-serif';
     ctx.textBaseline = 'middle';
     ctx.fillText(banner, 20, 27, w - 40);
 
@@ -791,18 +854,19 @@
     state.pointer = prevPtr;
     render();
 
-    const file = new File([blob], `DEFESA_${shortId}.jpg`, { type: 'image/jpeg' });
+    const file = new File([blob], `DNIT_${RODOVIA}_${ELEMENTO_DNIT}_${shortId}.jpg`, { type: 'image/jpeg' });
     state.queue.push({
       id: Date.now() + Math.random(),
       file,
       shortId,
       kmTxt,
+      extTxt,
       dtTxt,
       hash
     });
     els.badge.textContent = String(state.queue.length);
     els.btnSend.disabled = false;
-    toast(`Gerado ${shortId}`);
+    toast(`Defensa gerada (${shortId})`);
   }
 
   async function sendQueue() {
@@ -810,7 +874,9 @@
     state.sending = true;
     const list = [...state.queue];
     const files = list.map((x) => x.file);
-    const text = list.map((x) => `${x.kmTxt} [${x.shortId}] • ${x.dtTxt}\nSHA-256: ${x.hash}`).join('\n\n');
+    const text = list.map((x) =>
+      `DNIT ${UF_TRECHO} • ${ELEMENTO_DNIT} • ${x.kmTxt} • Extensão: ${x.extTxt} [${x.shortId}]\nData/Hora: ${x.dtTxt}\nSHA-256: ${x.hash}`
+    ).join('\n\n');
 
     try {
       if (navigator.share) {
@@ -820,7 +886,7 @@
           state.queue = [];
           els.badge.textContent = '0';
           els.btnSend.disabled = true;
-          toast('Enviado');
+          toast('Defensa enviada');
           return;
         } catch (err) {
           if (err?.name === 'AbortError') return;
@@ -832,14 +898,31 @@
     }
   }
 
-  // Eventos essenciais
   els.btnZoomOut.addEventListener('click', () => setZoom(state.zoom - 1));
   els.btnZoomIn.addEventListener('click', () => setZoom(state.zoom + 1));
 
   els.btnGps.addEventListener('click', () => {
+    state.manualKm = false;
+    calcKm();
     if (state.map) state.map.setView([state.coords.lat, state.coords.lon], state.zoom);
+    updateHud();
     render();
-    toast(fmtKm(state.km));
+    toast(fmtKmDnit(state.km));
+  });
+
+  els.btnApplyKm.addEventListener('click', () => {
+    const parsed = parseKmInput(els.inpKm.value);
+    if (parsed === null) {
+      state.manualKm = false;
+      calcKm();
+      updateHud();
+      toast('KM automático pelo GPS/SNV');
+      return;
+    }
+    state.km = parsed;
+    state.manualKm = true;
+    updateHud();
+    toast(`Fixado ${fmtKmDnit(state.km)}`);
   });
 
   els.btnExtra.addEventListener('click', () => {
@@ -868,14 +951,14 @@
     state.twoPointMode = !state.twoPointMode;
     state.firstPt = null;
     els.btn2pt.classList.toggle('active', state.twoPointMode);
-    toast(state.twoPointMode ? 'Toque início e fim' : 'Traço livre');
+    toast(state.twoPointMode ? 'Toque início e fim da defensa' : 'Traço livre');
     render();
   });
 
   els.btnUndo.addEventListener('click', () => {
     state.firstPt = null;
-    if (state.defenses.length) {
-      state.defenses.pop();
+    if (state.defensas.length) {
+      state.defensas.pop();
       render();
     }
   });
@@ -896,7 +979,7 @@
         state.firstPt = { x: pt.x, y: pt.y };
         render();
       } else {
-        state.defenses.push({ pts: [state.firstPt, { x: pt.x, y: pt.y }] });
+        state.defensas.push({ pts: [state.firstPt, { x: pt.x, y: pt.y }] });
         state.firstPt = null;
         render();
       }
@@ -926,7 +1009,7 @@
   const endDraw = () => {
     state.pointer = null;
     if (state.drawing && state.current && state.current.pts.length >= 2) {
-      state.defenses.push(state.current);
+      state.defensas.push(state.current);
     }
     state.drawing = false;
     state.current = null;
