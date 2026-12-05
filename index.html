@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
-<title>DNIT • Futura Defensa Metálica no Mapa</title>
+<title>DNIT • Futura Defensa Metálica (Proporção Real)</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
   :root {
@@ -292,7 +292,7 @@
       <span id="gps-dot"></span>
       <div id="hud-km">BR-116 • KM --</div>
     </div>
-    <div id="hud-sub">Futura defensa metálica • Toque onde começa</div>
+    <div id="hud-sub">Futura defensa metálica • Clique no ponto</div>
   </div>
   <div class="top-actions">
     <button id="btn-zoom-out" type="button" class="round-btn" title="Diminuir zoom">−</button>
@@ -307,13 +307,13 @@
     <button id="btn-apply-km" type="button" class="pill active">Fixar KM</button>
   </div>
   <div class="extra-row">
-    <span>Porte da defensa metálica</span>
+    <span>Proporção da defensa</span>
     <span id="lbl-scale" class="val">100%</span>
   </div>
   <input id="rng-scale" type="range" min="60" max="170" value="100">
   <div class="extra-btns">
     <button id="btn-pan" type="button" class="pill">Mover Mapa</button>
-    <button id="btn-terminal" type="button" class="pill active">Terminal</button>
+    <button id="btn-clear" type="button" class="pill">Nova Sequência</button>
   </div>
 </section>
 
@@ -363,7 +363,7 @@
     lblScale: $('lbl-scale'),
     rngScale: $('rng-scale'),
     btnPan: $('btn-pan'),
-    btnTerminal: $('btn-terminal'),
+    btnClear: $('btn-clear'),
     btnUndo: $('btn-undo'),
     btnGenerate: $('btn-generate'),
     btnSend: $('btn-send'),
@@ -375,7 +375,6 @@
     sat: null,
     zoom: 18,
     panMode: false,
-    showTerminal: true,
     scale: 1.0,
     coords: { lat: -22.9249, lon: -45.4616, acc: null, ts: 0 },
     hasGps: false,
@@ -384,9 +383,11 @@
     offRoad: false,
     kmPts: [],
     kmGrid: new Map(),
+    // Cada defesa tem pts: [{x, y}, ...] onde cada clique adiciona um ponto e o arraste também desenha
     defensas: [],
-    current: null,
+    activeIdx: -1,
     drawing: false,
+    movedDuringDown: false,
     pointer: null,
     queue: [],
     sending: false,
@@ -451,21 +452,6 @@
     return (156543.03392 * Math.cos(lat * RAD)) / Math.pow(2, z);
   }
 
-  function refineStroke(pts) {
-    if (!pts || pts.length < 2) return pts || [];
-    if (pathLengthPx(pts) < 5) return [];
-    const smooth = [pts[0]];
-    for (let i = 1; i < pts.length - 1; i++) {
-      smooth.push({
-        x: (pts[i - 1].x + pts[i].x * 2 + pts[i + 1].x) * 0.25,
-        y: (pts[i - 1].y + pts[i].y * 2 + pts[i + 1].y) * 0.25
-      });
-    }
-    smooth.push(pts[pts.length - 1]);
-    return smooth;
-  }
-
-  // Coordenada exata do toque/clique sem deslocamento artificial
   function pointerToCanvas(clientX, clientY) {
     const r = els.draw.getBoundingClientRect();
     const sx = els.draw.width / Math.max(1, r.width);
@@ -635,55 +621,67 @@
     els.hudSub.textContent = `DNIT SNV ${UF_TRECHO} • ${modeTxt}${accTxt}`;
   }
 
-  // Renderização realista de defensa metálica + destaque de futura instalação sobre o mapa
-  function drawFutureDefensa(ctx, pts, preview) {
-    if (!pts || pts.length < 2) return;
+  // Proporção real baseada na escala física no mapa (metros por pixel)
+  function proportionalRailPx() {
     const pxScale = Math.max(0.05, mpp());
-    const railPx = Math.max(10, Math.min(30, (0.75 / pxScale) * 0.48 * state.scale));
-    const postGapPx = Math.max(16, 2.0 / pxScale);
+    // Defensa metálica dupla-onda tem ~0,31m de altura de perfil; no plano/satélite ajustamos na mesma proporção do zoom
+    const metersToPx = 0.75 / pxScale;
+    return Math.max(8, Math.min(34, metersToPx * 0.45 * state.scale));
+  }
+
+  function drawProportionalDefensa(ctx, pts, isActive) {
+    if (!pts || !pts.length) return;
+    const pxScale = Math.max(0.05, mpp());
+    const railPx = proportionalRailPx();
+    const postGapPx = Math.max(14, 2.0 / pxScale);
 
     ctx.save();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // 1. Destaque de futura instalação sobre o mapa (faixa/halo amarelo)
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
-    ctx.strokeStyle = 'rgba(255, 214, 0, 0.34)';
-    ctx.lineWidth = railPx * 2.4;
-    ctx.stroke();
+    // Evidência de destaque da futura instalação no trecho escolhido
+    if (pts.length >= 2) {
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.strokeStyle = isActive ? 'rgba(255, 214, 0, 0.38)' : 'rgba(255, 214, 0, 0.28)';
+      ctx.lineWidth = railPx * 2.3;
+      ctx.stroke();
 
-    // 2. Sombra realista do perfil metálico no solo
-    ctx.beginPath();
-    ctx.moveTo(pts[0].x + railPx * 0.25, pts[0].y + railPx * 0.72);
-    for (let i = 1; i < pts.length; i++) {
-      ctx.lineTo(pts[i].x + railPx * 0.25, pts[i].y + railPx * 0.72);
+      // Sombra projetada na mesma proporção
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x + railPx * 0.22, pts[0].y + railPx * 0.68);
+      for (let i = 1; i < pts.length; i++) {
+        ctx.lineTo(pts[i].x + railPx * 0.22, pts[i].y + railPx * 0.68);
+      }
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.46)';
+      ctx.lineWidth = Math.max(3, railPx * 0.52);
+      ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(0, 0, 0, 0.48)';
-    ctx.lineWidth = Math.max(3.5, railPx * 0.56);
-    ctx.stroke();
 
-    // 3. Postes de sustentação (perfis metálicos escuros/cinza)
-    let acc = 0;
+    // Postes de sustentação proporcionais ao espaçamento real (2m entre postes)
     const drawPost = (p) => {
-      const pw = Math.max(4, railPx * 0.38);
-      const ph = railPx * 1.4;
-      ctx.fillStyle = '#090d16';
-      ctx.fillRect(p.x - pw * 0.65, p.y - ph * 0.35, pw * 1.3, ph * 1.1);
+      const pw = Math.max(3.5, railPx * 0.36);
+      const ph = railPx * 1.35;
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(p.x - pw * 0.6, p.y - ph * 0.35, pw * 1.2, ph * 1.05);
       ctx.fillStyle = '#64748b';
-      ctx.fillRect(p.x - pw * 0.4, p.y - ph * 0.3, pw * 0.8, ph * 0.95);
+      ctx.fillRect(p.x - pw * 0.35, p.y - ph * 0.3, pw * 0.7, ph * 0.9);
     };
+
     drawPost(pts[0]);
+    let acc = 0;
     for (let i = 1; i < pts.length; i++) {
-      acc += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      const a = pts[i - 1];
+      const b = pts[i];
+      acc += Math.hypot(b.x - a.x, b.y - a.y);
       if (acc >= postGapPx || i === pts.length - 1) {
         acc = 0;
-        drawPost(pts[i]);
+        drawPost(b);
       }
     }
 
-    // 4. Lâmina metálica ondulada (fita galvanizada com nervuras e brilho real)
+    // Lâmina metálica galvanizada com nervuras e brilho real
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1];
       const b = pts[i];
@@ -691,48 +689,44 @@
       const nx = -Math.sin(ang);
       const ny = Math.cos(ang);
 
-      // Contorno externo metálico escuro
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
       ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = railPx + 2.6;
+      ctx.lineWidth = railPx + 2.4;
       ctx.stroke();
 
-      // Corpo galvanizado principal
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = preview ? '#e2e8f0' : '#b8c4d0';
+      ctx.strokeStyle = '#cbd5e1';
       ctx.lineWidth = railPx;
       ctx.stroke();
 
-      // Crista superior clara (reflexo do sol na onda da defensa)
       ctx.beginPath();
       ctx.moveTo(a.x + nx * railPx * 0.24, a.y + ny * railPx * 0.24);
       ctx.lineTo(b.x + nx * railPx * 0.24, b.y + ny * railPx * 0.24);
-      ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = Math.max(1.4, railPx * 0.2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = Math.max(1.2, railPx * 0.2);
       ctx.stroke();
 
-      // Calha / sombra inferior da onda
       ctx.beginPath();
       ctx.moveTo(a.x - nx * railPx * 0.24, a.y - ny * railPx * 0.24);
       ctx.lineTo(b.x - nx * railPx * 0.24, b.y - ny * railPx * 0.24);
       ctx.strokeStyle = '#475569';
-      ctx.lineWidth = Math.max(1.4, railPx * 0.18);
+      ctx.lineWidth = Math.max(1.2, railPx * 0.18);
       ctx.stroke();
     }
 
-    // Parafusos/emendas nos postes
-    acc = 0;
+    // Parafusos nas emendas/postes
     const drawBolt = (p) => {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, Math.max(1.4, railPx * 0.1), 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, Math.max(1.3, railPx * 0.1), 0, Math.PI * 2);
       ctx.fillStyle = '#334155';
       ctx.fill();
     };
     drawBolt(pts[0]);
+    acc = 0;
     for (let i = 1; i < pts.length; i++) {
       acc += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
       if (acc >= postGapPx || i === pts.length - 1) {
@@ -741,13 +735,13 @@
       }
     }
 
-    // 5. Terminal de extremidade com bloco cinza e faixa refletiva amarelo/preto
-    if (state.showTerminal && !preview) {
+    // Terminal / bloco refletivo amarelo e preto na extremidade quando há pelo menos 2 pontos
+    if (pts.length >= 2) {
       const end = pts[pts.length - 1];
-      const prev = pts[Math.max(0, pts.length - 2)];
+      const prev = pts[pts.length - 2];
       const ang = Math.atan2(end.y - prev.y, end.x - prev.x);
-      const bw = railPx * 1.45;
-      const bh = railPx * 1.7;
+      const bw = railPx * 1.4;
+      const bh = railPx * 1.65;
 
       ctx.save();
       ctx.translate(end.x, end.y);
@@ -755,11 +749,11 @@
 
       ctx.fillStyle = '#94a3b8';
       ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 2;
-      ctx.fillRect(-bw * 0.35, -bh * 0.5, bw * 1.15, bh);
-      ctx.strokeRect(-bw * 0.35, -bh * 0.5, bw * 1.15, bh);
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(-bw * 0.35, -bh * 0.5, bw * 1.1, bh);
+      ctx.strokeRect(-bw * 0.35, -bh * 0.5, bw * 1.1, bh);
 
-      const fx = bw * 0.55;
+      const fx = bw * 0.52;
       const fy = -bh * 0.5;
       ctx.fillStyle = '#facc15';
       ctx.fillRect(fx, fy, bw * 0.42, bh);
@@ -768,7 +762,7 @@
       ctx.rect(fx, fy, bw * 0.42, bh);
       ctx.clip();
       ctx.strokeStyle = '#111827';
-      ctx.lineWidth = Math.max(2.2, bh * 0.18);
+      ctx.lineWidth = Math.max(2, bh * 0.18);
       for (let s = -bh; s < bh * 2; s += Math.max(5, bh * 0.34)) {
         ctx.beginPath();
         ctx.moveTo(fx - 3, fy + s);
@@ -780,15 +774,18 @@
       ctx.restore();
     }
 
-    // 6. Marca de início exato + etiqueta da futura instalação
-    ctx.beginPath();
-    ctx.arc(pts[0].x, pts[0].y, Math.max(4, railPx * 0.25), 0, Math.PI * 2);
-    ctx.fillStyle = '#ffd600';
-    ctx.fill();
-    ctx.strokeStyle = '#090d16';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
+    // Marcador de cada ponto clicado
+    for (let i = 0; i < pts.length; i++) {
+      ctx.beginPath();
+      ctx.arc(pts[i].x, pts[i].y, Math.max(3.5, railPx * 0.22), 0, Math.PI * 2);
+      ctx.fillStyle = i === 0 ? '#ffd600' : '#f8fafc';
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+    }
 
+    // Etiqueta de extensão real
     const lenM = pathLengthPx(pts) * pxScale;
     if (lenM >= 0.5) {
       const mid = pts[Math.floor(pts.length * 0.5)];
@@ -815,8 +812,9 @@
     ctx.clearRect(0, 0, w, h);
 
     ctx.save();
-    for (const d of state.defensas) drawFutureDefensa(ctx, d.pts, false);
-    if (state.current) drawFutureDefensa(ctx, state.current.pts, true);
+    for (let i = 0; i < state.defensas.length; i++) {
+      drawProportionalDefensa(ctx, state.defensas[i].pts, i === state.activeIdx);
+    }
 
     if (state.pointer && !state.panMode) {
       const p = state.pointer;
@@ -851,8 +849,8 @@
   }
 
   async function generateItem() {
-    if (!state.defensas.length) {
-      toast('Marque o trecho no mapa primeiro');
+    if (!state.defensas.length || state.defensas.every((d) => d.pts.length < 2)) {
+      toast('Clique no mapa para marcar a defensa');
       return;
     }
     const prevPtr = state.pointer;
@@ -995,30 +993,48 @@
 
   els.btnPan.addEventListener('click', () => setPan(!state.panMode));
 
-  els.btnTerminal.addEventListener('click', () => {
-    state.showTerminal = !state.showTerminal;
-    els.btnTerminal.classList.toggle('active', state.showTerminal);
+  els.btnClear.addEventListener('click', () => {
+    state.activeIdx = -1;
+    toast('Próximo clique inicia nova defensa');
     render();
   });
 
   els.btnUndo.addEventListener('click', () => {
-    if (state.defensas.length) {
+    const active = state.defensas[state.activeIdx];
+    if (active && active.pts.length > 1) {
+      active.pts.pop();
+    } else if (state.defensas.length) {
       state.defensas.pop();
-      render();
+      state.activeIdx = state.defensas.length - 1;
+    } else {
+      state.activeIdx = -1;
     }
+    render();
   });
 
   els.btnGenerate.addEventListener('click', generateItem);
   els.btnSend.addEventListener('click', sendQueue);
 
+  // A cada clique/toque adiciona o ponto na defesa ativa (ou cria uma nova) e estende se arrastar
   els.draw.addEventListener('pointerdown', (e) => {
     if (state.panMode) return;
     e.preventDefault();
     const pt = pointerToCanvas(e.clientX, e.clientY);
     state.pointer = pt;
-    els.draw.setPointerCapture?.(e.pointerId);
     state.drawing = true;
-    state.current = { pts: [pt] };
+    state.movedDuringDown = false;
+    els.draw.setPointerCapture?.(e.pointerId);
+
+    if (state.activeIdx < 0 || !state.defensas[state.activeIdx]) {
+      state.defensas.push({ pts: [pt] });
+      state.activeIdx = state.defensas.length - 1;
+    } else {
+      const pts = state.defensas[state.activeIdx].pts;
+      const last = pts[pts.length - 1];
+      if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= 2) {
+        pts.push(pt);
+      }
+    }
     render();
   });
 
@@ -1026,26 +1042,20 @@
     if (state.panMode) return;
     const pt = pointerToCanvas(e.clientX, e.clientY);
     state.pointer = pt;
-    if (state.drawing && state.current) {
-      e.preventDefault();
-      const last = state.current.pts[state.current.pts.length - 1];
-      if (!last || Math.hypot(pt.x - last.x, pt.y - last.y) >= MIN_STEP_PX) {
-        state.current.pts.push(pt);
+    if (state.drawing && state.activeIdx >= 0 && state.defensas[state.activeIdx]) {
+      const pts = state.defensas[state.activeIdx].pts;
+      const last = pts[pts.length - 1];
+      if (last && Math.hypot(pt.x - last.x, pt.y - last.y) >= MIN_STEP_PX) {
+        state.movedDuringDown = true;
+        pts.push(pt);
       }
     }
     render();
   });
 
   const endDraw = () => {
-    state.pointer = null;
-    if (state.drawing && state.current) {
-      const clean = refineStroke(state.current.pts);
-      if (clean.length >= 2) {
-        state.defensas.push({ pts: clean });
-      }
-    }
     state.drawing = false;
-    state.current = null;
+    state.movedDuringDown = false;
     render();
   };
 
