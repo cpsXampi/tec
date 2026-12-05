@@ -7,11 +7,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
-<title>KM • GPS • Defesa 3D, Legendas &amp; Integridade SHA-256</title>
+<title>Satélite • Defesa 3D Dimensionada, Legendas &amp; SHA-256</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
   :root {
-    --bg: #000000;
-    --panel: rgba(12, 14, 19, 0.9);
+    --bg: #05070a;
+    --panel: rgba(12, 14, 19, 0.92);
     --border: rgba(255, 255, 255, 0.16);
     --acc: #ffd600;
     --wa: #25d366;
@@ -43,77 +44,94 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
-  #stage {
+  #map-stage {
     position: fixed;
     inset: 0;
-    background: #000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    z-index: 1;
+    background: #0b1118;
   }
 
-  video {
+  #map {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    display: block;
+    z-index: 1;
   }
 
-  #top-scrim {
+  #fallback-canvas {
+    display: none;
     position: fixed;
-    top: 0; left: 0; right: 0;
-    height: calc(var(--safe-top) + 74px);
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent);
-    z-index: 10;
-    pointer-events: none;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
   }
 
-  #bottom-scrim {
+  #draw-layer {
     position: fixed;
-    left: 0; right: 0; bottom: 0;
-    height: calc(var(--safe-bottom) + 255px);
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.45) 60%, transparent);
-    z-index: 9;
-    pointer-events: none;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    touch-action: none;
   }
 
   #top-bar {
     position: fixed;
     top: var(--safe-top);
-    left: 14px;
-    right: 14px;
-    height: 42px;
-    z-index: 14;
+    left: 10px;
+    right: 10px;
+    z-index: 16;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
     pointer-events: none;
   }
 
   #top-bar > * { pointer-events: auto; }
 
+  .top-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
   .top-pill {
-    height: 38px;
-    padding: 0 13px;
+    height: 34px;
+    padding: 0 11px;
     border-radius: 999px;
     background: var(--panel);
     border: 1px solid var(--border);
     color: #fff;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.03em;
     cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .top-pill.active-tool {
+    border-color: var(--acc);
+    background: rgba(255, 214, 0, 0.24);
+    color: var(--acc);
+  }
+
+  .top-pill.danger {
+    border-color: rgba(239, 68, 68, 0.55);
+    background: rgba(127, 29, 29, 0.85);
+    color: #fecaca;
   }
 
   #gps-chip {
-    height: 38px;
-    padding: 0 12px;
+    height: 34px;
+    padding: 0 11px;
     border-radius: 999px;
     background: var(--panel);
     border: 1px solid var(--border);
     color: var(--muted);
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 800;
     display: inline-flex;
     align-items: center;
@@ -126,21 +144,21 @@
 
   #hud {
     position: fixed;
-    left: 14px;
-    bottom: calc(var(--safe-bottom) + 102px);
-    z-index: 11;
+    left: 10px;
+    bottom: calc(var(--safe-bottom) + 178px);
+    z-index: 15;
     pointer-events: none;
-    background: rgba(10, 11, 14, 0.88);
+    background: rgba(10, 12, 16, 0.9);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 9px 13px;
-    max-width: calc(100vw - 28px);
+    border-radius: 14px;
+    padding: 8px 12px;
+    max-width: calc(100vw - 20px);
   }
 
   .hud-km-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 7px;
   }
 
   #gps-dot {
@@ -156,247 +174,42 @@
   }
 
   #hud-km {
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 900;
     color: var(--acc);
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
   }
 
-  #hud-dt, #hud-coord {
+  #hud-spec, #hud-dt, #hud-coord {
     margin-top: 2px;
-    font-size: 10.5px;
+    font-size: 10px;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
 
-  #controls {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: var(--safe-bottom);
-    height: 80px;
-    z-index: 14;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    padding: 0 18px;
-    pointer-events: none;
-  }
+  #hud-spec { color: #7dd3fc; font-weight: 700; }
 
-  #controls > * { pointer-events: auto; }
-  .left-slot { display: flex; justify-content: flex-start; }
-  .right-slot { display: flex; justify-content: flex-end; }
-
-  #btn-queue {
-    position: relative;
-    width: 50px;
-    height: 50px;
-    border-radius: 15px;
-    border: 1.5px solid rgba(255, 255, 255, 0.32);
-    background: rgba(18, 20, 24, 0.9);
-    color: #e2e8f0;
-    overflow: hidden;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-  }
-
-  #btn-queue img { width: 100%; height: 100%; object-fit: cover; display: none; }
-  #btn-queue.has-photo img { display: block; }
-  #btn-queue.has-photo svg { display: none; }
-  #btn-queue svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; }
-
-  #queue-badge {
-    position: absolute;
-    right: 3px; bottom: 3px;
-    padding: 1px 6px;
-    border-radius: 999px;
-    background: rgba(0, 0, 0, 0.92);
-    color: var(--acc);
-    font-size: 10px;
-    font-weight: 900;
-    display: none;
-  }
-
-  #btn-queue.has-photo #queue-badge { display: inline-block; }
-
-  #btn-snap {
-    width: 78px;
-    height: 78px;
-    border-radius: 50%;
-    border: 3.5px solid #fff;
-    background: rgba(255, 255, 255, 0.1);
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
-  }
-
-  #btn-snap::after {
-    content: "";
-    width: 62px;
-    height: 62px;
-    border-radius: 50%;
-    background: #fff;
-    transition: transform 0.07s ease;
-  }
-
-  #btn-snap:active::after { transform: scale(0.84); }
-
-  #btn-zap {
-    position: relative;
-    height: 48px;
-    padding: 0 14px;
-    border-radius: 999px;
-    border: 1px solid rgba(37, 211, 102, 0.6);
-    background: rgba(14, 28, 21, 0.92);
-    color: #e2fbe8;
-    font-size: 11px;
-    font-weight: 900;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  #btn-zap svg { width: 16px; height: 16px; fill: var(--wa); }
-  #btn-zap:disabled { opacity: 0.35; cursor: not-allowed; }
-
-  #zap-count {
-    position: absolute;
-    top: -6px; right: -3px;
-    min-width: 18px; height: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: var(--acc);
-    color: #000;
-    font-size: 10px;
-    font-weight: 900;
-    display: none;
-    align-items: center;
-    justify-content: center;
-  }
-
-  #zap-count.show { display: inline-flex; }
-
-  #flash {
-    position: fixed;
-    inset: 0;
-    z-index: 20;
-    background: #fff;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.08s ease;
-  }
-
-  #flash.on { opacity: 0.75; transition: none; }
-
-  #toast {
-    position: fixed;
-    left: 50%;
-    top: calc(var(--safe-top) + 52px);
-    transform: translate(-50%, -6px);
-    z-index: 60;
-    pointer-events: none;
-    background: rgba(15, 17, 22, 0.96);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    color: #fff;
-    padding: 8px 16px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 800;
-    opacity: 0;
-    transition: opacity 0.12s ease, transform 0.12s ease;
-    white-space: nowrap;
-  }
-
-  #toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-  /* EDITOR 3D EM TELA CHEIA */
-  #fullscreen-editor {
-    display: none;
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-    z-index: 30;
-    background: #000;
-    overflow: hidden;
-  }
-
-  #fullscreen-editor.show { display: block; }
-
-  #editor-canvas {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    touch-action: none;
-  }
-
-  #ed-top-bar {
-    position: fixed;
-    top: var(--safe-top);
-    left: 10px;
-    right: 10px;
-    z-index: 32;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 5px;
-    flex-wrap: wrap;
-    pointer-events: none;
-  }
-
-  #ed-top-bar > * { pointer-events: auto; }
-
-  .ed-chip {
-    height: 32px;
-    padding: 0 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(10, 12, 16, 0.86);
-    color: #fff;
-    font-size: 10px;
-    font-weight: 800;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .ed-chip.active-tool {
-    border-color: var(--acc);
-    background: rgba(255, 214, 0, 0.24);
-    color: var(--acc);
-  }
-
-  .ed-chip.danger {
-    border-color: rgba(239, 68, 68, 0.5);
-    background: rgba(127, 29, 29, 0.82);
-    color: #fecaca;
-  }
-
-  #ed-bottom-bar {
+  #bottom-panel {
     position: fixed;
     left: 10px;
     right: 10px;
     bottom: var(--safe-bottom);
-    z-index: 32;
+    z-index: 16;
     display: flex;
     flex-direction: column;
     gap: 6px;
     pointer-events: none;
   }
 
-  #ed-bottom-bar > * { pointer-events: auto; }
+  #bottom-panel > * { pointer-events: auto; }
 
   .sliders-panel {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 7px;
-    background: rgba(10, 12, 16, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(10, 12, 16, 0.92);
+    border: 1px solid var(--border);
     border-radius: 14px;
     padding: 6px 9px;
   }
@@ -424,14 +237,14 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    background: rgba(10, 12, 16, 0.86);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(10, 12, 16, 0.92);
+    border: 1px solid var(--border);
     border-radius: 999px;
     padding: 3px;
   }
 
   .status-btn {
-    height: 30px;
+    height: 29px;
     border: none;
     border-radius: 999px;
     background: transparent;
@@ -444,25 +257,52 @@
   .status-btn.active-survey { background: var(--warn); color: #000; }
   .status-btn.active-clear { background: var(--ok); color: #052e16; }
 
-  .ed-action-row {
+  .action-bar {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto 1fr auto;
     gap: 8px;
+    align-items: center;
   }
 
-  #btn-ed-save {
-    height: 40px;
+  #btn-queue {
+    position: relative;
+    height: 44px;
+    padding: 0 12px;
     border-radius: 999px;
-    border: 1px solid rgba(255, 214, 0, 0.65);
-    background: rgba(14, 16, 20, 0.92);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    background: rgba(18, 20, 24, 0.94);
+    color: #e2e8f0;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #queue-badge {
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--acc);
+    color: #000;
+    font-size: 10px;
+    font-weight: 900;
+  }
+
+  #btn-save-art {
+    height: 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 214, 0, 0.7);
+    background: rgba(16, 18, 24, 0.95);
     color: var(--acc);
     font-size: 11px;
     font-weight: 900;
     cursor: pointer;
   }
 
-  #btn-ed-zap {
-    height: 40px;
+  #btn-zap {
+    height: 44px;
+    padding: 0 14px;
     border-radius: 999px;
     border: none;
     background: var(--wa);
@@ -470,29 +310,58 @@
     font-size: 11px;
     font-weight: 900;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 
-  /* MODAL DE TEXTO LIVRE */
-  #text-modal {
+  #btn-zap:disabled { opacity: 0.35; cursor: not-allowed; }
+  #btn-zap svg { width: 15px; height: 15px; fill: currentColor; }
+
+  #toast {
+    position: fixed;
+    left: 50%;
+    top: calc(var(--safe-top) + 46px);
+    transform: translate(-50%, -6px);
+    z-index: 60;
+    pointer-events: none;
+    background: rgba(15, 17, 22, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    opacity: 0;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  #text-modal, #drawer {
     display: none;
     position: fixed;
     inset: 0;
     z-index: 45;
-    background: rgba(0, 0, 0, 0.82);
+    background: rgba(0, 0, 0, 0.85);
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
   }
 
-  #text-modal.show { display: flex; }
+  #drawer { align-items: flex-end; padding-bottom: var(--safe-bottom); }
+  #text-modal.show, #drawer.show { display: flex; }
 
-  .text-modal-box {
+  .text-modal-box, .drawer-box {
     width: 100%;
-    max-width: 360px;
-    background: #12151c;
+    max-width: 480px;
+    max-height: 85dvh;
+    overflow-y: auto;
+    background: #111318;
     border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 14px;
+    border-radius: 20px;
+    padding: 15px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -512,11 +381,7 @@
     outline: none;
   }
 
-  .quick-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
   .quick-chip {
     padding: 5px 9px;
@@ -529,55 +394,12 @@
     cursor: pointer;
   }
 
-  .text-modal-btns {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
+  .text-modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-  /* GAVETA & AUDITORIA SHA-256 */
-  #drawer, #perm-gate {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    background: rgba(0, 0, 0, 0.88);
-    align-items: flex-end;
-    justify-content: center;
-    padding: 14px 14px var(--safe-bottom);
-  }
-
-  #perm-gate { align-items: center; }
-  #drawer.show, #perm-gate.show { display: flex; }
-
-  .drawer-box, .perm-box {
-    width: 100%;
-    max-width: 480px;
-    max-height: 85dvh;
-    overflow-y: auto;
-    background: #111318;
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    padding: 16px;
-  }
-
-  .perm-box { max-width: 330px; text-align: center; }
-
-  .drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; }
   .drawer-title { font-size: 14px; font-weight: 900; color: var(--acc); }
 
-  .audit-actions {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 6px;
-    margin-bottom: 10px;
-  }
+  .audit-actions { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
 
   #btn-verify-file {
     height: 36px;
@@ -603,7 +425,6 @@
   }
 
   #verify-result {
-    margin-bottom: 10px;
     padding: 9px 11px;
     border-radius: 12px;
     font-size: 11px;
@@ -617,12 +438,7 @@
   #verify-result.match { background: rgba(20, 83, 45, 0.78); border: 1px solid #4ade80; color: #dcfce7; }
   #verify-result.mismatch { background: rgba(127, 29, 29, 0.8); border: 1px solid #f87171; color: #fee2e2; }
 
-  .drawer-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 12px;
-  }
+  .drawer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 
   .drawer-card {
     position: relative;
@@ -660,7 +476,7 @@
 
   #btn-drawer-zap {
     width: 100%;
-    height: 46px;
+    height: 44px;
     border: none;
     border-radius: 999px;
     background: var(--wa);
@@ -670,34 +486,30 @@
     cursor: pointer;
   }
 
-  #btn-start-now {
-    margin-top: 12px;
-    width: 100%;
-    height: 44px;
-    border: none;
-    border-radius: 999px;
-    background: var(--acc);
-    color: #000;
-    font-size: 12px;
-    font-weight: 900;
-    cursor: pointer;
-  }
-
-  canvas#capture-canvas, #file-verify-input { display: none; }
+  #file-verify-input { display: none; }
 </style>
 </head>
 <body>
-<div id="stage">
-  <video id="video" autoplay playsinline muted></video>
+<div id="map-stage">
+  <div id="map"></div>
+  <canvas id="fallback-canvas"></canvas>
 </div>
-<div id="top-scrim"></div>
-<div id="bottom-scrim"></div>
-<div id="flash"></div>
+<canvas id="draw-layer"></canvas>
 <div id="toast"></div>
 
 <header id="top-bar">
-  <button id="btn-cam" type="button" class="top-pill">TRASEIRA</button>
-  <div id="gps-chip">GPS --</div>
+  <div class="top-group">
+    <button id="btn-mode-map" type="button" class="top-pill active-tool">DESENHAR 3D</button>
+    <button id="btn-center-gps" type="button" class="top-pill">GPS</button>
+    <button id="btn-layer-type" type="button" class="top-pill">SATÉLITE</button>
+  </div>
+  <div class="top-group">
+    <button id="btn-pin" type="button" class="top-pill">+ Sondagem</button>
+    <button id="btn-text" type="button" class="top-pill">+ Texto</button>
+    <button id="btn-undo" type="button" class="top-pill">Desfazer</button>
+    <button id="btn-clear" type="button" class="top-pill danger">Limpar</button>
+    <div id="gps-chip">GPS --</div>
+  </div>
 </header>
 
 <section id="hud">
@@ -705,28 +517,39 @@
     <span id="gps-dot"></span>
     <div id="hud-km">KM --</div>
   </div>
+  <div id="hud-spec">Ref. 3D: Lâmina simples • Faixa 3,60m • Poste 2,0m</div>
   <div id="hud-dt">--/--/---- --:--:--</div>
   <div id="hud-coord">Coord: --</div>
 </section>
 
-<footer id="controls">
-  <div class="left-slot">
-    <button id="btn-queue" type="button" aria-label="Fila e auditoria SHA-256">
-      <img id="queue-thumb" alt="Última arte">
-      <svg viewBox="0 0 24 24">
-        <rect x="3" y="4" width="18" height="16" rx="3"/>
-        <circle cx="9" cy="10" r="1.5"/>
-        <path d="M21 16l-5-5-6 6-3-3-4 4"/>
-      </svg>
-      <span id="queue-badge">0</span>
-    </button>
+<footer id="bottom-panel">
+  <div class="sliders-panel">
+    <div class="slider-box">
+      <div class="slider-label"><span>LARGURA</span><span id="lbl-width">100%</span></div>
+      <input id="rng-width" type="range" min="40" max="220" value="100">
+    </div>
+    <div class="slider-box">
+      <div class="slider-label"><span>ÂNGULO</span><span id="lbl-angle">0°</span></div>
+      <input id="rng-angle" type="range" min="-90" max="90" value="0">
+    </div>
+    <div class="slider-box">
+      <div class="slider-label"><span>LEGENDAS</span><span id="lbl-size">130%</span></div>
+      <input id="rng-size" type="range" min="60" max="300" value="130">
+    </div>
   </div>
 
-  <button id="btn-snap" type="button" aria-label="Fotografar para edição 3D"></button>
+  <div id="status-switcher" class="status-switcher">
+    <button type="button" class="status-btn active-survey" data-status="survey">Sondagem Fibra</button>
+    <button type="button" class="status-btn" data-status="cleared">Liberado s/ Fibra</button>
+  </div>
 
-  <div class="right-slot">
+  <div class="action-bar">
+    <button id="btn-queue" type="button">
+      <span>FILA</span>
+      <span id="queue-badge">0</span>
+    </button>
+    <button id="btn-save-art" type="button">GERAR ARTE DO MAPA (SHA-256)</button>
     <button id="btn-zap" type="button" disabled>
-      <span id="zap-count"></span>
       <svg viewBox="0 0 24 24">
         <path d="M12.04 2C6.54 2 2.08 6.46 2.08 11.96c0 1.76.46 3.48 1.34 5L2 22l5.18-1.36c1.48.81 3.15 1.24 4.86 1.24 5.5 0 9.96-4.46 9.96-9.96S17.54 2 12.04 2zm5.79 14.17c-.24.68-1.41 1.3-1.94 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.37-.15-.19-1.18-1.57-1.18-2.99s.74-2.12 1.01-2.41c.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.52-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.15.46.12.63-.07.17-.19.73-.85.92-1.14.19-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.71-.17 1.39z"/>
       </svg>
@@ -735,56 +558,19 @@
   </div>
 </footer>
 
-<div id="fullscreen-editor">
-  <canvas id="editor-canvas"></canvas>
-  <div id="ed-top-bar">
-    <button id="btn-ed-cancel" type="button" class="ed-chip">Voltar</button>
-    <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
-      <button id="btn-ed-pin" type="button" class="ed-chip">+ Sondagem</button>
-      <button id="btn-ed-text" type="button" class="ed-chip">+ Texto</button>
-      <button id="btn-ed-undo" type="button" class="ed-chip">Desfazer</button>
-      <button id="btn-ed-clear" type="button" class="ed-chip danger">Limpar</button>
-    </div>
-  </div>
-  <div id="ed-bottom-bar">
-    <div class="sliders-panel">
-      <div class="slider-box">
-        <div class="slider-label"><span>LARGURA</span><span id="lbl-width">100%</span></div>
-        <input id="rng-width" type="range" min="45" max="180" value="100">
-      </div>
-      <div class="slider-box">
-        <div class="slider-label"><span>ÂNGULO</span><span id="lbl-angle">0°</span></div>
-        <input id="rng-angle" type="range" min="-90" max="90" value="0">
-      </div>
-      <div class="slider-box">
-        <div class="slider-label"><span>TAMANHO</span><span id="lbl-size">120%</span></div>
-        <input id="rng-size" type="range" min="60" max="240" value="120">
-      </div>
-    </div>
-    <div id="status-switcher" class="status-switcher">
-      <button type="button" class="status-btn active-survey" data-status="survey">Sondagem Fibra</button>
-      <button type="button" class="status-btn" data-status="cleared">Liberado s/ Fibra</button>
-    </div>
-    <div class="ed-action-row">
-      <button id="btn-ed-save" type="button">SALVAR ARTE</button>
-      <button id="btn-ed-zap" type="button">ENVIAR NO WHATSAPP</button>
-    </div>
-  </div>
-</div>
-
 <div id="text-modal">
   <div class="text-modal-box">
-    <label for="note-input">Legenda / anotação na imagem (toque na foto para posicionar)</label>
-    <input id="note-input" type="text" maxlength="70" placeholder="Ex.: Sondar a cada 4m • Fibra no talude">
+    <label for="note-input">Legenda sobre o mapa de satélite (toque no mapa para posicionar)</label>
+    <input id="note-input" type="text" maxlength="70" placeholder="Ex.: Defensa dupla • Sondar fibra a cada 4m">
     <div class="quick-chips" id="quick-chips">
       <button type="button" class="quick-chip" data-txt="Sondar a cada 4m">Sondar a cada 4m</button>
       <button type="button" class="quick-chip" data-txt="Duto PEAD / Fibra">Duto PEAD / Fibra</button>
       <button type="button" class="quick-chip" data-txt="Sem interferência">Sem interferência</button>
-      <button type="button" class="quick-chip" data-txt="Conferir poste / estaca">Conferir poste / estaca</button>
+      <button type="button" class="quick-chip" data-txt="Acostamento / Talude">Acostamento / Talude</button>
     </div>
     <div class="text-modal-btns">
-      <button id="btn-note-cancel" type="button" class="ed-chip" style="height:38px;">Cancelar</button>
-      <button id="btn-note-ok" type="button" class="ed-chip active-tool" style="height:38px;">Posicionando</button>
+      <button id="btn-note-cancel" type="button" class="top-pill" style="height:38px;">Cancelar</button>
+      <button id="btn-note-ok" type="button" class="top-pill active-tool" style="height:38px;">Posicionar</button>
     </div>
   </div>
 </div>
@@ -792,8 +578,8 @@
 <div id="drawer">
   <div class="drawer-box">
     <div class="drawer-head">
-      <div class="drawer-title">Fila &amp; Auditoria (<span id="drawer-count">0</span>)</div>
-      <button id="btn-close-drawer" type="button" class="ed-chip">×</button>
+      <div class="drawer-title">Artes Salvas &amp; Auditoria (<span id="drawer-count">0</span>)</div>
+      <button id="btn-close-drawer" type="button" class="top-pill">×</button>
     </div>
     <div class="audit-actions">
       <button id="btn-verify-file" type="button">CONFERIR FOTO RECEBIDA (SHA-256)</button>
@@ -806,52 +592,47 @@
   </div>
 </div>
 
-<div id="perm-gate">
-  <div class="perm-box">
-    <div style="font-size:14px;font-weight:900;color:var(--acc);">Ativar Câmera e GPS</div>
-    <p style="font-size:12px;color:var(--muted);margin-top:6px;">Libere câmera e localização para registrar KM, GPS, editar a defensa em 3D e gerar selo de autenticidade.</p>
-    <button id="btn-start-now" type="button">ATIVAR AGORA</button>
-  </div>
-</div>
-
-<canvas id="capture-canvas"></canvas>
-
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 (() => {
   'use strict';
 
   const MAX_ITEMS = 50;
   const MAX_LEDGER = 120;
-  const STORAGE_KEY = 'km_defesa3d_ledger_v1';
+  const STORAGE_KEY = 'sat_defesa3d_ledger_v1';
   const GRID_DEG = 0.01;
   const RAD = Math.PI / 180;
   const EARTH_R = 6371000;
+
+  // Especificações geométricas de referência viária (m)
+  // Faixa de rolamento ~3,60m, acostamento ~2,50m, espaçamento típico de postes ~2,0m (4,0m ou 1,33m conforme arranjo)
+  const ROAD_SPEC = {
+    laneWidthM: 3.6,
+    shoulderWidthM: 2.5,
+    postSpacingM: 2.0,
+    railHeightM: 0.75
+  };
+
   const $ = (id) => document.getElementById(id);
 
   const els = {
-    video: $('video'),
-    btnCam: $('btn-cam'),
+    mapEl: $('map'),
+    fallbackCanvas: $('fallback-canvas'),
+    drawLayer: $('draw-layer'),
+    toast: $('toast'),
+    btnModeMap: $('btn-mode-map'),
+    btnCenterGps: $('btn-center-gps'),
+    btnLayerType: $('btn-layer-type'),
+    btnPin: $('btn-pin'),
+    btnText: $('btn-text'),
+    btnUndo: $('btn-undo'),
+    btnClear: $('btn-clear'),
     gpsChip: $('gps-chip'),
     gpsDot: $('gps-dot'),
     hudKm: $('hud-km'),
+    hudSpec: $('hud-spec'),
     hudDt: $('hud-dt'),
     hudCoord: $('hud-coord'),
-    btnQueue: $('btn-queue'),
-    queueThumb: $('queue-thumb'),
-    queueBadge: $('queue-badge'),
-    btnSnap: $('btn-snap'),
-    btnZap: $('btn-zap'),
-    zapCount: $('zap-count'),
-    flash: $('flash'),
-    toast: $('toast'),
-    captureCanvas: $('capture-canvas'),
-    editor: $('fullscreen-editor'),
-    editorCanvas: $('editor-canvas'),
-    btnEdCancel: $('btn-ed-cancel'),
-    btnEdPin: $('btn-ed-pin'),
-    btnEdText: $('btn-ed-text'),
-    btnEdUndo: $('btn-ed-undo'),
-    btnEdClear: $('btn-ed-clear'),
     rngWidth: $('rng-width'),
     rngAngle: $('rng-angle'),
     rngSize: $('rng-size'),
@@ -859,8 +640,10 @@
     lblAngle: $('lbl-angle'),
     lblSize: $('lbl-size'),
     statusSwitcher: $('status-switcher'),
-    btnEdSave: $('btn-ed-save'),
-    btnEdZap: $('btn-ed-zap'),
+    btnQueue: $('btn-queue'),
+    queueBadge: $('queue-badge'),
+    btnSaveArt: $('btn-save-art'),
+    btnZap: $('btn-zap'),
     textModal: $('text-modal'),
     noteInput: $('note-input'),
     quickChips: $('quick-chips'),
@@ -874,148 +657,198 @@
     verifyResult: $('verify-result'),
     drawerGrid: $('drawer-grid'),
     btnCloseDrawer: $('btn-close-drawer'),
-    btnDrawerZap: $('btn-drawer-zap'),
-    permGate: $('perm-gate'),
-    btnStartNow: $('btn-start-now')
+    btnDrawerZap: $('btn-drawer-zap')
   };
 
   const state = {
-    stream: null,
-    facingMode: 'environment',
-    coords: { lat: null, lon: null, accuracy: null, updatedAt: 0 },
+    map: null,
+    satLayer: null,
+    labelsLayer: null,
+    layerMode: 'satellite', // 'satellite' | 'hybrid'
+    interactiveMap: false, // false = desenha 3D no mapa; true = arrasta/zoom no mapa
+    toolMode: 'draw', // 'draw' | 'pin' | 'text'
+    pendingText: '',
+    coords: { lat: -22.9249, lon: -45.4616, accuracy: null, updatedAt: 0 }, // fallback inicial Via Dutra / Vale do Paraíba
+    hasLiveGps: false,
     gpsKm: null,
     offHighway: false,
     kmDb: [],
     kmGrid: new Map(),
-    items: [],
-    ledger: new Map(),
-    lastThumbUrl: '',
-    toastTimer: 0,
-    sending: false,
-    activeRecord: null,
-    baseImage: null,
-    drawBox: null,
     strokes: [],
     pins: [],
     texts: [],
     activeStroke: null,
     isDrawing: false,
-    toolMode: 'draw',
-    pendingText: '',
     widthScale: 1.0,
     angleDeg: 0,
-    captionScale: 1.2,
-    surveyStatus: 'survey'
+    captionScale: 1.3,
+    surveyStatus: 'survey',
+    items: [],
+    ledger: new Map(),
+    toastTimer: 0,
+    sending: false
   };
 
-  const SeloAutenticidade = {
-    async computeSha256(blob) {
-      const buf = await blob.arrayBuffer();
-      if (crypto?.subtle?.digest) {
-        const hashBuf = await crypto.subtle.digest('SHA-256', buf);
-        return Array.from(new Uint8Array(hashBuf))
-          .map((b) => b.toString(16).padStart(2, '0'))
-          .join('');
-      }
-      const bytes = new Uint8Array(buf);
-      let h1 = 0x811c9dc5;
-      let h2 = 0x01000193;
-      for (let i = 0; i < bytes.length; i++) {
-        h1 ^= bytes[i];
-        h1 = Math.imul(h1, 0x01000193);
-        h2 = (Math.imul(h2, 31) + bytes[i]) >>> 0;
-      }
-      return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`.repeat(4);
-    },
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const formatDateTime = (d = new Date()) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
 
-    shortCode(sha256) {
-      return `ID-${String(sha256 || '').slice(0, 8).toUpperCase()}`;
-    },
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1600);
+  }
 
-    stampSealOnCanvas(ctx, w, h, code, sha256, kmText, dtText) {
-      const ref = Math.min(w, h);
-      const font = Math.max(11, Math.round(ref * 0.015));
-      const line1 = `${code} • SHA256:${String(sha256 || '').slice(0, 16)}`;
-      const line2 = `${kmText || 'KM --'} • ${dtText || ''}`;
+  function distanceMeters(la1, lo1, la2, lo2) {
+    const dLat = (la2 - la1) * RAD;
+    const dLon = (lo2 - lo1) * RAD;
+    const a = Math.sin(dLat * 0.5) ** 2 + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * Math.sin(dLon * 0.5) ** 2;
+    return 2 * EARTH_R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
 
-      ctx.save();
-      ctx.font = `800 ${font}px monospace`;
-      const tw = Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width);
-      const bw = tw + font * 1.1;
-      const bh = font * 2.55;
-      const bx = Math.max(12, w - bw - 14);
-      const by = Math.max(12, h - bh - 14);
+  function formatKm(val) {
+    if (typeof val !== 'number' || !Number.isFinite(val)) return 'KM --';
+    return `KM ${(Math.round(val * 100) / 100).toFixed(2).replace('.', ',')}`;
+  }
 
-      ctx.fillStyle = 'rgba(8, 10, 14, 0.9)';
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.strokeStyle = '#ffd600';
-      ctx.lineWidth = 1.8;
-      ctx.strokeRect(bx, by, bw, bh);
+  function getCoordText() {
+    if (state.coords.lat === null || state.coords.lon === null) return 'Coord: --';
+    const acc = typeof state.coords.accuracy === 'number' && Number.isFinite(state.coords.accuracy) ? ` (±${Math.round(state.coords.accuracy)}m)` : '';
+    return `${state.coords.lat.toFixed(6)}, ${state.coords.lon.toFixed(6)}${acc}`;
+  }
 
-      ctx.fillStyle = '#ffd600';
-      ctx.textBaseline = 'top';
-      ctx.fillText(line1, bx + font * 0.55, by + font * 0.35);
+  function metersPerPixel() {
+    const lat = state.map ? state.map.getCenter().lat : (state.coords.lat || -23);
+    const zoom = state.map ? state.map.getZoom() : 18;
+    return (156543.03392 * Math.cos(lat * RAD)) / Math.pow(2, zoom);
+  }
 
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillText(line2, bx + font * 0.55, by + font * 1.32);
-      ctx.restore();
-    },
-
-    loadLedger() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const arr = JSON.parse(raw);
-        if (!Array.isArray(arr)) return;
-        state.ledger.clear();
-        for (const entry of arr.slice(-MAX_LEDGER)) {
-          if (entry?.sha256) state.ledger.set(entry.sha256, entry);
-        }
-      } catch (_) {}
-    },
-
-    persistLedger() {
-      try {
-        const arr = Array.from(state.ledger.values()).slice(-MAX_LEDGER);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
-      } catch (_) {}
-    },
-
-    recordEntry(rec) {
-      state.ledger.set(rec.sha256, {
-        sha256: rec.sha256,
-        shortCode: rec.shortCode,
-        kmText: rec.kmText,
-        dtText: rec.dtText,
-        coordText: rec.coordText,
-        surveyStatus: rec.surveyStatus,
-        pinCount: rec.pinCount,
-        widthPct: rec.widthPct,
-        angleDeg: rec.angleDeg,
-        sizePct: rec.sizePct,
-        notesList: rec.notesList || []
-      });
-      this.persistLedger();
-    },
-
-    formatAuditSummary() {
-      const list = Array.from(state.ledger.values()).reverse();
-      if (!list.length) return 'Nenhum registro autenticado no histórico.';
-      return list.map((e, i) => [
-        `#${i + 1} [${e.shortCode}] ${e.kmText} • ${e.dtText}`,
-        `GPS: ${e.coordText} • Status: ${e.surveyStatus === 'cleared' ? 'LIBERADO' : 'SONDAGEM'}`,
-        `SHA-256: ${e.sha256}`
-      ].join('\n')).join('\n\n');
+  // =========================================================================
+  // MAPA DE SATÉLITE LOCAL (LEAFLET + FALLBACK OFFLINE)
+  // =========================================================================
+  function initMap() {
+    if (!window.L) {
+      renderFallbackMap();
+      return;
     }
-  };
 
-  const Arte3D = {
-    depthFactor(y, box) {
-      if (!box || !box.dh) return 1;
-      const t = Math.min(1, Math.max(0, (y - box.dy) / box.dh));
-      return 0.42 + t * 0.88;
-    },
+    try {
+      state.map = L.map('map', {
+        center: [state.coords.lat, state.coords.lon],
+        zoom: 18,
+        maxZoom: 20,
+        zoomControl: false,
+        attributionControl: false
+      });
 
+      state.satLayer = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 20, crossOrigin: true }
+      );
+
+      state.labelsLayer = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 20, crossOrigin: true }
+      );
+
+      state.satLayer.addTo(state.map);
+
+      state.satLayer.on('tileerror', () => {
+        renderFallbackMap();
+      });
+
+      state.map.on('move zoom moveend zoomend', () => {
+        updateSpecHud();
+        renderDrawLayer();
+      });
+
+      setMapInteractive(false);
+      updateSpecHud();
+    } catch (_) {
+      renderFallbackMap();
+    }
+  }
+
+  function setMapInteractive(active) {
+    state.interactiveMap = Boolean(active);
+    els.btnModeMap.textContent = state.interactiveMap ? 'MAPA ATIVO (PAN)' : 'DESENHAR 3D';
+    els.btnModeMap.classList.toggle('active-tool', !state.interactiveMap);
+    els.drawLayer.style.pointerEvents = state.interactiveMap ? 'none' : 'auto';
+    if (state.map) {
+      if (state.interactiveMap) {
+        state.map.dragging.enable();
+        state.map.touchZoom.enable();
+        state.map.scrollWheelZoom.enable();
+      } else {
+        state.map.dragging.disable();
+        state.map.touchZoom.disable();
+        state.map.scrollWheelZoom.disable();
+      }
+    }
+  }
+
+  function toggleLayerMode() {
+    if (!state.map || !state.satLayer || !state.labelsLayer) {
+      showToast('Mapa local em modo fallback');
+      return;
+    }
+    if (state.layerMode === 'satellite') {
+      state.layerMode = 'hybrid';
+      state.labelsLayer.addTo(state.map);
+      els.btnLayerType.textContent = 'HÍBRIDO';
+    } else {
+      state.layerMode = 'satellite';
+      state.map.removeLayer(state.labelsLayer);
+      els.btnLayerType.textContent = 'SATÉLITE';
+    }
+  }
+
+  function renderFallbackMap() {
+    const c = els.fallbackCanvas;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = Math.round(window.innerWidth * dpr);
+    c.height = Math.round(window.innerHeight * dpr);
+    c.style.display = 'block';
+
+    const ctx = c.getContext('2d');
+    const w = c.width;
+    const h = c.height;
+
+    // Terreno satelital sintético com vegetação, acostamento e pista
+    ctx.fillStyle = '#1d2d1e';
+    ctx.fillRect(0, 0, w, h);
+
+    const mpp = metersPerPixel();
+    const lanePx = Math.max(14, ROAD_SPEC.laneWidthM / mpp);
+    const shoulderPx = Math.max(8, ROAD_SPEC.shoulderWidthM / mpp);
+
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.5);
+    ctx.rotate((state.angleDeg * RAD) * 0.25);
+
+    // Pista dupla com acostamento
+    ctx.fillStyle = '#272b30';
+    ctx.fillRect(-w, -lanePx * 1.3, w * 2, lanePx * 2.6);
+
+    ctx.fillStyle = '#3f464e';
+    ctx.fillRect(-w, -lanePx * 1.3 - shoulderPx, w * 2, shoulderPx);
+    ctx.fillRect(-w, lanePx * 1.3, w * 2, shoulderPx);
+
+    // Eixo central tracejado
+    ctx.strokeStyle = '#ffd600';
+    ctx.lineWidth = Math.max(2, lanePx * 0.06);
+    ctx.setLineDash([lanePx * 1.2, lanePx * 1.0]);
+    ctx.beginPath();
+    ctx.moveTo(-w, 0);
+    ctx.lineTo(w, 0);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // MOTOR DE DEFENSA 3D DIMENSIONADA SOBRE O MAPA
+  // =========================================================================
+  const Defesa3DMap = {
     rotatePoints(pts, pivot, angleDeg) {
       if (!angleDeg || !pts.length) return pts;
       const rad = angleDeg * RAD;
@@ -1050,120 +883,121 @@
       return out;
     },
 
-    draw3DGuardrail(ctx, strokeObj, box, refPx = 1000, sizeScale = 1.2) {
+    drawGuardrail3D(ctx, strokeObj, mpp, sizeScale = 1.3) {
       const rawPts = Array.isArray(strokeObj) ? strokeObj : (strokeObj?.points || []);
       const wFactor = Array.isArray(strokeObj) ? state.widthScale : (strokeObj?.widthScale ?? state.widthScale);
       const angDeg = Array.isArray(strokeObj) ? state.angleDeg : (strokeObj?.angleDeg ?? state.angleDeg);
       const lblScale = Array.isArray(strokeObj) ? sizeScale : (strokeObj?.sizeScale ?? sizeScale);
 
-      const pts = this.resamplePath(rawPts, Math.max(5, refPx * 0.008));
+      const pts = this.resamplePath(rawPts, 8);
       if (pts.length < 2) return;
 
       const pivot = pts[Math.floor(pts.length * 0.5)];
       const rotPts = this.rotatePoints(pts, pivot, angDeg);
-      const baseUnit = Math.max(5.5, refPx * 0.0092 * wFactor);
+
+      // Dimensão física projetada em pixels a partir de m/px e largura manual
+      const safeMpp = Math.max(0.05, mpp || 0.35);
+      const physicalRailM = ROAD_SPEC.railHeightM * wFactor;
+      const railPx = Math.max(7, Math.min(42, (physicalRailM / safeMpp) * 0.45));
+      const postSpacingPx = Math.max(14, ROAD_SPEC.postSpacingM / safeMpp);
 
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
+      // Sombra projetada no pavimento/terreno
       for (let i = 1; i < rotPts.length; i++) {
         const a = rotPts[i - 1];
         const b = rotPts[i];
-        const df = this.depthFactor((a.y + b.y) * 0.5, box);
-        const h = baseUnit * df;
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y + h * 0.65);
-        ctx.lineTo(b.x, b.y + h * 0.65);
-        ctx.strokeStyle = 'rgba(0, 0, 0, 0.36)';
-        ctx.lineWidth = Math.max(2.5, h * 0.44);
+        ctx.moveTo(a.x, a.y + railPx * 0.72);
+        ctx.lineTo(b.x, b.y + railPx * 0.72);
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.42)';
+        ctx.lineWidth = Math.max(3, railPx * 0.5);
         ctx.stroke();
       }
 
-      let postDist = 0;
+      // Postes verticais 3D ao longo do traçado
+      let accDist = 0;
       const drawPost = (pt) => {
-        const df = this.depthFactor(pt.y, box);
-        const h = baseUnit * df;
-        const pw = Math.max(2.2, h * 0.28);
-        const ph = h * 1.25;
+        const pw = Math.max(3, railPx * 0.34);
+        const ph = railPx * 1.35;
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(pt.x - pw * 0.65, pt.y - ph * 0.35, pw * 1.3, ph * 1.12);
+        ctx.fillRect(pt.x - pw * 0.65, pt.y - ph * 0.45, pw * 1.3, ph * 1.15);
         ctx.fillStyle = '#f97316';
-        ctx.fillRect(pt.x - pw * 0.4, pt.y - ph * 0.28, pw * 0.8, ph * 0.96);
+        ctx.fillRect(pt.x - pw * 0.4, pt.y - ph * 0.38, pw * 0.8, ph * 0.95);
       };
 
       drawPost(rotPts[0]);
       for (let i = 1; i < rotPts.length; i++) {
-        const df = this.depthFactor(rotPts[i].y, box);
-        const spacing = Math.max(14, baseUnit * 2.4 * df);
-        postDist += Math.hypot(rotPts[i].x - rotPts[i - 1].x, rotPts[i].y - rotPts[i - 1].y);
-        if (postDist >= spacing || i === rotPts.length - 1) {
-          postDist = 0;
+        accDist += Math.hypot(rotPts[i].x - rotPts[i - 1].x, rotPts[i].y - rotPts[i - 1].y);
+        if (accDist >= postSpacingPx || i === rotPts.length - 1) {
+          accDist = 0;
           drawPost(rotPts[i]);
         }
       }
 
+      // Lâmina metálica 3D (borda escura, corpo metálico, crista clara e base)
       for (let i = 1; i < rotPts.length; i++) {
         const a = rotPts[i - 1];
         const b = rotPts[i];
-        const df = this.depthFactor((a.y + b.y) * 0.5, box);
-        const railW = Math.max(5, baseUnit * 0.78 * df);
 
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = railW + Math.max(1.4, railW * 0.22);
+        ctx.strokeStyle = '#090d16';
+        ctx.lineWidth = railPx + 2.2;
         ctx.stroke();
 
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = railW;
+        ctx.lineWidth = railPx;
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y - railW * 0.24);
-        ctx.lineTo(b.x, b.y - railW * 0.24);
-        ctx.strokeStyle = '#f8fafc';
-        ctx.lineWidth = Math.max(1.1, railW * 0.15);
+        ctx.moveTo(a.x, a.y - railPx * 0.25);
+        ctx.lineTo(b.x, b.y - railPx * 0.25);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(1.2, railPx * 0.16);
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y + railW * 0.24);
-        ctx.lineTo(b.x, b.y + railW * 0.24);
+        ctx.moveTo(a.x, a.y + railPx * 0.25);
+        ctx.lineTo(b.x, b.y + railPx * 0.25);
         ctx.strokeStyle = '#475569';
-        ctx.lineWidth = Math.max(1.1, railW * 0.15);
+        ctx.lineWidth = Math.max(1.2, railPx * 0.16);
         ctx.stroke();
       }
 
-      const drawBadge = (pt, text, color) => {
-        const fontSize = Math.max(10, Math.round(refPx * 0.0115 * lblScale));
+      // Etiquetas INÍCIO e FIM dimensionadas pelo controle de legendas
+      const font = Math.max(11, Math.round(13 * lblScale));
+      const drawBadge = (pt, label, color) => {
         ctx.save();
-        ctx.font = `800 ${fontSize}px sans-serif`;
+        ctx.font = `800 ${font}px sans-serif`;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, Math.max(4.5, fontSize * 0.42), 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, Math.max(5, font * 0.42), 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.fill();
         ctx.lineWidth = 1.6;
         ctx.strokeStyle = '#000';
         ctx.stroke();
 
-        const tw = ctx.measureText(text).width;
-        const bw = tw + fontSize * 0.85;
-        const bh = fontSize + fontSize * 0.5;
-        const bx = Math.min(ctx.canvas.width - bw - 4, Math.max(4, pt.x - bw * 0.5));
-        const by = Math.max(4, pt.y - fontSize * 1.35 - bh);
+        const tw = ctx.measureText(label).width;
+        const bw = tw + font * 0.9;
+        const bh = font + font * 0.55;
+        const bx = Math.min(ctx.canvas.width - bw - 6, Math.max(6, pt.x - bw * 0.5));
+        const by = Math.max(6, pt.y - font * 1.45 - bh);
 
         ctx.fillStyle = 'rgba(10, 12, 16, 0.92)';
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeStyle = color;
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.5;
         ctx.strokeRect(bx, by, bw, bh);
         ctx.fillStyle = color;
         ctx.textBaseline = 'middle';
-        ctx.fillText(text, bx + fontSize * 0.42, by + bh * 0.5);
+        ctx.fillText(label, bx + font * 0.45, by + bh * 0.5);
         ctx.restore();
       };
 
@@ -1172,11 +1006,10 @@
       ctx.restore();
     },
 
-    drawPins(ctx, pins, refPx = 1000, sizeScale = 1.2) {
-      if (!Array.isArray(pins) || !pins.length) return;
-      const font = Math.max(10, Math.round(refPx * 0.0115 * sizeScale));
-      const r = Math.max(6, font * 0.55);
-
+    drawPins(ctx, pins, sizeScale = 1.3) {
+      if (!pins.length) return;
+      const font = Math.max(11, Math.round(13 * sizeScale));
+      const r = Math.max(6, font * 0.52);
       ctx.save();
       ctx.font = `800 ${font}px sans-serif`;
       pins.forEach((p, i) => {
@@ -1190,10 +1023,10 @@
 
         const txt = `SONDAGEM #${i + 1}`;
         const tw = ctx.measureText(txt).width;
-        const bw = tw + font * 0.8;
-        const bh = font + font * 0.5;
-        const bx = Math.min(ctx.canvas.width - bw - 4, Math.max(4, p.x + r + 4));
-        const by = Math.min(ctx.canvas.height - bh - 4, Math.max(4, p.y - bh * 0.5));
+        const bw = tw + font * 0.85;
+        const bh = font + font * 0.55;
+        const bx = Math.min(ctx.canvas.width - bw - 6, Math.max(6, p.x + r + 5));
+        const by = Math.min(ctx.canvas.height - bh - 6, Math.max(6, p.y - bh * 0.5));
 
         ctx.fillStyle = 'rgba(127, 29, 29, 0.94)';
         ctx.fillRect(bx, by, bw, bh);
@@ -1202,22 +1035,20 @@
         ctx.strokeRect(bx, by, bw, bh);
         ctx.fillStyle = '#fff';
         ctx.textBaseline = 'middle';
-        ctx.fillText(txt, bx + font * 0.4, by + bh * 0.5);
+        ctx.fillText(txt, bx + font * 0.42, by + bh * 0.5);
       });
       ctx.restore();
     },
 
-    drawCustomTexts(ctx, texts, refPx = 1000, sizeScale = 1.2) {
-      if (!Array.isArray(texts) || !texts.length) return;
-
+    drawTexts(ctx, texts, sizeScale = 1.3) {
+      if (!texts.length) return;
       ctx.save();
       texts.forEach((item) => {
         if (!item?.text) return;
-        const itemScale = item.sizeScale ?? sizeScale;
-        const font = Math.max(12, Math.round(refPx * 0.016 * itemScale));
+        const font = Math.max(13, Math.round(16 * (item.sizeScale ?? sizeScale)));
         ctx.font = `800 ${font}px sans-serif`;
         const tw = ctx.measureText(item.text).width;
-        const bw = Math.min(ctx.canvas.width - 12, tw + font * 0.95);
+        const bw = Math.min(ctx.canvas.width - 12, tw + font);
         const bh = font + font * 0.65;
         const bx = Math.min(ctx.canvas.width - bw - 6, Math.max(6, item.x - bw * 0.5));
         const by = Math.min(ctx.canvas.height - bh - 6, Math.max(6, item.y - bh * 0.5));
@@ -1230,56 +1061,115 @@
 
         ctx.fillStyle = '#ffffff';
         ctx.textBaseline = 'middle';
-        ctx.fillText(item.text, bx + font * 0.45, by + bh * 0.5, bw - font * 0.9);
+        ctx.fillText(item.text, bx + font * 0.5, by + bh * 0.5, bw - font);
       });
       ctx.restore();
-    },
-
-    buildShareMessage(records) {
-      return records.map((r, idx) => {
-        const prefix = records.length > 1 ? `ARTE ${idx + 1}: ` : '';
-        const statusTxt = r.surveyStatus === 'cleared'
-          ? 'LIBERADO SEM RESSALVAS (Sem fibra óptica no traçado)'
-          : 'AGUARDANDO SONDAGEM DE FIBRA ÓPTICA (Conferir antes da implantação)';
-        const notesLine = r.notesList?.length ? `\nAnotações: ${r.notesList.join(' | ')}` : '';
-        return [
-          `${prefix}IMPLANTAÇÃO • ${r.kmText} • [${r.shortCode}]`,
-          `GPS: ${r.coordText} | Data/Hora: ${r.dtText}`,
-          `Status: ${statusTxt} | Sondagens: ${r.pinCount} | Largura: ${r.widthPct}% | Ângulo: ${r.angleDeg}° | Legenda: ${r.sizePct}%`,
-          `Integridade SHA-256: ${r.sha256}${notesLine}`
-        ].join('\n');
-      }).join('\n\n');
     }
   };
 
-  const pad2 = (n) => String(n).padStart(2, '0');
-  const formatDateTime = (d = new Date()) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+  // =========================================================================
+  // SELO SHA-256 E AUDITORIA
+  // =========================================================================
+  const SeloAutenticidade = {
+    async computeSha256(blob) {
+      const buf = await blob.arrayBuffer();
+      if (crypto?.subtle?.digest) {
+        const hashBuf = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(hashBuf))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+      }
+      const bytes = new Uint8Array(buf);
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < bytes.length; i++) {
+        h1 ^= bytes[i];
+        h1 = Math.imul(h1, 0x01000193);
+        h2 = (Math.imul(h2, 31) + bytes[i]) >>> 0;
+      }
+      return `${(h1 >>> 0).toString(16).padStart(8, '0')}${(h2 >>> 0).toString(16).padStart(8, '0')}`.repeat(4);
+    },
 
-  function showToast(msg) {
-    els.toast.textContent = msg;
-    els.toast.classList.add('show');
-    clearTimeout(state.toastTimer);
-    state.toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1600);
-  }
+    shortCode(sha256) {
+      return `ID-${String(sha256 || '').slice(0, 8).toUpperCase()}`;
+    },
 
-  function distanceMeters(la1, lo1, la2, lo2) {
-    const dLat = (la2 - la1) * RAD;
-    const dLon = (lo2 - lo1) * RAD;
-    const a = Math.sin(dLat * 0.5) ** 2 + Math.cos(la1 * RAD) * Math.cos(la2 * RAD) * Math.sin(dLon * 0.5) ** 2;
-    return 2 * EARTH_R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  }
+    stampSeal(ctx, w, h, code, sha256, kmText, dtText) {
+      const font = Math.max(12, Math.round(Math.min(w, h) * 0.015));
+      const l1 = `${code} • SHA256:${String(sha256 || '').slice(0, 16)}`;
+      const l2 = `${kmText} • ${dtText}`;
+      ctx.save();
+      ctx.font = `800 ${font}px monospace`;
+      const tw = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width);
+      const bw = tw + font * 1.1;
+      const bh = font * 2.55;
+      const bx = Math.max(12, w - bw - 14);
+      const by = Math.max(12, h - bh - 14);
 
-  function formatKm(val) {
-    if (typeof val !== 'number' || !Number.isFinite(val)) return 'KM --';
-    return `KM ${(Math.round(val * 100) / 100).toFixed(2).replace('.', ',')}`;
-  }
+      ctx.fillStyle = 'rgba(8, 10, 14, 0.92)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = '#ffd600';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(bx, by, bw, bh);
 
-  function getCoordText() {
-    if (state.coords.lat === null || state.coords.lon === null) return 'Coord: --';
-    const acc = typeof state.coords.accuracy === 'number' && Number.isFinite(state.coords.accuracy) ? ` (±${Math.round(state.coords.accuracy)}m)` : '';
-    return `${state.coords.lat.toFixed(6)}, ${state.coords.lon.toFixed(6)}${acc}`;
-  }
+      ctx.fillStyle = '#ffd600';
+      ctx.textBaseline = 'top';
+      ctx.fillText(l1, bx + font * 0.55, by + font * 0.35);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(l2, bx + font * 0.55, by + font * 1.32);
+      ctx.restore();
+    },
 
+    loadLedger() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return;
+        state.ledger.clear();
+        for (const e of arr.slice(-MAX_LEDGER)) {
+          if (e?.sha256) state.ledger.set(e.sha256, e);
+        }
+      } catch (_) {}
+    },
+
+    persistLedger() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(state.ledger.values()).slice(-MAX_LEDGER)));
+      } catch (_) {}
+    },
+
+    recordEntry(rec) {
+      state.ledger.set(rec.sha256, {
+        sha256: rec.sha256,
+        shortCode: rec.shortCode,
+        kmText: rec.kmText,
+        dtText: rec.dtText,
+        coordText: rec.coordText,
+        surveyStatus: rec.surveyStatus,
+        pinCount: rec.pinCount,
+        widthPct: rec.widthPct,
+        angleDeg: rec.angleDeg,
+        sizePct: rec.sizePct,
+        notesList: rec.notesList || []
+      });
+      this.persistLedger();
+    },
+
+    formatSummary() {
+      const list = Array.from(state.ledger.values()).reverse();
+      if (!list.length) return 'Nenhum registro no histórico.';
+      return list.map((e, i) => [
+        `#${i + 1} [${e.shortCode}] ${e.kmText} • ${e.dtText}`,
+        `GPS: ${e.coordText} • Status: ${e.surveyStatus === 'cleared' ? 'LIBERADO' : 'SONDAGEM'}`,
+        `SHA-256: ${e.sha256}`
+      ].join('\n')).join('\n\n');
+    }
+  };
+
+  // =========================================================================
+  // GPS, SNV KM E RENDERIZAÇÃO DO OVERLAY 3D
+  // =========================================================================
   function updateNearestKm() {
     if (!state.kmDb.length || state.coords.lat === null || state.coords.lon === null) return;
     const cx = Math.floor(state.coords.lat / GRID_DEG);
@@ -1340,6 +1230,8 @@
     if (!('geolocation' in navigator)) return;
     navigator.geolocation.watchPosition(
       (pos) => {
+        const firstFix = !state.hasLiveGps;
+        state.hasLiveGps = true;
         state.coords = {
           lat: pos.coords.latitude,
           lon: pos.coords.longitude,
@@ -1347,6 +1239,9 @@
           updatedAt: Date.now()
         };
         updateNearestKm();
+        if (firstFix && state.map) {
+          state.map.setView([state.coords.lat, state.coords.lon], 18);
+        }
         renderHud();
       },
       () => renderHud(),
@@ -1354,263 +1249,124 @@
     );
   }
 
+  function updateSpecHud() {
+    const mpp = metersPerPixel();
+    const widthM = (ROAD_SPEC.railHeightM * state.widthScale).toFixed(2).replace('.', ',');
+    els.hudSpec.textContent = `Escala ~${mpp.toFixed(2)}m/px • Lâmina ${widthM}m • Âng ${state.angleDeg}° • Postes ${ROAD_SPEC.postSpacingM}m`;
+  }
+
   function renderHud() {
-    const ok = state.coords.lat !== null && state.coords.lon !== null && state.coords.updatedAt && (Date.now() - state.coords.updatedAt) <= 15000;
-    els.gpsDot.classList.toggle('ok', Boolean(ok));
+    const fresh = state.hasLiveGps && (Date.now() - state.coords.updatedAt) <= 15000;
+    els.gpsDot.classList.toggle('ok', Boolean(fresh));
     els.gpsChip.classList.remove('ok', 'warn');
     if (state.offHighway) {
       els.gpsChip.textContent = 'FORA RODOVIA';
       els.gpsChip.classList.add('warn');
-    } else if (ok) {
+    } else if (fresh) {
       els.gpsChip.textContent = `GPS OK${typeof state.coords.accuracy === 'number' ? ` ±${Math.round(state.coords.accuracy)}m` : ''}`;
       els.gpsChip.classList.add('ok');
     } else {
-      els.gpsChip.textContent = state.coords.lat !== null ? 'GPS MEMÓRIA' : 'BUSCANDO GPS';
+      els.gpsChip.textContent = state.hasLiveGps ? 'GPS MEMÓRIA' : 'GPS LOCAL';
     }
     els.hudKm.textContent = state.offHighway ? 'Fora da rodovia' : formatKm(state.gpsKm);
     els.hudDt.textContent = formatDateTime();
     els.hudCoord.textContent = getCoordText();
+    updateSpecHud();
   }
 
-  async function startCamera() {
-    if (state.stream) {
-      state.stream.getTracks().forEach((t) => { try { t.stop(); } catch (_) {} });
-      state.stream = null;
-    }
-    if (!navigator.mediaDevices?.getUserMedia) {
-      els.permGate.classList.add('show');
-      return;
-    }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-        audio: false
+  function sizeDrawLayer() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    els.drawLayer.width = Math.round(window.innerWidth * dpr);
+    els.drawLayer.height = Math.round(window.innerHeight * dpr);
+    if (els.fallbackCanvas.style.display === 'block') renderFallbackMap();
+  }
+
+  function renderDrawLayer() {
+    const ctx = els.drawLayer.getContext('2d');
+    ctx.clearRect(0, 0, els.drawLayer.width, els.drawLayer.height);
+    const mpp = metersPerPixel();
+
+    for (const s of state.strokes) Defesa3DMap.drawGuardrail3D(ctx, s, mpp, state.captionScale);
+    if (state.activeStroke) Defesa3DMap.drawGuardrail3D(ctx, state.activeStroke, mpp, state.captionScale);
+    Defesa3DMap.drawPins(ctx, state.pins, state.captionScale);
+    Defesa3DMap.drawTexts(ctx, state.texts, state.captionScale);
+  }
+
+  function getDrawPoint(clientX, clientY) {
+    const rect = els.drawLayer.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left) * (els.drawLayer.width / Math.max(1, rect.width)),
+      y: (clientY - rect.top) * (els.drawLayer.height / Math.max(1, rect.height))
+    };
+  }
+
+  async function captureMapWithArt() {
+    const w = els.drawLayer.width;
+    const h = els.drawLayer.height;
+    const out = document.createElement('canvas');
+    out.width = w;
+    out.height = h;
+    const ctx = out.getContext('2d', { alpha: false });
+
+    ctx.fillStyle = '#0b1118';
+    ctx.fillRect(0, 0, w, h);
+
+    // Captura tiles visíveis do mapa de satélite ou fallback
+    let drewTiles = false;
+    if (state.map && els.fallbackCanvas.style.display !== 'block') {
+      const mapRect = els.mapEl.getBoundingClientRect();
+      const sxRatio = w / Math.max(1, mapRect.width);
+      const syRatio = h / Math.max(1, mapRect.height);
+      const tiles = els.mapEl.querySelectorAll('.leaflet-tile-pane img.leaflet-tile');
+      tiles.forEach((img) => {
+        if (!img.complete || !img.naturalWidth) return;
+        const r = img.getBoundingClientRect();
+        const dx = (r.left - mapRect.left) * sxRatio;
+        const dy = (r.top - mapRect.top) * syRatio;
+        const dw = r.width * sxRatio;
+        const dh = r.height * syRatio;
+        try {
+          ctx.drawImage(img, dx, dy, dw, dh);
+          drewTiles = true;
+        } catch (_) {}
       });
-      els.permGate.classList.remove('show');
-      state.stream = stream;
-      els.video.srcObject = stream;
-      await els.video.play().catch(() => {});
-      els.btnCam.textContent = state.facingMode === 'user' ? 'FRONTAL' : 'TRASEIRA';
-    } catch (_) {
-      els.permGate.classList.add('show');
     }
-  }
 
-  function captureStampedPhoto() {
-    const vw = els.video.videoWidth || 1280;
-    const vh = els.video.videoHeight || 720;
-    const c = els.captureCanvas;
-    c.width = vw;
-    c.height = vh;
-    const ctx = c.getContext('2d', { alpha: false });
-    ctx.drawImage(els.video, 0, 0, vw, vh);
+    if (!drewTiles) {
+      renderFallbackMap();
+      ctx.drawImage(els.fallbackCanvas, 0, 0, w, h);
+    }
+
+    // Sobrepõe arte 3D, sondagens e textos
+    ctx.drawImage(els.drawLayer, 0, 0, w, h);
 
     const kmText = state.offHighway ? 'Fora da rodovia' : formatKm(state.gpsKm);
     const dtText = formatDateTime();
     const coordText = getCoordText();
 
-    const pad = Math.max(14, Math.round(Math.min(vw, vh) * 0.02));
-    const fontSize = Math.max(18, Math.round(Math.min(vw, vh) * 0.026));
-    const subSize = Math.round(fontSize * 0.72);
-    ctx.font = `800 ${fontSize}px sans-serif`;
-    const wKm = ctx.measureText(kmText).width;
-    ctx.font = `600 ${subSize}px sans-serif`;
-    const wDt = ctx.measureText(dtText).width;
-    const wCoord = ctx.measureText(coordText).width;
-    const boxW = Math.max(wKm, wDt, wCoord) + pad * 2;
-    const boxH = fontSize + subSize * 2 + pad * 2.1;
-    const boxX = pad;
-    const boxY = vh - pad - boxH;
+    // Faixa superior de status e legenda de referência geométrica
+    const statusBanner = state.surveyStatus === 'cleared'
+      ? `LIBERADO SEM RESSALVAS • ${kmText} • ${coordText}`
+      : `SONDAGEM FIBRA PRÉVIA • ${kmText} • ${coordText}`;
+    const bannerBg = state.surveyStatus === 'cleared' ? 'rgba(22, 101, 52, 0.92)' : 'rgba(154, 52, 18, 0.92)';
+    const bannerBorder = state.surveyStatus === 'cleared' ? '#86efac' : '#fdba74';
+    const bh = Math.max(26, Math.round(Math.min(w, h) * 0.038));
 
-    ctx.fillStyle = 'rgba(10, 12, 16, 0.85)';
-    ctx.fillRect(boxX, boxY, boxW, boxH);
-    ctx.textBaseline = 'top';
-    ctx.fillStyle = '#ffd600';
-    ctx.font = `800 ${fontSize}px sans-serif`;
-    ctx.fillText(kmText, boxX + pad, boxY + pad * 0.75);
-    ctx.fillStyle = '#fff';
-    ctx.font = `600 ${subSize}px sans-serif`;
-    ctx.fillText(dtText, boxX + pad, boxY + pad * 0.75 + fontSize + 4);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillText(coordText, boxX + pad, boxY + pad * 0.75 + fontSize + subSize + 8);
-
-    return {
-      kmText,
-      dtText,
-      coordText,
-      dataUrl: c.toDataURL('image/jpeg', 0.92)
-    };
-  }
-
-  function enterFullScreen() {
-    const el = document.documentElement;
-    const req = el.requestFullscreen || el.webkitRequestFullscreen;
-    try { req?.call(el)?.catch?.(() => {}); } catch (_) {}
-  }
-
-  function sizeEditorFullScreen() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    els.editorCanvas.width = Math.round(Math.max(1, window.innerWidth) * dpr);
-    els.editorCanvas.height = Math.round(Math.max(1, window.innerHeight) * dpr);
-  }
-
-  function computeBox(cw, ch, iw, ih) {
-    const scale = Math.min(cw / iw, ch / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    return { dx: (cw - dw) * 0.5, dy: (ch - dh) * 0.5, dw, dh, scale };
-  }
-
-  function syncSlidersUi() {
-    els.rngWidth.value = String(Math.round(state.widthScale * 100));
-    els.lblWidth.textContent = `${Math.round(state.widthScale * 100)}%`;
-    els.rngAngle.value = String(state.angleDeg);
-    els.lblAngle.textContent = `${state.angleDeg}°`;
-    els.rngSize.value = String(Math.round(state.captionScale * 100));
-    els.lblSize.textContent = `${Math.round(state.captionScale * 100)}%`;
-  }
-
-  function setToolMode(mode) {
-    state.toolMode = mode;
-    els.btnEdPin.classList.toggle('active-tool', mode === 'pin');
-    els.btnEdText.classList.toggle('active-tool', mode === 'text');
-  }
-
-  function openEditor(dataUrl, meta) {
-    enterFullScreen();
-    state.activeRecord = meta;
-    state.strokes = [];
-    state.pins = [];
-    state.texts = [];
-    state.activeStroke = null;
-    state.isDrawing = false;
-    state.widthScale = 1.0;
-    state.angleDeg = 0;
-    state.captionScale = 1.2;
-    state.pendingText = '';
-    setToolMode('draw');
-    syncSlidersUi();
-    state.surveyStatus = meta.surveyStatus || 'survey';
-    syncStatusUi();
-
-    const img = new Image();
-    img.onload = () => {
-      state.baseImage = img;
-      sizeEditorFullScreen();
-      renderEditor();
-      els.editor.classList.add('show');
-    };
-    img.src = dataUrl;
-  }
-
-  function syncStatusUi() {
-    els.statusSwitcher.querySelectorAll('.status-btn').forEach((btn) => {
-      const st = btn.getAttribute('data-status');
-      btn.classList.remove('active-survey', 'active-clear');
-      if (st === state.surveyStatus) {
-        btn.classList.add(st === 'cleared' ? 'active-clear' : 'active-survey');
-      }
-    });
-  }
-
-  function renderEditor() {
-    if (!state.baseImage) return;
-    const ctx = els.editorCanvas.getContext('2d', { alpha: false });
-    const cw = els.editorCanvas.width;
-    const ch = els.editorCanvas.height;
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, cw, ch);
-
-    const box = computeBox(cw, ch, state.baseImage.naturalWidth || 1280, state.baseImage.naturalHeight || 720);
-    state.drawBox = box;
-    ctx.drawImage(state.baseImage, box.dx, box.dy, box.dw, box.dh);
-
-    const ref = Math.min(box.dw, box.dh);
-    for (const s of state.strokes) Arte3D.draw3DGuardrail(ctx, s, box, ref, state.captionScale);
-    if (state.activeStroke) Arte3D.draw3DGuardrail(ctx, state.activeStroke, box, ref, state.captionScale);
-    Arte3D.drawPins(ctx, state.pins, ref, state.captionScale);
-    Arte3D.drawCustomTexts(ctx, state.texts, ref, state.captionScale);
-  }
-
-  function getEditorPoint(clientX, clientY) {
-    const rect = els.editorCanvas.getBoundingClientRect();
-    return {
-      x: (clientX - rect.left) * (els.editorCanvas.width / Math.max(1, rect.width)),
-      y: (clientY - rect.top) * (els.editorCanvas.height / Math.max(1, rect.height))
-    };
-  }
-
-  async function buildAuthenticatedArt() {
-    if (!state.baseImage || !state.activeRecord) return null;
-    const natW = state.baseImage.naturalWidth || 1280;
-    const natH = state.baseImage.naturalHeight || 720;
-    const out = document.createElement('canvas');
-    out.width = natW;
-    out.height = natH;
-    const ctx = out.getContext('2d', { alpha: false });
-    ctx.drawImage(state.baseImage, 0, 0, natW, natH);
-
-    const box = state.drawBox || computeBox(els.editorCanvas.width, els.editorCanvas.height, natW, natH);
-    const sx = natW / Math.max(1, box.dw);
-    const sy = natH / Math.max(1, box.dh);
-    const fullBox = { dx: 0, dy: 0, dw: natW, dh: natH, scale: 1 };
-    const ref = Math.min(natW, natH);
-
-    for (const s of state.strokes) {
-      const pts = Array.isArray(s) ? s : s.points;
-      const mapped = pts.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
-      Arte3D.draw3DGuardrail(ctx, {
-        points: mapped,
-        widthScale: Array.isArray(s) ? state.widthScale : s.widthScale,
-        angleDeg: Array.isArray(s) ? state.angleDeg : s.angleDeg,
-        sizeScale: state.captionScale
-      }, fullBox, ref, state.captionScale);
-    }
-
-    if (state.pins.length) {
-      const mappedPins = state.pins.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
-      Arte3D.drawPins(ctx, mappedPins, ref, state.captionScale);
-    }
-
-    if (state.texts.length) {
-      const mappedTexts = state.texts.map((t) => ({
-        text: t.text,
-        x: (t.x - box.dx) * sx,
-        y: (t.y - box.dy) * sy,
-        sizeScale: t.sizeScale ?? state.captionScale
-      }));
-      Arte3D.drawCustomTexts(ctx, mappedTexts, ref, state.captionScale);
-    }
-
-    const tagText = state.surveyStatus === 'cleared'
-      ? 'LIBERADO SEM RESSALVAS • SEM FIBRA NO TRAÇADO'
-      : 'SONDAGEM FIBRA PRÉVIA • CONFERIR ANTES DA IMPLANTAÇÃO';
-    const tagBg = state.surveyStatus === 'cleared' ? 'rgba(22, 101, 52, 0.9)' : 'rgba(154, 52, 18, 0.92)';
-    const tagBorder = state.surveyStatus === 'cleared' ? '#86efac' : '#fdba74';
-    const hTag = Math.max(26, Math.round(ref * 0.042));
-    ctx.fillStyle = tagBg;
-    ctx.fillRect(14, 14, natW - 28, hTag);
-    ctx.strokeStyle = tagBorder;
+    ctx.fillStyle = bannerBg;
+    ctx.fillRect(12, 12, w - 24, bh);
+    ctx.strokeStyle = bannerBorder;
     ctx.lineWidth = 2;
-    ctx.strokeRect(14, 14, natW - 28, hTag);
+    ctx.strokeRect(12, 12, w - 24, bh);
     ctx.fillStyle = '#fff';
-    ctx.font = `800 ${Math.max(12, Math.round(hTag * 0.52))}px sans-serif`;
+    ctx.font = `800 ${Math.max(12, Math.round(bh * 0.5))}px sans-serif`;
     ctx.textBaseline = 'middle';
-    ctx.fillText(tagText, 24, 14 + hTag * 0.5);
+    ctx.fillText(statusBanner, 22, 12 + bh * 0.5, w - 44);
 
     const rawBlob = await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.94));
     const prelimHash = await SeloAutenticidade.computeSha256(rawBlob);
     const code = SeloAutenticidade.shortCode(prelimHash);
 
-    SeloAutenticidade.stampSealOnCanvas(
-      ctx,
-      natW,
-      natH,
-      code,
-      prelimHash,
-      state.activeRecord.kmText,
-      state.activeRecord.dtText
-    );
+    SeloAutenticidade.stampSeal(ctx, w, h, code, prelimHash, kmText, dtText);
 
     const finalBlob = await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.94));
     const finalSha256 = await SeloAutenticidade.computeSha256(finalBlob);
@@ -1618,29 +1374,32 @@
     return {
       blob: finalBlob,
       sha256: finalSha256,
-      shortCode: SeloAutenticidade.shortCode(finalSha256)
+      shortCode: SeloAutenticidade.shortCode(finalSha256),
+      kmText,
+      dtText,
+      coordText
     };
   }
 
-  async function saveArt(closeAfter = true) {
-    const built = await buildAuthenticatedArt();
-    if (!built?.blob || !state.activeRecord) return null;
+  async function saveArt() {
     if (state.items.length >= MAX_ITEMS) {
       showToast(`Fila cheia (${MAX_ITEMS})`);
       return null;
     }
+    const built = await captureMapWithArt();
+    if (!built?.blob) return null;
 
-    const fileName = `ARTE_${built.shortCode}.jpg`;
+    const fileName = `SAT_DEFESA3D_${built.shortCode}.jpg`;
     const rec = {
-      id: state.activeRecord.id,
+      id: Date.now() + Math.floor(Math.random() * 100),
       name: fileName,
       blob: built.blob,
       file: new File([built.blob], fileName, { type: 'image/jpeg' }),
       sha256: built.sha256,
       shortCode: built.shortCode,
-      kmText: state.activeRecord.kmText,
-      dtText: state.activeRecord.dtText,
-      coordText: state.activeRecord.coordText,
+      kmText: built.kmText,
+      dtText: built.dtText,
+      coordText: built.coordText,
       surveyStatus: state.surveyStatus,
       pinCount: state.pins.length,
       widthPct: Math.round(state.widthScale * 100),
@@ -1649,19 +1408,58 @@
       notesList: state.texts.map((t) => t.text).filter(Boolean)
     };
 
-    const idx = state.items.findIndex((x) => x.id === rec.id);
-    if (idx >= 0) state.items[idx] = rec;
-    else state.items.push(rec);
-
+    state.items.push(rec);
     SeloAutenticidade.recordEntry(rec);
     syncQueueUi();
-
-    if (closeAfter) {
-      els.editor.classList.remove('show');
-      state.activeRecord = null;
-      showToast(`Salvo ${rec.shortCode}`);
-    }
+    showToast(`Salvo ${rec.shortCode}`);
     return rec;
+  }
+
+  function buildShareMessage(records) {
+    return records.map((r, i) => {
+      const prefix = records.length > 1 ? `ARTE ${i + 1}: ` : '';
+      const statusTxt = r.surveyStatus === 'cleared'
+        ? 'LIBERADO SEM RESSALVAS (Sem fibra óptica no traçado)'
+        : 'AGUARDANDO SONDAGEM DE FIBRA ÓPTICA (Conferir antes da implantação)';
+      const notesLine = r.notesList?.length ? `\nLegendas: ${r.notesList.join(' | ')}` : '';
+      return [
+        `${prefix}SATÉLITE + DEFENSA 3D • ${r.kmText} • [${r.shortCode}]`,
+        `GPS: ${r.coordText} | Data/Hora: ${r.dtText}`,
+        `Status: ${statusTxt} | Sondagens: ${r.pinCount} | Largura: ${r.widthPct}% | Ângulo: ${r.angleDeg}° | Legenda: ${r.sizePct}%`,
+        `Integridade SHA-256: ${r.sha256}${notesLine}`
+      ].join('\n');
+    }).join('\n\n');
+  }
+
+  async function shareArts(records) {
+    if (!records?.length || state.sending) return;
+    state.sending = true;
+    syncQueueUi();
+    const files = records.map((r) => r.file);
+    const text = buildShareMessage(records);
+
+    try {
+      if (navigator.share) {
+        const payload = (!navigator.canShare || navigator.canShare({ files })) ? { files, text } : { text };
+        try {
+          await navigator.share(payload);
+          state.items = state.items.filter((p) => !records.some((r) => r.id === p.id));
+          els.drawer.classList.remove('show');
+          syncQueueUi();
+          showToast('Enviado com selo SHA-256');
+          return;
+        } catch (err) {
+          if (err?.name === 'AbortError') {
+            showToast('Envio cancelado');
+            return;
+          }
+        }
+      }
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    } finally {
+      state.sending = false;
+      syncQueueUi();
+    }
   }
 
   async function verifyReceivedFile(file) {
@@ -1672,36 +1470,19 @@
 
     els.verifyResult.classList.remove('match', 'mismatch');
     els.verifyResult.classList.add('show');
-
     if (matched) {
       els.verifyResult.classList.add('match');
       els.verifyResult.textContent = `AUTÊNTICA (EXATA): ${shortId} • ${matched.kmText} • ${matched.dtText} • SHA256 ${hash.slice(0, 16)}…`;
     } else {
       els.verifyResult.classList.add('mismatch');
-      els.verifyResult.textContent = `DIVERGÊNCIA / NÃO RECONHECIDA: "${file.name}" não bate exatamente com o SHA-256 original (${shortId}).`;
+      els.verifyResult.textContent = `DIVERGÊNCIA / NÃO RECONHECIDA: "${file.name}" não corresponde ao SHA-256 original (${shortId}).`;
     }
   }
 
   function syncQueueUi() {
     const n = state.items.length;
     els.queueBadge.textContent = String(n);
-    els.zapCount.textContent = String(n);
-    els.zapCount.classList.toggle('show', n > 0);
     els.btnZap.disabled = n === 0 || state.sending;
-
-    if (state.lastThumbUrl) {
-      URL.revokeObjectURL(state.lastThumbUrl);
-      state.lastThumbUrl = '';
-    }
-    if (n > 0) {
-      const u = URL.createObjectURL(state.items[n - 1].blob);
-      state.lastThumbUrl = u;
-      els.queueThumb.src = u;
-      els.btnQueue.classList.add('has-photo');
-    } else {
-      els.queueThumb.removeAttribute('src');
-      els.btnQueue.classList.remove('has-photo');
-    }
     if (els.drawer.classList.contains('show')) renderDrawer();
   }
 
@@ -1714,7 +1495,6 @@
     state.items.forEach((item, idx) => {
       const card = document.createElement('div');
       card.className = 'drawer-card';
-
       const img = document.createElement('img');
       const u = URL.createObjectURL(item.blob);
       img.src = u;
@@ -1728,7 +1508,6 @@
         e.stopPropagation();
         state.items.splice(idx, 1);
         syncQueueUi();
-        if (!state.items.length && !state.ledger.size) els.drawer.classList.remove('show');
       });
 
       const meta = document.createElement('div');
@@ -1742,108 +1521,38 @@
     });
   }
 
-  async function shareArts(records) {
-    if (!records?.length || state.sending) return;
-    state.sending = true;
-    syncQueueUi();
-    showToast('Preparando envio autenticado…');
-
-    const files = records.map((r) => r.file);
-    const text = Arte3D.buildShareMessage(records);
-
-    try {
-      if (navigator.share) {
-        const payload = (!navigator.canShare || navigator.canShare({ files })) ? { files, text } : { text };
-        try {
-          await navigator.share(payload);
-          state.items = state.items.filter((p) => !records.some((r) => r.id === p.id));
-          els.drawer.classList.remove('show');
-          els.editor.classList.remove('show');
-          syncQueueUi();
-          showToast('Enviado com selo SHA-256');
-          return;
-        } catch (err) {
-          if (err?.name === 'AbortError') {
-            showToast('Envio cancelado');
-            return;
-          }
-        }
-      }
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-      showToast('Abrindo WhatsApp…');
-    } finally {
-      state.sending = false;
-      syncQueueUi();
-    }
+  function setTool(mode) {
+    state.toolMode = mode;
+    els.btnPin.classList.toggle('active-tool', mode === 'pin');
+    els.btnText.classList.toggle('active-tool', mode === 'text');
+    if (mode !== 'draw' && state.interactiveMap) setMapInteractive(false);
   }
 
-  els.btnCam.addEventListener('click', () => {
-    state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
-    startCamera();
+  // Eventos
+  els.btnModeMap.addEventListener('click', () => {
+    setMapInteractive(!state.interactiveMap);
+    showToast(state.interactiveMap ? 'Arraste e dê zoom no satélite' : 'Modo desenho 3D ativo');
   });
 
-  els.btnSnap.addEventListener('click', () => {
-    if (!els.video.videoWidth) {
-      startCamera();
-      showToast('Iniciando câmera…');
-      return;
-    }
-    els.flash.classList.add('on');
-    requestAnimationFrame(() => requestAnimationFrame(() => els.flash.classList.remove('on')));
-    navigator.vibrate?.(12);
-    const shot = captureStampedPhoto();
-    openEditor(shot.dataUrl, {
-      id: Date.now() + Math.floor(Math.random() * 100),
-      kmText: shot.kmText,
-      dtText: shot.dtText,
-      coordText: shot.coordText,
-      surveyStatus: state.surveyStatus
-    });
-  });
-
-  els.btnStartNow.addEventListener('click', () => {
-    enterFullScreen();
-    initGeo();
-    startCamera();
-  });
-
-  els.btnQueue.addEventListener('click', () => {
-    renderDrawer();
-    els.drawer.classList.add('show');
-  });
-
-  els.btnVerifyFile.addEventListener('click', () => els.fileVerifyInput.click());
-  els.fileVerifyInput.addEventListener('change', async (e) => {
-    const f = e.target.files?.[0];
-    if (f) await verifyReceivedFile(f);
-    e.target.value = '';
-  });
-
-  els.btnCopyLedger.addEventListener('click', async () => {
-    const summary = SeloAutenticidade.formatAuditSummary();
-    try {
-      await navigator.clipboard?.writeText(summary);
-      showToast('Registro SHA-256 copiado');
-    } catch (_) {
-      showToast('Sem acesso à área de transferência');
+  els.btnCenterGps.addEventListener('click', () => {
+    if (state.map && state.coords.lat !== null && state.coords.lon !== null) {
+      state.map.setView([state.coords.lat, state.coords.lon], Math.max(18, state.map.getZoom()));
+      renderDrawLayer();
+      showToast('Centralizado na localização');
+    } else {
+      renderFallbackMap();
+      renderDrawLayer();
     }
   });
 
-  els.btnCloseDrawer.addEventListener('click', () => els.drawer.classList.remove('show'));
-  els.btnDrawerZap.addEventListener('click', () => shareArts([...state.items]));
-  els.btnZap.addEventListener('click', () => shareArts([...state.items]));
+  els.btnLayerType.addEventListener('click', toggleLayerMode);
 
-  els.btnEdCancel.addEventListener('click', () => {
-    els.editor.classList.remove('show');
-    state.activeRecord = null;
+  els.btnPin.addEventListener('click', () => {
+    setTool(state.toolMode === 'pin' ? 'draw' : 'pin');
+    showToast(state.toolMode === 'pin' ? 'Toque no mapa para marcar sondagem' : 'Modo desenho 3D');
   });
 
-  els.btnEdPin.addEventListener('click', () => {
-    setToolMode(state.toolMode === 'pin' ? 'draw' : 'pin');
-    showToast(state.toolMode === 'pin' ? 'Toque para marcar sondagem' : 'Modo desenho 3D');
-  });
-
-  els.btnEdText.addEventListener('click', () => {
+  els.btnText.addEventListener('click', () => {
     els.noteInput.value = state.pendingText || '';
     els.textModal.classList.add('show');
     setTimeout(() => els.noteInput.focus(), 60);
@@ -1858,80 +1567,113 @@
 
   els.btnNoteCancel.addEventListener('click', () => {
     els.textModal.classList.remove('show');
-    if (state.toolMode === 'text') setToolMode('draw');
+    if (state.toolMode === 'text') setTool('draw');
   });
 
   els.btnNoteOk.addEventListener('click', () => {
     const val = els.noteInput.value.trim();
     els.textModal.classList.remove('show');
     if (!val) {
-      setToolMode('draw');
+      setTool('draw');
       return;
     }
     state.pendingText = val;
-    setToolMode('text');
-    showToast('Toque na foto para colocar o texto');
+    setTool('text');
+    showToast('Toque no mapa para colocar a legenda');
   });
 
-  els.rngWidth.addEventListener('input', () => {
-    const pct = Number(els.rngWidth.value) || 100;
-    state.widthScale = pct / 100;
-    els.lblWidth.textContent = `${pct}%`;
-    renderEditor();
-  });
-
-  els.rngAngle.addEventListener('input', () => {
-    state.angleDeg = Number(els.rngAngle.value) || 0;
-    els.lblAngle.textContent = `${state.angleDeg}°`;
-    renderEditor();
-  });
-
-  els.rngSize.addEventListener('input', () => {
-    const pct = Number(els.rngSize.value) || 120;
-    state.captionScale = pct / 100;
-    els.lblSize.textContent = `${pct}%`;
-    renderEditor();
-  });
-
-  els.btnEdUndo.addEventListener('click', () => {
+  els.btnUndo.addEventListener('click', () => {
     if (state.texts.length) state.texts.pop();
     else if (state.pins.length) state.pins.pop();
     else if (state.strokes.length) state.strokes.pop();
-    renderEditor();
+    renderDrawLayer();
   });
 
-  els.btnEdClear.addEventListener('click', () => {
+  els.btnClear.addEventListener('click', () => {
     state.strokes = [];
     state.pins = [];
     state.texts = [];
     state.activeStroke = null;
     state.widthScale = 1.0;
     state.angleDeg = 0;
-    state.captionScale = 1.2;
-    syncSlidersUi();
-    renderEditor();
+    state.captionScale = 1.3;
+    els.rngWidth.value = '100';
+    els.lblWidth.textContent = '100%';
+    els.rngAngle.value = '0';
+    els.lblAngle.textContent = '0°';
+    els.rngSize.value = '130';
+    els.lblSize.textContent = '130%';
+    renderDrawLayer();
+  });
+
+  els.rngWidth.addEventListener('input', () => {
+    const pct = Number(els.rngWidth.value) || 100;
+    state.widthScale = pct / 100;
+    els.lblWidth.textContent = `${pct}%`;
+    updateSpecHud();
+    renderDrawLayer();
+  });
+
+  els.rngAngle.addEventListener('input', () => {
+    state.angleDeg = Number(els.rngAngle.value) || 0;
+    els.lblAngle.textContent = `${state.angleDeg}°`;
+    updateSpecHud();
+    if (els.fallbackCanvas.style.display === 'block') renderFallbackMap();
+    renderDrawLayer();
+  });
+
+  els.rngSize.addEventListener('input', () => {
+    const pct = Number(els.rngSize.value) || 130;
+    state.captionScale = pct / 100;
+    els.lblSize.textContent = `${pct}%`;
+    renderDrawLayer();
   });
 
   els.statusSwitcher.addEventListener('click', (e) => {
     const btn = e.target.closest('.status-btn');
     if (!btn) return;
     state.surveyStatus = btn.getAttribute('data-status');
-    syncStatusUi();
+    els.statusSwitcher.querySelectorAll('.status-btn').forEach((b) => {
+      const st = b.getAttribute('data-status');
+      b.classList.remove('active-survey', 'active-clear');
+      if (st === state.surveyStatus) b.classList.add(st === 'cleared' ? 'active-clear' : 'active-survey');
+    });
   });
 
-  els.btnEdSave.addEventListener('click', () => saveArt(true));
-  els.btnEdZap.addEventListener('click', async () => {
-    const saved = await saveArt(false);
-    if (saved) shareArts([saved]);
+  els.btnSaveArt.addEventListener('click', () => saveArt());
+  els.btnZap.addEventListener('click', () => shareArts([...state.items]));
+  els.btnDrawerZap.addEventListener('click', () => shareArts([...state.items]));
+
+  els.btnQueue.addEventListener('click', () => {
+    renderDrawer();
+    els.drawer.classList.add('show');
   });
 
-  els.editorCanvas.addEventListener('pointerdown', (e) => {
+  els.btnCloseDrawer.addEventListener('click', () => els.drawer.classList.remove('show'));
+  els.btnVerifyFile.addEventListener('click', () => els.fileVerifyInput.click());
+  els.fileVerifyInput.addEventListener('change', async (e) => {
+    const f = e.target.files?.[0];
+    if (f) await verifyReceivedFile(f);
+    e.target.value = '';
+  });
+
+  els.btnCopyLedger.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard?.writeText(SeloAutenticidade.formatSummary());
+      showToast('Registro SHA-256 copiado');
+    } catch (_) {
+      showToast('Sem acesso à área de transferência');
+    }
+  });
+
+  els.drawLayer.addEventListener('pointerdown', (e) => {
+    if (state.interactiveMap) return;
     e.preventDefault();
-    const pt = getEditorPoint(e.clientX, e.clientY);
+    const pt = getDrawPoint(e.clientX, e.clientY);
 
     if (state.toolMode === 'pin') {
       state.pins.push(pt);
-      renderEditor();
+      renderDrawLayer();
       return;
     }
 
@@ -1940,13 +1682,13 @@
       if (txt) {
         state.texts.push({ x: pt.x, y: pt.y, text: txt, sizeScale: state.captionScale });
         state.pendingText = '';
-        setToolMode('draw');
-        renderEditor();
+        setTool('draw');
+        renderDrawLayer();
       }
       return;
     }
 
-    els.editorCanvas.setPointerCapture?.(e.pointerId);
+    els.drawLayer.setPointerCapture?.(e.pointerId);
     state.isDrawing = true;
     state.activeStroke = {
       points: [pt],
@@ -1954,42 +1696,43 @@
       angleDeg: state.angleDeg,
       sizeScale: state.captionScale
     };
-    renderEditor();
+    renderDrawLayer();
   });
 
-  els.editorCanvas.addEventListener('pointermove', (e) => {
-    if (state.toolMode !== 'draw' || !state.isDrawing || !state.activeStroke) return;
+  els.drawLayer.addEventListener('pointermove', (e) => {
+    if (state.interactiveMap || state.toolMode !== 'draw' || !state.isDrawing || !state.activeStroke) return;
     e.preventDefault();
-    state.activeStroke.points.push(getEditorPoint(e.clientX, e.clientY));
-    renderEditor();
+    state.activeStroke.points.push(getDrawPoint(e.clientX, e.clientY));
+    renderDrawLayer();
   });
 
-  const endDraw = () => {
-    if (state.toolMode !== 'draw' || !state.isDrawing) return;
+  const finishStroke = () => {
+    if (!state.isDrawing) return;
     state.isDrawing = false;
     if (state.activeStroke && state.activeStroke.points.length >= 2) {
       state.strokes.push(state.activeStroke);
     }
     state.activeStroke = null;
-    renderEditor();
+    renderDrawLayer();
   };
 
-  els.editorCanvas.addEventListener('pointerup', endDraw);
-  els.editorCanvas.addEventListener('pointercancel', endDraw);
+  els.drawLayer.addEventListener('pointerup', finishStroke);
+  els.drawLayer.addEventListener('pointercancel', finishStroke);
 
   window.addEventListener('resize', () => {
-    if (els.editor.classList.contains('show')) {
-      sizeEditorFullScreen();
-      renderEditor();
-    }
+    sizeDrawLayer();
+    if (state.map) state.map.invalidateSize();
+    renderDrawLayer();
   });
 
   SeloAutenticidade.loadLedger();
-  renderHud();
-  syncQueueUi();
+  sizeDrawLayer();
+  initMap();
   initKmDb();
   initGeo();
-  startCamera();
+  renderHud();
+  syncQueueUi();
+  renderDrawLayer();
   setInterval(renderHud, 1000);
 })();
 </script>
