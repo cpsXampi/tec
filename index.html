@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
-<title>KM • GPS • Defesa 3D, Legendas Grandes &amp; SHA-256</title>
+<title>KM • GPS • Defesa 3D, Legendas &amp; Integridade SHA-256</title>
 <style>
   :root {
     --bg: #000000;
@@ -892,7 +892,6 @@
     lastThumbUrl: '',
     toastTimer: 0,
     sending: false,
-    // Editor 3D
     activeRecord: null,
     baseImage: null,
     drawBox: null,
@@ -909,9 +908,6 @@
     surveyStatus: 'survey'
   };
 
-  // =========================================================================
-  // INTEGRIDADE, VERACIDADE E LIVRO DE AUDITORIA PERSISTENTE
-  // =========================================================================
   const SeloAutenticidade = {
     async computeSha256(blob) {
       const buf = await blob.arrayBuffer();
@@ -1013,9 +1009,6 @@
     }
   };
 
-  // =========================================================================
-  // MOTOR DE ARTE 3D COM LARGURA, ÂNGULO, TAMANHO DE LEGENDAS E SONDAGEM
-  // =========================================================================
   const Arte3D = {
     depthFactor(y, box) {
       if (!box || !box.dh) return 1;
@@ -1216,7 +1209,6 @@
 
     drawCustomTexts(ctx, texts, refPx = 1000, sizeScale = 1.2) {
       if (!Array.isArray(texts) || !texts.length) return;
-      const baseFont = Math.max(12, Math.round(refPx * 0.016 * sizeScale));
 
       ctx.save();
       texts.forEach((item) => {
@@ -1260,9 +1252,6 @@
     }
   };
 
-  // =========================================================================
-  // GPS, KM, CÂMERA & FILA
-  // =========================================================================
   const pad2 = (n) => String(n).padStart(2, '0');
   const formatDateTime = (d = new Date()) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
 
@@ -1588,7 +1577,7 @@
         text: t.text,
         x: (t.x - box.dx) * sx,
         y: (t.y - box.dy) * sy,
-        sizeScale: state.captionScale
+        sizeScale: t.sizeScale ?? state.captionScale
       }));
       Arte3D.drawCustomTexts(ctx, mappedTexts, ref, state.captionScale);
     }
@@ -1788,9 +1777,6 @@
     }
   }
 
-  // =========================================================================
-  // EVENTOS
-  // =========================================================================
   els.btnCam.addEventListener('click', () => {
     state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
     startCamera();
