@@ -913,7 +913,7 @@
   const STORE_NAME = 'photos_store';
   const TILE_STORE_NAME = 'map_tiles_store';
   const DOUBLE_TAP_MS = 320;
-  const SNAP_COOLDOWN_MS = 250;
+  const SNAP_COOLDOWN_MS = 220;
   const MAP_HQ_SIZE = 640;
 
   const $ = (id) => document.getElementById(id);
@@ -1011,7 +1011,8 @@
     wakeLockSentinel: null,
     lastHudSig: '',
     fullscreenBootDone: false,
-    lastThumbUrl: ''
+    lastThumbUrl: '',
+    sendingQueue: false
   };
 
   function isFullscreenActive() {
@@ -1167,7 +1168,7 @@
     const n = state.photos.length;
     zapBadge.textContent = String(n);
     zapBadge.classList.toggle('show', n > 0);
-    btnZap.disabled = n === 0;
+    btnZap.disabled = n === 0 || state.sendingQueue;
     syncGalleryThumb();
     if (batchDrawer.classList.contains('show')) renderBatchDrawer();
   }
@@ -1198,6 +1199,9 @@
         blob: record.blob,
         coords: record.coords || null,
         kmText: record.kmText || '',
+        cityText: record.cityText || '',
+        addrText: record.addrText || '',
+        coordText: record.coordText || '',
         dtText: record.dtText || ''
       });
     } catch (_) {}
@@ -1237,11 +1241,18 @@
         file: new File([row.blob], row.name, { type: row.blob.type || 'image/jpeg' }),
         coords: row.coords || null,
         kmText: row.kmText || '',
+        cityText: row.cityText || '',
+        addrText: row.addrText || '',
+        coordText: row.coordText || '',
         dtText: row.dtText || '',
         combinedBlob: null,
-        combinedFile: null
+        combinedFile: null,
+        buildPromise: null
       }));
       syncMemoryUi();
+      state.photos.forEach((p) => {
+        if (p.coords) buildPhotoWithMap(p).catch(() => {});
+      });
     } catch (_) {}
   }
 
@@ -1271,7 +1282,7 @@
   function renderBatchDrawer() {
     const n = state.photos.length;
     batchCountTitle.textContent = String(n);
-    btnBatchSendNow.disabled = n === 0;
+    btnBatchSendNow.disabled = n === 0 || state.sendingQueue;
     btnBatchSendNow.textContent = n === 1 ? 'ENVIAR 1 FOTO NO WHATSAPP' : `ENVIAR ${n} FOTOS NO WHATSAPP`;
     batchGrid.innerHTML = '';
 
@@ -1753,7 +1764,7 @@
         tasks.push(new Promise((res) => {
           const img = new Image();
           img.crossOrigin = 'anonymous';
-          const t = setTimeout(() => res(), 4000);
+          const t = setTimeout(() => res(), 2500);
           img.onload = () => { clearTimeout(t); mCtx.drawImage(img, dx, dy, tileSize, tileSize); res(); };
           img.onerror = () => { clearTimeout(t); res(); };
           img.src = url;
@@ -1783,78 +1794,140 @@
 
   async function buildPhotoWithMap(record) {
     if (record.combinedFile) return record.combinedFile;
-    const photoImg = await new Promise((res) => {
-      const img = new Image();
-      const u = URL.createObjectURL(record.blob);
-      img.onload = () => { URL.revokeObjectURL(u); res(img); };
-      img.onerror = () => { URL.revokeObjectURL(u); res(null); };
-      img.src = u;
-    });
-    if (!photoImg) return record.file;
+    if (record.buildPromise) return record.buildPromise;
 
-    const pw = photoImg.naturalWidth || 1920;
-    const ph = photoImg.naturalHeight || 1080;
-    const out = document.createElement('canvas');
-    out.width = pw;
-    out.height = ph;
-    const oCtx = out.getContext('2d', { alpha: false });
-    oCtx.imageSmoothingEnabled = true;
-    oCtx.imageSmoothingQuality = 'high';
-    oCtx.drawImage(photoImg, 0, 0, pw, ph);
+    record.buildPromise = (async () => {
+      const photoImg = await new Promise((res) => {
+        const img = new Image();
+        const u = URL.createObjectURL(record.blob);
+        img.onload = () => { URL.revokeObjectURL(u); res(img); };
+        img.onerror = () => { URL.revokeObjectURL(u); res(null); };
+        img.src = u;
+      });
+      if (!photoImg) return record.file;
 
-    if (record.coords) {
-      const size = Math.max(260, Math.min(MAP_HQ_SIZE, Math.round(Math.min(pw, ph) * 0.34)));
-      const margin = Math.max(18, Math.round(Math.min(pw, ph) * 0.025));
-      const mapBlob = await renderCloseSatelliteCanvas(record.coords, MAP_HQ_SIZE, MAP_HQ_SIZE);
-      if (mapBlob) {
-        const mapImg = await new Promise((res) => {
-          const img = new Image();
-          const u = URL.createObjectURL(mapBlob);
-          img.onload = () => { URL.revokeObjectURL(u); res(img); };
-          img.onerror = () => { URL.revokeObjectURL(u); res(null); };
-          img.src = u;
-        });
-        if (mapImg) {
-          oCtx.save();
-          oCtx.globalAlpha = 0.88;
-          oCtx.drawImage(mapImg, pw - margin - size, margin, size, size);
-          oCtx.lineWidth = Math.max(3, Math.round(size * 0.01));
-          oCtx.strokeStyle = '#ffd600';
-          oCtx.strokeRect(pw - margin - size, margin, size, size);
-          oCtx.restore();
+      const pw = photoImg.naturalWidth || 1920;
+      const ph = photoImg.naturalHeight || 1080;
+      const out = document.createElement('canvas');
+      out.width = pw;
+      out.height = ph;
+      const oCtx = out.getContext('2d', { alpha: false });
+      oCtx.imageSmoothingEnabled = true;
+      oCtx.imageSmoothingQuality = 'high';
+      oCtx.drawImage(photoImg, 0, 0, pw, ph);
+
+      if (record.coords) {
+        const size = Math.max(260, Math.min(MAP_HQ_SIZE, Math.round(Math.min(pw, ph) * 0.34)));
+        const margin = Math.max(18, Math.round(Math.min(pw, ph) * 0.025));
+        const mapBlob = await renderCloseSatelliteCanvas(record.coords, MAP_HQ_SIZE, MAP_HQ_SIZE);
+        if (mapBlob) {
+          const mapImg = await new Promise((res) => {
+            const img = new Image();
+            const u = URL.createObjectURL(mapBlob);
+            img.onload = () => { URL.revokeObjectURL(u); res(img); };
+            img.onerror = () => { URL.revokeObjectURL(u); res(null); };
+            img.src = u;
+          });
+          if (mapImg) {
+            oCtx.save();
+            oCtx.globalAlpha = 0.88;
+            oCtx.drawImage(mapImg, pw - margin - size, margin, size, size);
+            oCtx.lineWidth = Math.max(3, Math.round(size * 0.01));
+            oCtx.strokeStyle = '#ffd600';
+            oCtx.strokeRect(pw - margin - size, margin, size, size);
+            oCtx.restore();
+          }
         }
       }
-    }
 
-    const blob = await new Promise((res) => out.toBlob(res, 'image/jpeg', 0.96));
-    if (!blob) return record.file;
-    record.combinedFile = new File([blob], record.name.replace(/\.jpg$/i, '_MAPA.jpg'), { type: 'image/jpeg' });
-    return record.combinedFile;
+      const blob = await new Promise((res) => out.toBlob(res, 'image/jpeg', 0.96));
+      if (!blob) return record.file;
+      record.combinedFile = new File([blob], record.name.replace(/\.jpg$/i, '_MAPA.jpg'), { type: 'image/jpeg' });
+      return record.combinedFile;
+    })().finally(() => {
+      record.buildPromise = null;
+    });
+
+    return record.buildPromise;
+  }
+
+  function buildReportSummaryText(items) {
+    return items.map((p, idx) => {
+      const parts = [
+        items.length > 1 ? `Foto ${idx + 1}:` : 'Registro:',
+        p.kmText || null,
+        p.cityText && p.cityText !== '--' ? p.cityText : null,
+        p.addrText ? `End: ${p.addrText}` : null,
+        p.dtText || null,
+        p.coordText && p.coordText !== 'Coord: --' ? p.coordText : null
+      ].filter(Boolean);
+      return parts.join(' | ');
+    }).join('\n');
+  }
+
+  function withTimeout(promise, ms, fallbackValue) {
+    let timer = null;
+    const timeoutPromise = new Promise((resolve) => {
+      timer = setTimeout(() => resolve(fallbackValue), ms);
+    });
+    return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
   }
 
   async function shareQueue() {
-    if (!state.photos.length) return;
+    if (!state.photos.length || state.sendingQueue) return;
+    state.sendingQueue = true;
+    const snapshot = [...state.photos];
+    btnZap.disabled = true;
     btnBatchSendNow.disabled = true;
-    btnBatchSendNow.textContent = 'PREPARANDO FOTOS…';
+    btnBatchSendNow.textContent = 'ENVIANDO…';
+    showToast('Preparando WhatsApp…');
 
-    const files = await Promise.all(state.photos.map((p) => buildPhotoWithMap(p)));
+    try {
+      const files = await withTimeout(
+        Promise.all(snapshot.map((p) => buildPhotoWithMap(p))),
+        3500,
+        snapshot.map((p) => p.combinedFile || p.file)
+      );
+      const summaryText = buildReportSummaryText(snapshot);
 
-    if (navigator.share && (!navigator.canShare || navigator.canShare({ files }))) {
-      try {
-        await navigator.share({ files });
-        consumeSentMemory();
-        showToast('Enviado');
-        return;
-      } catch (err) {
-        btnBatchSendNow.disabled = false;
-        renderBatchDrawer();
-        if (err?.name === 'AbortError') return;
+      if (navigator.share) {
+        const payload = (!navigator.canShare || navigator.canShare({ files }))
+          ? { files, text: summaryText }
+          : { text: summaryText };
+        try {
+          await navigator.share(payload);
+          consumeSentMemory();
+          showToast('Enviado');
+          return;
+        } catch (err) {
+          if (err?.name === 'AbortError') {
+            showToast('Envio cancelado');
+            return;
+          }
+          if (payload.files) {
+            try {
+              await navigator.share({ text: summaryText });
+              consumeSentMemory();
+              showToast('Texto enviado');
+              return;
+            } catch (err2) {
+              if (err2?.name === 'AbortError') {
+                showToast('Envio cancelado');
+                return;
+              }
+            }
+          }
+        }
       }
-    }
 
-    btnBatchSendNow.disabled = false;
-    consumeSentMemory();
-    window.open('https://wa.me/', '_blank', 'noopener');
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(summaryText)}`;
+      window.open(waUrl, '_blank', 'noopener');
+      showToast('Abrindo WhatsApp…');
+    } finally {
+      state.sendingQueue = false;
+      btnBatchSendNow.disabled = false;
+      syncMemoryUi();
+    }
   }
 
   function capturePhoto() {
@@ -1965,8 +2038,12 @@
         file: new File([blob], name, { type: 'image/jpeg' }),
         coords: snapCoords,
         kmText: kmLine || cityLine,
+        cityText: cityLine,
+        addrText: getRealAddressText(),
+        coordText: coordLine,
         dtText: dtLine,
-        combinedFile: null
+        combinedFile: null,
+        buildPromise: null
       };
       state.photos.push(record);
       savePhotoToSystem(record);
@@ -2091,8 +2168,7 @@
   btnZap.addEventListener('click', () => {
     enterFullscreen();
     if (state.photos.length) {
-      renderBatchDrawer();
-      batchDrawer.classList.add('show');
+      shareQueue();
     }
   });
 
