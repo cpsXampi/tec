@@ -34,8 +34,8 @@
   }
 
   html, body {
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    min-height: 100%;
     height: 100dvh;
     overflow: hidden;
     overscroll-behavior: none;
@@ -47,11 +47,11 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
 
-
-
   #stage {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
     background: #000;
     display: flex;
     align-items: center;
@@ -234,6 +234,8 @@
   .settings-box {
     width: 100%;
     max-width: 360px;
+    max-height: 88dvh;
+    overflow-y: auto;
     background: #0d1218;
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 16px;
@@ -280,7 +282,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-height: 55vh;
+    max-height: 45vh;
     overflow-y: auto;
   }
 
@@ -566,8 +568,6 @@
     transform: scale(0.96);
   }
 
-
-
   #perm-gate {
     display: none;
     position: fixed;
@@ -650,7 +650,6 @@
     display: none;
   }
 
-  /* Modo Mostrador de KM em tela cheia continua */
   body.km-display-mode #stage,
   body.km-display-mode #zoom-badge,
   body.km-display-mode #focus-ring,
@@ -886,13 +885,35 @@
     opacity: 0.9;
   }
 
+  @media (orientation: landscape) and (max-height: 540px) {
+    #hud {
+      bottom: calc(var(--safe-bottom) + 6px);
+      padding: 8px 12px;
+    }
+    #hud-km {
+      font-size: 18px;
+    }
+    #controls {
+      bottom: var(--safe-bottom);
+      justify-content: flex-end;
+      padding-right: 22px;
+    }
+    #btn-snap {
+      width: 64px;
+      height: 64px;
+    }
+    #btn-snap::after {
+      width: 48px;
+      height: 48px;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       transition: none !important;
       animation: none !important;
     }
   }
-
 </style>
 </head>
 <body>
@@ -1092,6 +1113,7 @@
     videoTrack: null,
     facingMode: 'environment',
     selectedDeviceId: '',
+    manualCameraSelection: false,
     cameras: [],
     preferredHighResDone: false,
     zoom: 1,
@@ -1112,19 +1134,27 @@
     cityCache: new Map(),
     kmDb: [],
     kmGrid: new Map(),
-    photos: [], // { id, name, blob, file, coords, kmText, dtText, mapBlob, mapFile, combinedBlob, combinedFile }
+    photos: [],
     db: null,
     lastTapTime: 0,
     toastTimer: 0,
     clockTimer: 0,
     geoWatchId: null,
     showRealAddress: true,
-    offroadKmMode: 'address_only', // 'nearest' | 'only_label' | 'address_only'
+    offroadKmMode: 'address_only',
     kmDisplayMode: false,
     wakeLockSentinel: null,
     noSleepAudioCtx: null,
     noSleepOsc: null
   };
+
+  function unlockScreenOrientation() {
+    try {
+      if (screen.orientation && typeof screen.orientation.unlock === 'function') {
+        screen.orientation.unlock();
+      }
+    } catch (_) {}
+  }
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -1144,7 +1174,7 @@
     return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
   }
 
-  const STEP_METERS = 5; // divisões de 5 metros (0,005 km); use 1 para precisão de 1 metro (0,001 km)
+  const STEP_METERS = 5;
 
   function quantizeKm(val, stepMeters = STEP_METERS) {
     if (!Number.isFinite(val)) return NaN;
@@ -1279,7 +1309,6 @@
     showToast('Removidas do lote de envio');
   }
 
-  /* Armazenamento direto no sistema do navegador (IndexedDB) */
   function openSystemStorage() {
     return new Promise((resolve) => {
       if (!('indexedDB' in window)) return resolve(null);
@@ -1359,7 +1388,6 @@
     syncMemoryUi();
   }
 
-  /* Duplo clique silencioso na tela: entra em tela cheia e sai no próximo duplo clique, sem exibir mensagens */
   async function toggleFullscreenByDoubleClick() {
     try {
       const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
@@ -1377,6 +1405,7 @@
           await el.webkitRequestFullscreen();
         }
       }
+      unlockScreenOrientation();
     } catch (_) {}
   }
 
@@ -1391,9 +1420,6 @@
     }
   });
 
-
-
-  /* Base local de KM por coordenada (SNVBR116SPRJ.csv) com interpolacao no eixo viario */
   const MAX_HIGHWAY_DIST_METERS = 800;
   const MAX_SEGMENT_INTERP_METERS = 2500;
   const KM_HYSTERESIS_METERS = 18;
@@ -1466,7 +1492,6 @@
       }
     }
 
-    // Ordena por KM e consolida pontos duplicados ou muito proximos (< 1m) para evitar segmentos degenerados
     rawPoints.sort((a, b) => a.km - b.km);
     const cleaned = [];
     for (const pt of rawPoints) {
@@ -1512,13 +1537,12 @@
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
 
-  // Projeta (lat, lon) no plano local em metros centrado em refLat e retorna o ponto mais proximo no segmento AB
   function projectToSegmentMeters(pLat, pLon, aLat, aLon, bLat, bLon, refLat) {
     const rad = Math.PI / 180;
     const metersPerLat = 111319.49079327358;
     const metersPerLon = metersPerLat * Math.cos(refLat * rad);
 
-    const ax = (aLon - bLon) * 0 === 0 ? (aLon - aLon) * metersPerLon : 0;
+    const ax = 0;
     const ay = 0;
     const bx = (bLon - aLon) * metersPerLon;
     const by = (bLat - aLat) * metersPerLat;
@@ -1566,7 +1590,6 @@
     let bestKm = null;
     let bestPt = null;
 
-    // 1. Avalia segmentos consecutivos (interpolacao linear ao longo do eixo)
     const testedSegments = new Set();
     for (const idx of indices) {
       if (idx + 1 >= state.kmDb.length) continue;
@@ -1587,7 +1610,6 @@
       }
     }
 
-    // 2. Avalia tambem vertices isolados como fallback seguro
     for (const idx of indices) {
       const pt = state.kmDb[idx];
       const d = distanceMeters(lat, lon, pt.lat, pt.lon);
@@ -1619,7 +1641,6 @@
     const diffMeters = Math.abs(quantized - lastAcceptedKm) * 1000;
     const acc = typeof accuracy === 'number' && Number.isFinite(accuracy) ? accuracy : 15;
 
-    // Ruido estatico de GPS parado: ignora variacoes pequenas quando o aparelho nao se moveu alem da margem
     const staticNoiseThreshold = Math.max(KM_HYSTERESIS_METERS, Math.min(35, acc * 0.65));
     if (movedMeters < staticNoiseThreshold * 0.6 && diffMeters < staticNoiseThreshold) {
       pendingCandidateKm = null;
@@ -1627,7 +1648,6 @@
       return lastAcceptedKm;
     }
 
-    // Guarda contra salto brusco espurio (ex: reflexo urbano/multipath)
     const maxExpectedJump = Math.max(KM_JUMP_GUARD_METERS, movedMeters * 1.8 + acc * 2);
     if (diffMeters > maxExpectedJump) {
       if (pendingCandidateKm !== null && Math.abs(quantized - pendingCandidateKm) * 1000 < 25) {
@@ -1706,7 +1726,7 @@
     if (!rawState) return '';
     const s = String(rawState).trim();
     if (/^[A-Za-z]{2}$/.test(s)) return s.toUpperCase();
-    const norm = s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const norm = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     return UF_MAP[norm] || s;
   }
 
@@ -1830,7 +1850,6 @@
     );
   }
 
-  /* Auto foco contínuo e foco por toque */
   function configureAutoFocus(track) {
     if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') return;
     try {
@@ -1878,7 +1897,6 @@
     } catch (_) {}
   }
 
-  /* Zoom por pinça com dois dedos */
   function setupTrackZoom(track) {
     state.hardwareZoom = false;
     state.zoomRange = null;
@@ -1950,7 +1968,6 @@
     }
   }, { passive: true });
 
-  /* Descoberta de câmeras e preferência automática pela de maior resolução */
   function scoreCameraResolution(caps, settings) {
     const wMax = caps?.width?.max || settings?.width || 0;
     const hMax = caps?.height?.max || settings?.height || 0;
@@ -2000,96 +2017,139 @@
       enriched.sort((a, b) => b.score - a.score);
       state.cameras = enriched;
 
-      if (!state.preferredHighResDone && !state.selectedDeviceId && enriched[0]?.deviceId) {
+      if (!state.preferredHighResDone && !state.manualCameraSelection && !state.selectedDeviceId && enriched[0]?.deviceId) {
         state.preferredHighResDone = true;
         state.selectedDeviceId = enriched[0].deviceId;
         if (activeId && activeId !== state.selectedDeviceId) {
           await startCamera(state.selectedDeviceId, true);
+          return;
         }
       }
       renderCameraSettingsOptions();
     } catch (_) {}
   }
 
-  /* Câmera (suporta seleção específica por deviceId e alta resolução) */
-  async function startCamera(explicitDeviceId = null, silent = false) {
-    if (typeof explicitDeviceId === 'string') {
-      state.selectedDeviceId = explicitDeviceId;
-    }
+  function stopCurrentStream() {
     if (state.stream) {
-      state.stream.getTracks().forEach((t) => t.stop());
+      state.stream.getTracks().forEach((t) => {
+        try { t.stop(); } catch (_) {}
+      });
       state.stream = null;
       state.videoTrack = null;
     }
+    video.srcObject = null;
+    video.style.transform = 'scale(1)';
+    state.zoom = 1;
+  }
+
+  async function startCamera(explicitDeviceId = null, silent = false) {
+    const targetDeviceId = typeof explicitDeviceId === 'string'
+      ? explicitDeviceId
+      : (state.manualCameraSelection ? state.selectedDeviceId : '');
+
+    stopCurrentStream();
+
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       permDesc.textContent = 'Use este link em navegador atualizado com acesso à câmera (HTTPS).';
       permGate.classList.add('show');
       return;
     }
 
-    const baseVideoConstraint = {
-      width: { ideal: 3840 },
-      height: { ideal: 2160 },
-      focusMode: { ideal: 'continuous' }
-    };
+    const attempts = [];
 
-    if (state.selectedDeviceId) {
-      baseVideoConstraint.deviceId = { exact: state.selectedDeviceId };
-    } else {
-      baseVideoConstraint.facingMode = { ideal: state.facingMode };
-    }
-
-    try {
-      state.stream = await navigator.mediaDevices.getUserMedia({
-        video: baseVideoConstraint,
+    if (targetDeviceId) {
+      attempts.push({
+        video: {
+          deviceId: { exact: targetDeviceId },
+          width: { ideal: 3840 },
+          height: { ideal: 2160 }
+        },
         audio: false
       });
-      permGate.classList.remove('show');
-    } catch (_) {
+      attempts.push({
+        video: {
+          deviceId: { ideal: targetDeviceId },
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        },
+        audio: false
+      });
+    } else {
+      attempts.push({
+        video: {
+          facingMode: { ideal: state.facingMode },
+          width: { ideal: 3840 },
+          height: { ideal: 2160 }
+        },
+        audio: false
+      });
+      attempts.push({
+        video: {
+          facingMode: state.facingMode,
+          width: { ideal: 1920 },
+          height: { ideal: 1080 }
+        },
+        audio: false
+      });
+    }
+
+    attempts.push({ video: true, audio: false });
+
+    let stream = null;
+    let lastErr = null;
+
+    for (const constraint of attempts) {
       try {
-        const fallbackConstraint = state.selectedDeviceId
-          ? { deviceId: { ideal: state.selectedDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
-          : { facingMode: { ideal: state.facingMode }, width: { ideal: 1920 }, height: { ideal: 1080 } };
-        state.stream = await navigator.mediaDevices.getUserMedia({
-          video: fallbackConstraint,
-          audio: false
-        });
-        permGate.classList.remove('show');
-      } catch (_) {
-        try {
-          state.stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
-          permGate.classList.remove('show');
-        } catch (err) {
-          permDesc.textContent = 'Permita o acesso à câmera e à localização no navegador e toque em Ativar Agora.';
-          permGate.classList.add('show');
-          showToast(err?.name === 'NotAllowedError' ? 'Permissão de câmera pendente' : 'Erro na câmera');
-          return;
-        }
+        stream = await navigator.mediaDevices.getUserMedia(constraint);
+        if (stream) break;
+      } catch (err) {
+        lastErr = err;
       }
     }
 
+    if (!stream) {
+      permDesc.textContent = 'Permita o acesso à câmera e à localização no navegador e toque em Ativar Agora.';
+      permGate.classList.add('show');
+      showToast(lastErr?.name === 'NotAllowedError' ? 'Permissão de câmera pendente' : 'Não foi possível trocar a câmera');
+      return;
+    }
+
+    permGate.classList.remove('show');
+    state.stream = stream;
     video.srcObject = state.stream;
-    await video.play().catch(() => {});
+
+    try {
+      await video.play();
+    } catch (_) {}
+
     const tracks = state.stream.getVideoTracks ? state.stream.getVideoTracks() : [];
     state.videoTrack = tracks[0] || null;
-    const actualId = state.videoTrack?.getSettings?.().deviceId;
-    if (actualId && !state.selectedDeviceId) {
+    const actualSettings = state.videoTrack?.getSettings?.() || {};
+    const actualId = actualSettings.deviceId || '';
+
+    if (actualId) {
       state.selectedDeviceId = actualId;
     }
+    if (actualSettings.facingMode) {
+      state.facingMode = actualSettings.facingMode;
+    }
+
     configureAutoFocus(state.videoTrack);
     setupTrackZoom(state.videoTrack);
     applyZoom(1);
     zoomBadge.classList.remove('show');
 
     await refreshCameraList(state.videoTrack);
+    renderCameraSettingsOptions();
 
     if (!silent) {
       const currentCam = state.cameras.find((c) => c.deviceId === actualId);
-      const w = state.videoTrack?.getSettings?.().width;
-      const h = state.videoTrack?.getSettings?.().height;
-      if (currentCam) {
-        showToast(w && h ? `${currentCam.label.split(' (')[0]} (${w}x${h})` : currentCam.label);
-      }
+      const w = actualSettings.width;
+      const h = actualSettings.height;
+      const baseName = currentCam
+        ? currentCam.label.split(' (')[0]
+        : (state.facingMode === 'user' ? 'Câmera frontal' : 'Câmera traseira');
+      showToast(w && h ? `${baseName} (${w}x${h})` : baseName);
     }
   }
 
@@ -2097,17 +2157,20 @@
     if (!settingsCamList) return;
     settingsCamList.innerHTML = '';
 
+    const activeId = state.videoTrack?.getSettings?.().deviceId || state.selectedDeviceId || '';
+
     if (state.cameras.length > 0) {
       state.cameras.forEach((cam, idx) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        const isSelected = cam.deviceId && cam.deviceId === state.selectedDeviceId;
+        const isSelected = Boolean(cam.deviceId && cam.deviceId === activeId);
         btn.className = `cam-option-btn${isSelected ? ' active' : ''}`;
         const parts = cam.label.split(' (');
         const mainTitle = parts[0] || `Câmera ${idx + 1}`;
         const resLabel = parts[1] ? parts[1].replace(/\)$/, '') : '';
         btn.innerHTML = `<span>${idx + 1}. ${mainTitle}</span><span class="cam-option-sub">${resLabel || (isSelected ? 'Ativa' : '')}</span>`;
         btn.addEventListener('click', async () => {
+          state.manualCameraSelection = true;
           state.selectedDeviceId = cam.deviceId;
           closeSettingsModal();
           await startCamera(cam.deviceId, false);
@@ -2124,10 +2187,11 @@
     modes.forEach((m) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      const isSelected = state.facingMode === m.mode && !state.selectedDeviceId;
+      const isSelected = state.facingMode === m.mode && !state.manualCameraSelection;
       btn.className = `cam-option-btn${isSelected ? ' active' : ''}`;
       btn.innerHTML = `<span>${m.title}</span><span class="cam-option-sub">${m.sub}</span>`;
       btn.addEventListener('click', async () => {
+        state.manualCameraSelection = false;
         state.selectedDeviceId = '';
         state.facingMode = m.mode;
         closeSettingsModal();
@@ -2156,11 +2220,9 @@
 
   btnStartNow.addEventListener('click', async () => {
     initGeolocation();
-    await startCamera(state.selectedDeviceId || null, false);
+    await startCamera(state.manualCameraSelection ? state.selectedDeviceId : null, false);
   });
 
-
-  /* Gera imagem de mapa tipo satélite (Esri World Imagery) marcado no ponto da foto */
   function latLonToTile(lat, lon, zoom) {
     const latRad = (lat * Math.PI) / 180;
     const n = Math.pow(2, zoom);
@@ -2305,7 +2367,6 @@
     }
   }
 
-  /* Mapa satélite bem aproximado (zoom 19) com cache offline e marcação precisa no ponto exato */
   async function renderCloseSatelliteCanvas(coords, w = 520, h = 520) {
     const mCanvas = document.createElement('canvas');
     mCanvas.width = w;
@@ -2355,7 +2416,6 @@
       const mx = Math.round(w / 2);
       const my = Math.round(h / 2);
 
-      // Círculo e mira bem destacados sobre o ponto exato
       mCtx.save();
       mCtx.beginPath();
       mCtx.arc(mx, my, 42, 0, Math.PI * 2);
@@ -2393,12 +2453,9 @@
       mCtx.restore();
     }
 
-
-
     return new Promise((resolve) => mCanvas.toBlob(resolve, 'image/jpeg', 0.94));
   }
 
-  /* Embute o mapa de localização aproximado diretamente na mesma foto (canto superior direito), preservando a nitidez da foto */
   async function buildPhotoWithEmbeddedMapFile(record) {
     if (record.combinedBlob && record.combinedFile) return record.combinedFile;
     const photoImg = await loadImageFromBlob(record.blob);
@@ -2414,7 +2471,6 @@
     outCtx.imageSmoothingEnabled = true;
     outCtx.imageSmoothingQuality = 'high';
 
-    // Foto principal em alta resolução e nitidez total
     outCtx.drawImage(photoImg, 0, 0, pw, ph);
 
     if (record.coords && typeof record.coords.lat === 'number' && typeof record.coords.lon === 'number') {
@@ -2470,7 +2526,6 @@
     return record.combinedFile;
   }
 
-  /* Envia cada foto já com o mapa aproximado marcado embutido exclusivamente via WhatsApp */
   async function shareFilesToWhatsApp(items) {
     if (!items || !items.length) return;
     showToast('Preparando envio pelo WhatsApp…');
@@ -2496,7 +2551,6 @@
     window.open('https://wa.me/', '_blank', 'noopener');
   }
 
-  /* Captura foto e salva direto no sistema */
   function capturePhoto() {
     if (state.photos.length >= MAX_PHOTOS) {
       showToast(`Limite de ${MAX_PHOTOS} fotos na memória`);
@@ -2516,7 +2570,6 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    // Captura em alta definição preservando o enquadramento com zoom dos dedos
     if (!state.hardwareZoom && state.zoom > 1) {
       const cropW = vw / state.zoom;
       const cropH = vh / state.zoom;
@@ -2669,7 +2722,6 @@
       }
     } catch (_) {}
 
-    // Fallback silencioso de audio para manter a tela ativa em navegadores sem suporte a Wake Lock
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (AudioCtx && !state.noSleepAudioCtx) {
@@ -2721,14 +2773,19 @@
   async function enterFullScreenNow() {
     try {
       const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-      if (fsEl) return true;
+      if (fsEl) {
+        unlockScreenOrientation();
+        return true;
+      }
       const el = document.documentElement;
       if (el.requestFullscreen) {
         await el.requestFullscreen({ navigationUI: 'hide' }).catch(() => el.requestFullscreen());
+        unlockScreenOrientation();
         return true;
       }
       if (el.webkitRequestFullscreen) {
         await el.webkitRequestFullscreen();
+        unlockScreenOrientation();
         return true;
       }
     } catch (_) {}
@@ -2830,7 +2887,6 @@
     setKmDisplayMode(false);
   });
 
-  // Garante fullscreen e tela ativa em qualquer toque quando estiver no modo mostrador
   document.addEventListener('pointerdown', (ev) => {
     if (!state.kmDisplayMode) return;
     if (ev.target.closest('button, #settings-modal, #perm-gate')) return;
@@ -2839,12 +2895,20 @@
   }, { passive: true });
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && state.kmDisplayMode) {
-      requestKeepScreenAwake();
-      enterFullScreenNow();
-      initGeolocation();
-      renderHud();
+    if (document.visibilityState === 'visible') {
+      unlockScreenOrientation();
+      if (state.kmDisplayMode) {
+        requestKeepScreenAwake();
+        enterFullScreenNow();
+        initGeolocation();
+        renderHud();
+      }
     }
+  });
+
+  window.addEventListener('orientationchange', () => {
+    unlockScreenOrientation();
+    renderHud();
   });
 
   window.addEventListener('pagehide', () => {
@@ -2857,7 +2921,6 @@
     if (state.db) state.db.close();
   });
 
-  /* Ícone discreto de download para salvar na tela inicial */
   const btnInstallIcon = $('btn-install-icon');
   let deferredInstallPrompt = null;
 
@@ -2875,8 +2938,8 @@
       short_name: 'KM Report',
       start_url: window.location.href,
       scope: './',
-      display: 'fullscreen',
-      orientation: 'portrait',
+      display: 'standalone',
+      orientation: 'any',
       background_color: '#06080a',
       theme_color: '#06080a',
       icons: [
@@ -2922,7 +2985,7 @@
     }
   });
 
-
+  unlockScreenOrientation();
   setupAppManifest();
   syncInstallIconVisibility();
   renderHud();
