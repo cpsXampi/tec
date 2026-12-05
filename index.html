@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
-<title>KM • GPS • Arte 3D Sondagem</title>
+<title>KM • GPS • Edição 3D Defensa & Sondagem</title>
 <style>
   :root {
     --bg: #000000;
@@ -295,7 +295,7 @@
     left: 50%;
     top: calc(var(--safe-top) + 52px);
     transform: translate(-50%, -6px);
-    z-index: 50;
+    z-index: 60;
     pointer-events: none;
     background: rgba(15, 17, 22, 0.96);
     border: 1px solid rgba(255, 255, 255, 0.24);
@@ -311,7 +311,7 @@
 
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  /* EDITOR 3D EM TELA CHEIA */
+  /* EDITOR COMPLETO 3D EM TELA CHEIA */
   #fullscreen-editor {
     display: none;
     position: fixed;
@@ -343,34 +343,35 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
+    flex-wrap: wrap;
     pointer-events: none;
   }
 
   #ed-top-bar > * { pointer-events: auto; }
 
   .ed-chip {
-    height: 34px;
-    padding: 0 11px;
+    height: 32px;
+    padding: 0 10px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(10, 12, 16, 0.82);
+    background: rgba(10, 12, 16, 0.84);
     color: #fff;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 800;
     cursor: pointer;
     white-space: nowrap;
   }
 
   .ed-chip.active-tool {
-    border-color: var(--warn);
-    background: rgba(249, 115, 22, 0.28);
-    color: #fed7aa;
+    border-color: var(--acc);
+    background: rgba(255, 214, 0, 0.24);
+    color: var(--acc);
   }
 
   .ed-chip.danger {
     border-color: rgba(239, 68, 68, 0.5);
-    background: rgba(127, 29, 29, 0.75);
+    background: rgba(127, 29, 29, 0.78);
     color: #fecaca;
   }
 
@@ -382,11 +383,44 @@
     z-index: 32;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
     pointer-events: none;
   }
 
   #ed-bottom-bar > * { pointer-events: auto; }
+
+  .sliders-panel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: rgba(10, 12, 16, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 14px;
+    padding: 6px 10px;
+  }
+
+  .slider-box {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #e2e8f0;
+  }
+
+  .slider-label span:last-child { color: var(--acc); }
+
+  input[type="range"] {
+    width: 100%;
+    height: 18px;
+    accent-color: var(--acc);
+    cursor: pointer;
+  }
 
   .status-switcher {
     display: grid;
@@ -399,12 +433,12 @@
   }
 
   .status-btn {
-    height: 32px;
+    height: 30px;
     border: none;
     border-radius: 999px;
     background: transparent;
     color: #cbd5e1;
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 800;
     cursor: pointer;
   }
@@ -426,25 +460,75 @@
   }
 
   #btn-ed-save {
-    height: 42px;
+    height: 40px;
     border-radius: 999px;
     border: 1px solid rgba(255, 214, 0, 0.65);
-    background: rgba(14, 16, 20, 0.88);
+    background: rgba(14, 16, 20, 0.9);
     color: var(--acc);
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 900;
     cursor: pointer;
   }
 
   #btn-ed-zap {
-    height: 42px;
+    height: 40px;
     border-radius: 999px;
     border: none;
     background: var(--wa);
     color: #052e16;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 900;
     cursor: pointer;
+  }
+
+  /* MODAL DE TEXTO LIVRE */
+  #text-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgba(0, 0, 0, 0.82);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  #text-modal.show { display: flex; }
+
+  .text-modal-box {
+    width: 100%;
+    max-width: 360px;
+    background: #12151c;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .text-modal-box label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--acc);
+  }
+
+  #note-input {
+    width: 100%;
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: #090b0f;
+    color: #fff;
+    padding: 0 12px;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .text-modal-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
   }
 
   #drawer, #perm-gate {
@@ -588,7 +672,7 @@
     </button>
   </div>
 
-  <button id="btn-snap" type="button" aria-label="Fotografar para arte 3D"></button>
+  <button id="btn-snap" type="button" aria-label="Fotografar para edição 3D"></button>
 
   <div class="right-slot">
     <button id="btn-zap" type="button" disabled>
@@ -605,13 +689,24 @@
   <canvas id="editor-canvas"></canvas>
   <div id="ed-top-bar">
     <button id="btn-ed-cancel" type="button" class="ed-chip">Voltar</button>
-    <div style="display:flex;gap:6px;">
+    <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;">
       <button id="btn-ed-pin" type="button" class="ed-chip">+ Sondagem</button>
+      <button id="btn-ed-text" type="button" class="ed-chip">+ Texto</button>
       <button id="btn-ed-undo" type="button" class="ed-chip">Desfazer</button>
       <button id="btn-ed-clear" type="button" class="ed-chip danger">Limpar</button>
     </div>
   </div>
   <div id="ed-bottom-bar">
+    <div class="sliders-panel">
+      <div class="slider-box">
+        <div class="slider-label"><span>LARGURA</span><span id="lbl-width">100%</span></div>
+        <input id="rng-width" type="range" min="45" max="180" value="100">
+      </div>
+      <div class="slider-box">
+        <div class="slider-label"><span>ÂNGULO</span><span id="lbl-angle">0°</span></div>
+        <input id="rng-angle" type="range" min="-35" max="35" value="0">
+      </div>
+    </div>
     <div id="status-switcher" class="status-switcher">
       <button type="button" class="status-btn active-survey" data-status="survey">Sondagem Fibra</button>
       <button type="button" class="status-btn" data-status="cleared">Liberado s/ Fibra</button>
@@ -619,6 +714,17 @@
     <div class="ed-action-row">
       <button id="btn-ed-save" type="button">SALVAR ARTE</button>
       <button id="btn-ed-zap" type="button">ENVIAR NO WHATSAPP</button>
+    </div>
+  </div>
+</div>
+
+<div id="text-modal">
+  <div class="text-modal-box">
+    <label for="note-input">Escrever anotação na imagem (toque na foto para posicionar)</label>
+    <input id="note-input" type="text" maxlength="70" placeholder="Ex.: Sondar a cada 4m • Fibra no talude">
+    <div class="text-modal-btns">
+      <button id="btn-note-cancel" type="button" class="ed-chip" style="height:38px;">Cancelar</button>
+      <button id="btn-note-ok" type="button" class="ed-chip active-tool" style="height:38px;">Posicionando</button>
     </div>
   </div>
 </div>
@@ -637,7 +743,7 @@
 <div id="perm-gate">
   <div class="perm-box">
     <div style="font-size:14px;font-weight:900;color:var(--acc);">Ativar Câmera e GPS</div>
-    <p style="font-size:12px;color:var(--muted);margin-top:6px;">Libere câmera e localização para registrar KM, GPS e desenhar a implantação em 3D.</p>
+    <p style="font-size:12px;color:var(--muted);margin-top:6px;">Libere câmera e localização para registrar KM, GPS e editar a defensa em 3D.</p>
     <button id="btn-start-now" type="button">ATIVAR AGORA</button>
   </div>
 </div>
@@ -675,11 +781,20 @@
     editorCanvas: $('editor-canvas'),
     btnEdCancel: $('btn-ed-cancel'),
     btnEdPin: $('btn-ed-pin'),
+    btnEdText: $('btn-ed-text'),
     btnEdUndo: $('btn-ed-undo'),
     btnEdClear: $('btn-ed-clear'),
+    rngWidth: $('rng-width'),
+    rngAngle: $('rng-angle'),
+    lblWidth: $('lbl-width'),
+    lblAngle: $('lbl-angle'),
     statusSwitcher: $('status-switcher'),
     btnEdSave: $('btn-ed-save'),
     btnEdZap: $('btn-ed-zap'),
+    textModal: $('text-modal'),
+    noteInput: $('note-input'),
+    btnNoteCancel: $('btn-note-cancel'),
+    btnNoteOk: $('btn-note-ok'),
     drawer: $('drawer'),
     drawerCount: $('drawer-count'),
     drawerGrid: $('drawer-grid'),
@@ -701,28 +816,45 @@
     lastThumbUrl: '',
     toastTimer: 0,
     sending: false,
-    // Editor 3D em tela cheia
+    // Editor 3D completo em tela cheia
     activeRecord: null,
     baseImage: null,
     drawBox: null,
     strokes: [],
     pins: [],
+    texts: [],
     activeStroke: null,
     isDrawing: false,
-    pinMode: false,
+    toolMode: 'draw', // 'draw' | 'pin' | 'text'
+    pendingText: '',
+    widthScale: 1.0,
+    angleDeg: 0,
     surveyStatus: 'survey' // 'survey' | 'cleared'
   };
 
   // =========================================================================
-  // MOTOR DE ARTE 3D (PERSPECTIVA DE PROFUNDIDADE NA FOTO DA RODOVIA)
-  // Pontos mais abaixo na foto (y maior) ficam maiores/mais próximos;
-  // pontos mais acima (y menor) reduzem proporcionalmente para simular 3D.
+  // MOTOR DE ARTE 3D COM AJUSTE DE LARGURA, ÂNGULO, SONDAGEM E TEXTO LIVRE
   // =========================================================================
   const Arte3D = {
     depthFactor(y, box) {
       if (!box || !box.dh) return 1;
       const t = Math.min(1, Math.max(0, (y - box.dy) / box.dh));
-      return 0.42 + t * 0.88; // ~0.42 ao fundo até ~1.30 em primeiro plano
+      return 0.42 + t * 0.88;
+    },
+
+    rotatePoints(pts, pivot, angleDeg) {
+      if (!angleDeg || !pts.length) return pts;
+      const rad = angleDeg * RAD;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      return pts.map((p) => {
+        const dx = p.x - pivot.x;
+        const dy = p.y - pivot.y;
+        return {
+          x: pivot.x + dx * cos - dy * sin,
+          y: pivot.y + dx * sin + dy * cos
+        };
+      });
     },
 
     resamplePath(pts, minStep = 8) {
@@ -744,36 +876,42 @@
       return out;
     },
 
-    draw3DGuardrail(ctx, rawPoints, box, refPx = 1000) {
-      const pts = this.resamplePath(rawPoints, Math.max(5, refPx * 0.008));
+    draw3DGuardrail(ctx, strokeObj, box, refPx = 1000) {
+      const rawPts = Array.isArray(strokeObj) ? strokeObj : (strokeObj?.points || []);
+      const wFactor = Array.isArray(strokeObj) ? state.widthScale : (strokeObj?.widthScale ?? state.widthScale);
+      const angDeg = Array.isArray(strokeObj) ? state.angleDeg : (strokeObj?.angleDeg ?? state.angleDeg);
+
+      const pts = this.resamplePath(rawPts, Math.max(5, refPx * 0.008));
       if (pts.length < 2) return;
 
-      const baseUnit = Math.max(6, refPx * 0.0095);
+      const pivot = pts[Math.floor(pts.length * 0.5)];
+      const rotPts = this.rotatePoints(pts, pivot, angDeg);
+      const baseUnit = Math.max(5.5, refPx * 0.0092 * wFactor);
 
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      // 1. Sombra de profundidade 3D projetada no solo
-      for (let i = 1; i < pts.length; i++) {
-        const a = pts[i - 1];
-        const b = pts[i];
+      // Sombra de profundidade 3D no solo
+      for (let i = 1; i < rotPts.length; i++) {
+        const a = rotPts[i - 1];
+        const b = rotPts[i];
         const df = this.depthFactor((a.y + b.y) * 0.5, box);
         const h = baseUnit * df;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y + h * 0.65);
         ctx.lineTo(b.x, b.y + h * 0.65);
         ctx.strokeStyle = 'rgba(0, 0, 0, 0.36)';
-        ctx.lineWidth = Math.max(3, h * 0.45);
+        ctx.lineWidth = Math.max(2.5, h * 0.44);
         ctx.stroke();
       }
 
-      // 2. Postes verticais em perspectiva 3D
+      // Postes em perspectiva 3D
       let postDist = 0;
-      const drawPostAt = (pt) => {
+      const drawPost = (pt) => {
         const df = this.depthFactor(pt.y, box);
         const h = baseUnit * df;
-        const pw = Math.max(2.5, h * 0.28);
+        const pw = Math.max(2.2, h * 0.28);
         const ph = h * 1.25;
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(pt.x - pw * 0.65, pt.y - ph * 0.35, pw * 1.3, ph * 1.12);
@@ -781,23 +919,23 @@
         ctx.fillRect(pt.x - pw * 0.4, pt.y - ph * 0.28, pw * 0.8, ph * 0.96);
       };
 
-      drawPostAt(pts[0]);
-      for (let i = 1; i < pts.length; i++) {
-        const df = this.depthFactor(pts[i].y, box);
+      drawPost(rotPts[0]);
+      for (let i = 1; i < rotPts.length; i++) {
+        const df = this.depthFactor(rotPts[i].y, box);
         const spacing = Math.max(14, baseUnit * 2.4 * df);
-        postDist += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-        if (postDist >= spacing || i === pts.length - 1) {
+        postDist += Math.hypot(rotPts[i].x - rotPts[i - 1].x, rotPts[i].y - rotPts[i - 1].y);
+        if (postDist >= spacing || i === rotPts.length - 1) {
           postDist = 0;
-          drawPostAt(pts[i]);
+          drawPost(rotPts[i]);
         }
       }
 
-      // 3. Segmentos da lâmina metálica galvanizada com variação 3D de espessura
-      for (let i = 1; i < pts.length; i++) {
-        const a = pts[i - 1];
-        const b = pts[i];
+      // Fita metálica 3D com crista e calha
+      for (let i = 1; i < rotPts.length; i++) {
+        const a = rotPts[i - 1];
+        const b = rotPts[i];
         const df = this.depthFactor((a.y + b.y) * 0.5, box);
-        const railW = Math.max(5.5, baseUnit * 0.78 * df);
+        const railW = Math.max(5, baseUnit * 0.78 * df);
 
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
@@ -813,7 +951,6 @@
         ctx.lineWidth = railW;
         ctx.stroke();
 
-        // Filete superior claro + inferior escuro (relevo 3D do perfil metálico)
         const crestDy = -railW * 0.24;
         const troughDy = railW * 0.24;
 
@@ -832,7 +969,7 @@
         ctx.stroke();
       }
 
-      // 4. Rótulos INÍCIO e FIM do trecho
+      // Marcadores INÍCIO e FIM
       const drawBadge = (pt, text, color) => {
         const df = this.depthFactor(pt.y, box);
         const fontSize = Math.max(9, Math.round(baseUnit * 0.85 * Math.min(1.25, Math.max(0.85, df))));
@@ -863,8 +1000,8 @@
         ctx.restore();
       };
 
-      drawBadge(pts[0], 'INÍCIO', '#ffd600');
-      drawBadge(pts[pts.length - 1], 'FIM', '#38bdf8');
+      drawBadge(rotPts[0], 'INÍCIO', '#ffd600');
+      drawBadge(rotPts[rotPts.length - 1], 'FIM', '#38bdf8');
       ctx.restore();
     },
 
@@ -903,23 +1040,51 @@
       ctx.restore();
     },
 
+    drawCustomTexts(ctx, texts, refPx = 1000) {
+      if (!Array.isArray(texts) || !texts.length) return;
+      const font = Math.max(11, Math.round(refPx * 0.015));
+
+      ctx.save();
+      ctx.font = `800 ${font}px sans-serif`;
+      texts.forEach((item) => {
+        if (!item?.text) return;
+        const tw = ctx.measureText(item.text).width;
+        const bw = tw + font * 0.9;
+        const bh = font + font * 0.6;
+        const bx = Math.min(ctx.canvas.width - bw - 6, Math.max(6, item.x - bw * 0.5));
+        const by = Math.min(ctx.canvas.height - bh - 6, Math.max(6, item.y - bh * 0.5));
+
+        ctx.fillStyle = 'rgba(10, 12, 16, 0.9)';
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.strokeStyle = '#ffd600';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(bx, by, bw, bh);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(item.text, bx + font * 0.45, by + bh * 0.5);
+      });
+      ctx.restore();
+    },
+
     buildShareMessage(records) {
       return records.map((r, idx) => {
         const prefix = records.length > 1 ? `ARTE ${idx + 1}: ` : '';
         const statusTxt = r.surveyStatus === 'cleared'
           ? 'LIBERADO SEM RESSALVAS (Sem fibra óptica no traçado)'
-          : 'AGUARDANDO SONDAGEM DE FIBRA ÓPTICA (Não liberar cravação sem checar)';
+          : 'AGUARDANDO SONDAGEM DE FIBRA ÓPTICA (Conferir antes da implantação)';
+        const notesLine = r.notesList?.length ? `\nAnotações: ${r.notesList.join(' | ')}` : '';
         return [
           `${prefix}IMPLANTAÇÃO • ${r.kmText}`,
           `GPS: ${r.coordText} | Data/Hora: ${r.dtText}`,
-          `Status: ${statusTxt} | Pontos sondagem: ${r.pinCount}`
+          `Status: ${statusTxt} | Sondagens: ${r.pinCount} | Largura: ${r.widthPct}% | Ângulo: ${r.angleDeg}°${notesLine}`
         ].join('\n');
       }).join('\n\n');
     }
   };
 
   // =========================================================================
-  // TELA CHEIA, GPS, KM & CÂMERA
+  // GPS, KM, CÂMERA & FILA
   // =========================================================================
   const pad2 = (n) => String(n).padStart(2, '0');
   const formatDateTime = (d = new Date()) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
@@ -1130,15 +1295,32 @@
     return { dx: (cw - dw) * 0.5, dy: (ch - dh) * 0.5, dw, dh, scale };
   }
 
+  function syncSlidersUi() {
+    els.rngWidth.value = String(Math.round(state.widthScale * 100));
+    els.lblWidth.textContent = `${Math.round(state.widthScale * 100)}%`;
+    els.rngAngle.value = String(state.angleDeg);
+    els.lblAngle.textContent = `${state.angleDeg}°`;
+  }
+
+  function setToolMode(mode) {
+    state.toolMode = mode;
+    els.btnEdPin.classList.toggle('active-tool', mode === 'pin');
+    els.btnEdText.classList.toggle('active-tool', mode === 'text');
+  }
+
   function openEditor(dataUrl, meta) {
     enterFullScreen();
     state.activeRecord = meta;
     state.strokes = [];
     state.pins = [];
+    state.texts = [];
     state.activeStroke = null;
     state.isDrawing = false;
-    state.pinMode = false;
-    els.btnEdPin.classList.remove('active-tool');
+    state.widthScale = 1.0;
+    state.angleDeg = 0;
+    state.pendingText = '';
+    setToolMode('draw');
+    syncSlidersUi();
     state.surveyStatus = meta.surveyStatus || 'survey';
     syncStatusUi();
 
@@ -1178,6 +1360,7 @@
     for (const s of state.strokes) Arte3D.draw3DGuardrail(ctx, s, box, ref);
     if (state.activeStroke) Arte3D.draw3DGuardrail(ctx, state.activeStroke, box, ref);
     Arte3D.drawPins(ctx, state.pins, ref);
+    Arte3D.drawCustomTexts(ctx, state.texts, ref);
   }
 
   function getEditorPoint(clientX, clientY) {
@@ -1205,15 +1388,29 @@
     const ref = Math.min(natW, natH);
 
     for (const s of state.strokes) {
-      const mapped = s.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
-      Arte3D.draw3DGuardrail(ctx, mapped, fullBox, ref);
+      const pts = Array.isArray(s) ? s : s.points;
+      const mapped = pts.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
+      Arte3D.draw3DGuardrail(ctx, {
+        points: mapped,
+        widthScale: Array.isArray(s) ? state.widthScale : s.widthScale,
+        angleDeg: Array.isArray(s) ? state.angleDeg : s.angleDeg
+      }, fullBox, ref);
     }
+
     if (state.pins.length) {
       const mappedPins = state.pins.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
       Arte3D.drawPins(ctx, mappedPins, ref);
     }
 
-    // Faixa de status de sondagem / liberação no topo da arte
+    if (state.texts.length) {
+      const mappedTexts = state.texts.map((t) => ({
+        text: t.text,
+        x: (t.x - box.dx) * sx,
+        y: (t.y - box.dy) * sy
+      }));
+      Arte3D.drawCustomTexts(ctx, mappedTexts, ref);
+    }
+
     const tagText = state.surveyStatus === 'cleared'
       ? 'LIBERADO SEM RESSALVAS • SEM FIBRA NO TRAÇADO'
       : 'SONDAGEM FIBRA PRÉVIA • CONFERIR ANTES DA IMPLANTAÇÃO';
@@ -1250,7 +1447,10 @@
       dtText: state.activeRecord.dtText,
       coordText: state.activeRecord.coordText,
       surveyStatus: state.surveyStatus,
-      pinCount: state.pins.length
+      pinCount: state.pins.length,
+      widthPct: Math.round(state.widthScale * 100),
+      angleDeg: state.angleDeg,
+      notesList: state.texts.map((t) => t.text).filter(Boolean)
     };
 
     const idx = state.items.findIndex((x) => x.id === rec.id);
@@ -1411,13 +1611,49 @@
   });
 
   els.btnEdPin.addEventListener('click', () => {
-    state.pinMode = !state.pinMode;
-    els.btnEdPin.classList.toggle('active-tool', state.pinMode);
-    showToast(state.pinMode ? 'Toque para marcar sondagem' : 'Modo desenho 3D');
+    setToolMode(state.toolMode === 'pin' ? 'draw' : 'pin');
+    showToast(state.toolMode === 'pin' ? 'Toque para marcar sondagem' : 'Modo desenho 3D');
+  });
+
+  els.btnEdText.addEventListener('click', () => {
+    els.noteInput.value = state.pendingText || '';
+    els.textModal.classList.add('show');
+    setTimeout(() => els.noteInput.focus(), 60);
+  });
+
+  els.btnNoteCancel.addEventListener('click', () => {
+    els.textModal.classList.remove('show');
+    if (state.toolMode === 'text') setToolMode('draw');
+  });
+
+  els.btnNoteOk.addEventListener('click', () => {
+    const val = els.noteInput.value.trim();
+    els.textModal.classList.remove('show');
+    if (!val) {
+      setToolMode('draw');
+      return;
+    }
+    state.pendingText = val;
+    setToolMode('text');
+    showToast('Toque na foto para colocar o texto');
+  });
+
+  els.rngWidth.addEventListener('input', () => {
+    const pct = Number(els.rngWidth.value) || 100;
+    state.widthScale = pct / 100;
+    els.lblWidth.textContent = `${pct}%`;
+    renderEditor();
+  });
+
+  els.rngAngle.addEventListener('input', () => {
+    state.angleDeg = Number(els.rngAngle.value) || 0;
+    els.lblAngle.textContent = `${state.angleDeg}°`;
+    renderEditor();
   });
 
   els.btnEdUndo.addEventListener('click', () => {
-    if (state.pins.length) state.pins.pop();
+    if (state.texts.length) state.texts.pop();
+    else if (state.pins.length) state.pins.pop();
     else if (state.strokes.length) state.strokes.pop();
     renderEditor();
   });
@@ -1425,7 +1661,11 @@
   els.btnEdClear.addEventListener('click', () => {
     state.strokes = [];
     state.pins = [];
+    state.texts = [];
     state.activeStroke = null;
+    state.widthScale = 1.0;
+    state.angleDeg = 0;
+    syncSlidersUi();
     renderEditor();
   });
 
@@ -1445,28 +1685,45 @@
   els.editorCanvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     const pt = getEditorPoint(e.clientX, e.clientY);
-    if (state.pinMode) {
+
+    if (state.toolMode === 'pin') {
       state.pins.push(pt);
       renderEditor();
       return;
     }
+
+    if (state.toolMode === 'text') {
+      const txt = state.pendingText.trim();
+      if (txt) {
+        state.texts.push({ x: pt.x, y: pt.y, text: txt });
+        state.pendingText = '';
+        setToolMode('draw');
+        renderEditor();
+      }
+      return;
+    }
+
     els.editorCanvas.setPointerCapture?.(e.pointerId);
     state.isDrawing = true;
-    state.activeStroke = [pt];
+    state.activeStroke = {
+      points: [pt],
+      widthScale: state.widthScale,
+      angleDeg: state.angleDeg
+    };
     renderEditor();
   });
 
   els.editorCanvas.addEventListener('pointermove', (e) => {
-    if (state.pinMode || !state.isDrawing || !state.activeStroke) return;
+    if (state.toolMode !== 'draw' || !state.isDrawing || !state.activeStroke) return;
     e.preventDefault();
-    state.activeStroke.push(getEditorPoint(e.clientX, e.clientY));
+    state.activeStroke.points.push(getEditorPoint(e.clientX, e.clientY));
     renderEditor();
   });
 
   const endDraw = () => {
-    if (state.pinMode || !state.isDrawing) return;
+    if (state.toolMode !== 'draw' || !state.isDrawing) return;
     state.isDrawing = false;
-    if (state.activeStroke && state.activeStroke.length >= 2) {
+    if (state.activeStroke && state.activeStroke.points.length >= 2) {
       state.strokes.push(state.activeStroke);
     }
     state.activeStroke = null;
