@@ -7,16 +7,18 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
-<title>KM • GPS • Arte 3D Autenticada SHA-256</title>
+<title>KM • GPS • Defesa 3D &amp; Integridade SHA-256</title>
 <style>
   :root {
     --bg: #000000;
+    --panel: rgba(12, 14, 19, 0.9);
     --border: rgba(255, 255, 255, 0.16);
     --acc: #ffd600;
     --wa: #25d366;
     --ok: #22c55e;
     --warn: #f97316;
     --danger: #ef4444;
+    --info: #38bdf8;
     --text: #ffffff;
     --muted: #cbd5e1;
     --safe-top: max(12px, env(safe-area-inset-top));
@@ -62,7 +64,7 @@
     position: fixed;
     top: 0; left: 0; right: 0;
     height: calc(var(--safe-top) + 74px);
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.84), transparent);
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85), transparent);
     z-index: 10;
     pointer-events: none;
   }
@@ -71,7 +73,7 @@
     position: fixed;
     left: 0; right: 0; bottom: 0;
     height: calc(var(--safe-bottom) + 215px);
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.44) 60%, transparent);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.45) 60%, transparent);
     z-index: 9;
     pointer-events: none;
   }
@@ -95,7 +97,7 @@
     height: 38px;
     padding: 0 13px;
     border-radius: 999px;
-    background: rgba(14, 15, 19, 0.85);
+    background: var(--panel);
     border: 1px solid var(--border);
     color: #fff;
     font-size: 11px;
@@ -108,7 +110,7 @@
     height: 38px;
     padding: 0 12px;
     border-radius: 999px;
-    background: rgba(14, 15, 19, 0.85);
+    background: var(--panel);
     border: 1px solid var(--border);
     color: var(--muted);
     font-size: 10.5px;
@@ -128,7 +130,7 @@
     bottom: calc(var(--safe-bottom) + 102px);
     z-index: 11;
     pointer-events: none;
-    background: rgba(10, 11, 14, 0.86);
+    background: rgba(10, 11, 14, 0.88);
     border: 1px solid var(--border);
     border-radius: 16px;
     padding: 9px 13px;
@@ -192,7 +194,7 @@
     height: 50px;
     border-radius: 15px;
     border: 1.5px solid rgba(255, 255, 255, 0.32);
-    background: rgba(18, 20, 24, 0.88);
+    background: rgba(18, 20, 24, 0.9);
     color: #e2e8f0;
     overflow: hidden;
     cursor: pointer;
@@ -311,7 +313,7 @@
 
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  /* EDITOR COMPLETO 3D EM TELA CHEIA */
+  /* EDITOR 3D EM TELA CHEIA */
   #fullscreen-editor {
     display: none;
     position: fixed;
@@ -355,7 +357,7 @@
     padding: 0 10px;
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.22);
-    background: rgba(10, 12, 16, 0.84);
+    background: rgba(10, 12, 16, 0.86);
     color: #fff;
     font-size: 10px;
     font-weight: 800;
@@ -371,7 +373,7 @@
 
   .ed-chip.danger {
     border-color: rgba(239, 68, 68, 0.5);
-    background: rgba(127, 29, 29, 0.78);
+    background: rgba(127, 29, 29, 0.82);
     color: #fecaca;
   }
 
@@ -393,7 +395,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    background: rgba(10, 12, 16, 0.86);
+    background: rgba(10, 12, 16, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 14px;
     padding: 6px 10px;
@@ -422,7 +424,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 6px;
-    background: rgba(10, 12, 16, 0.84);
+    background: rgba(10, 12, 16, 0.86);
     border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 999px;
     padding: 3px;
@@ -452,7 +454,7 @@
     height: 40px;
     border-radius: 999px;
     border: 1px solid rgba(255, 214, 0, 0.65);
-    background: rgba(14, 16, 20, 0.9);
+    background: rgba(14, 16, 20, 0.92);
     color: var(--acc);
     font-size: 11px;
     font-weight: 900;
@@ -470,7 +472,7 @@
     cursor: pointer;
   }
 
-  /* MODAL TEXTO LIVRE */
+  /* MODAL DE TEXTO LIVRE */
   #text-modal {
     display: none;
     position: fixed;
@@ -510,13 +512,30 @@
     outline: none;
   }
 
+  .quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .quick-chip {
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
   .text-modal-btns {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
 
-  /* GAVETA & VERIFICADOR DE INTEGRIDADE */
+  /* GAVETA & AUDITORIA SHA-256 */
   #drawer, #perm-gate {
     display: none;
     position: fixed;
@@ -534,7 +553,7 @@
   .drawer-box, .perm-box {
     width: 100%;
     max-width: 480px;
-    max-height: 84dvh;
+    max-height: 85dvh;
     overflow-y: auto;
     background: #111318;
     border: 1px solid var(--border);
@@ -553,37 +572,50 @@
 
   .drawer-title { font-size: 14px; font-weight: 900; color: var(--acc); }
 
-  .verify-bar {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
+  .audit-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+    margin-bottom: 10px;
   }
 
   #btn-verify-file {
-    flex: 1;
     height: 36px;
     border-radius: 999px;
-    border: 1px solid rgba(56, 189, 248, 0.5);
-    background: rgba(14, 116, 144, 0.25);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    background: rgba(14, 116, 144, 0.28);
     color: #bae6fd;
-    font-size: 11px;
+    font-size: 10.5px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  #btn-copy-ledger {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 214, 0, 0.45);
+    background: rgba(255, 214, 0, 0.14);
+    color: var(--acc);
+    font-size: 10.5px;
     font-weight: 800;
     cursor: pointer;
   }
 
   #verify-result {
     margin-bottom: 10px;
-    padding: 8px 10px;
+    padding: 9px 11px;
     border-radius: 12px;
     font-size: 11px;
     font-weight: 700;
     display: none;
     word-break: break-all;
+    line-height: 1.35;
   }
 
   #verify-result.show { display: block; }
-  #verify-result.match { background: rgba(20, 83, 45, 0.75); border: 1px solid #4ade80; color: #dcfce7; }
-  #verify-result.mismatch { background: rgba(127, 29, 29, 0.78); border: 1px solid #f87171; color: #fee2e2; }
+  #verify-result.match { background: rgba(20, 83, 45, 0.78); border: 1px solid #4ade80; color: #dcfce7; }
+  #verify-result.mismatch { background: rgba(127, 29, 29, 0.8); border: 1px solid #f87171; color: #fee2e2; }
 
   .drawer-grid {
     display: grid;
@@ -679,7 +711,7 @@
 
 <footer id="controls">
   <div class="left-slot">
-    <button id="btn-queue" type="button" aria-label="Artes na fila e conferência">
+    <button id="btn-queue" type="button" aria-label="Fila e auditoria SHA-256">
       <img id="queue-thumb" alt="Última arte">
       <svg viewBox="0 0 24 24">
         <rect x="3" y="4" width="18" height="16" rx="3"/>
@@ -738,8 +770,14 @@
 
 <div id="text-modal">
   <div class="text-modal-box">
-    <label for="note-input">Escrever anotação na imagem (toque na foto para posicionar)</label>
+    <label for="note-input">Anotação na imagem (toque na foto para posicionar)</label>
     <input id="note-input" type="text" maxlength="70" placeholder="Ex.: Sondar a cada 4m • Fibra no talude">
+    <div class="quick-chips" id="quick-chips">
+      <button type="button" class="quick-chip" data-txt="Sondar a cada 4m">Sondar a cada 4m</button>
+      <button type="button" class="quick-chip" data-txt="Duto PEAD / Fibra">Duto PEAD / Fibra</button>
+      <button type="button" class="quick-chip" data-txt="Sem interferência">Sem interferência</button>
+      <button type="button" class="quick-chip" data-txt="Conferir poste / estaca">Conferir poste / estaca</button>
+    </div>
     <div class="text-modal-btns">
       <button id="btn-note-cancel" type="button" class="ed-chip" style="height:38px;">Cancelar</button>
       <button id="btn-note-ok" type="button" class="ed-chip active-tool" style="height:38px;">Posicionando</button>
@@ -750,11 +788,12 @@
 <div id="drawer">
   <div class="drawer-box">
     <div class="drawer-head">
-      <div class="drawer-title">Artes Autenticadas (<span id="drawer-count">0</span>)</div>
+      <div class="drawer-title">Fila &amp; Auditoria (<span id="drawer-count">0</span>)</div>
       <button id="btn-close-drawer" type="button" class="ed-chip">×</button>
     </div>
-    <div class="verify-bar">
-      <button id="btn-verify-file" type="button">CONFERIR IMAGEM RECEBIDA (SHA-256)</button>
+    <div class="audit-actions">
+      <button id="btn-verify-file" type="button">CONFERIR FOTO RECEBIDA (SHA-256)</button>
+      <button id="btn-copy-ledger" type="button">COPIAR REGISTRO</button>
       <input id="file-verify-input" type="file" accept="image/*">
     </div>
     <div id="verify-result"></div>
@@ -766,7 +805,7 @@
 <div id="perm-gate">
   <div class="perm-box">
     <div style="font-size:14px;font-weight:900;color:var(--acc);">Ativar Câmera e GPS</div>
-    <p style="font-size:12px;color:var(--muted);margin-top:6px;">Libere câmera e localização para registrar KM, GPS e editar a defensa em 3D.</p>
+    <p style="font-size:12px;color:var(--muted);margin-top:6px;">Libere câmera e localização para registrar KM, GPS, editar a defensa em 3D e gerar selo de autenticidade.</p>
     <button id="btn-start-now" type="button">ATIVAR AGORA</button>
   </div>
 </div>
@@ -778,6 +817,8 @@
   'use strict';
 
   const MAX_ITEMS = 50;
+  const MAX_LEDGER = 120;
+  const STORAGE_KEY = 'km_defesa3d_ledger_v1';
   const GRID_DEG = 0.01;
   const RAD = Math.PI / 180;
   const EARTH_R = 6371000;
@@ -816,11 +857,13 @@
     btnEdZap: $('btn-ed-zap'),
     textModal: $('text-modal'),
     noteInput: $('note-input'),
+    quickChips: $('quick-chips'),
     btnNoteCancel: $('btn-note-cancel'),
     btnNoteOk: $('btn-note-ok'),
     drawer: $('drawer'),
     drawerCount: $('drawer-count'),
     btnVerifyFile: $('btn-verify-file'),
+    btnCopyLedger: $('btn-copy-ledger'),
     fileVerifyInput: $('file-verify-input'),
     verifyResult: $('verify-result'),
     drawerGrid: $('drawer-grid'),
@@ -839,11 +882,11 @@
     kmDb: [],
     kmGrid: new Map(),
     items: [],
-    hashLedger: new Map(), // sha256 -> record
+    ledger: new Map(), // sha256 -> metadata auditável
     lastThumbUrl: '',
     toastTimer: 0,
     sending: false,
-    // Editor 3D completo
+    // Editor 3D
     activeRecord: null,
     baseImage: null,
     drawBox: null,
@@ -860,7 +903,7 @@
   };
 
   // =========================================================================
-  // SELO DE INTEGRIDADE E VERACIDADE (SHA-256 + CÓDIGO DE CONFERÊNCIA)
+  // INTEGRIDADE, VERACIDADE E LIVRO DE AUDITORIA PERSISTENTE
   // =========================================================================
   const SeloAutenticidade = {
     async computeSha256(blob) {
@@ -871,7 +914,6 @@
           .map((b) => b.toString(16).padStart(2, '0'))
           .join('');
       }
-      // Fallback determinístico caso o ambiente não exponha crypto.subtle
       const bytes = new Uint8Array(buf);
       let h1 = 0x811c9dc5;
       let h2 = 0x01000193;
@@ -914,11 +956,57 @@
       ctx.fillStyle = '#e2e8f0';
       ctx.fillText(line2, bx + font * 0.55, by + font * 1.32);
       ctx.restore();
+    },
+
+    loadLedger() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return;
+        state.ledger.clear();
+        for (const entry of arr.slice(-MAX_LEDGER)) {
+          if (entry?.sha256) state.ledger.set(entry.sha256, entry);
+        }
+      } catch (_) {}
+    },
+
+    persistLedger() {
+      try {
+        const arr = Array.from(state.ledger.values()).slice(-MAX_LEDGER);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      } catch (_) {}
+    },
+
+    recordEntry(rec) {
+      state.ledger.set(rec.sha256, {
+        sha256: rec.sha256,
+        shortCode: rec.shortCode,
+        kmText: rec.kmText,
+        dtText: rec.dtText,
+        coordText: rec.coordText,
+        surveyStatus: rec.surveyStatus,
+        pinCount: rec.pinCount,
+        widthPct: rec.widthPct,
+        angleDeg: rec.angleDeg,
+        notesList: rec.notesList || []
+      });
+      this.persistLedger();
+    },
+
+    formatAuditSummary() {
+      const list = Array.from(state.ledger.values()).reverse();
+      if (!list.length) return 'Nenhum registro autenticado no histórico.';
+      return list.map((e, i) => [
+        `#${i + 1} [${e.shortCode}] ${e.kmText} • ${e.dtText}`,
+        `GPS: ${e.coordText} • Status: ${e.surveyStatus === 'cleared' ? 'LIBERADO' : 'SONDAGEM'}`,
+        `SHA-256: ${e.sha256}`
+      ].join('\n')).join('\n\n');
     }
   };
 
   // =========================================================================
-  // MOTOR DE ARTE 3D COM LARGURA, ÂNGULO, SONDAGEM E TEXTO LIVRE
+  // MOTOR DE ARTE 3D COM AJUSTE DE LARGURA, ÂNGULO, SONDAGEM E TEXTO LIVRE
   // =========================================================================
   const Arte3D = {
     depthFactor(y, box) {
@@ -1506,7 +1594,6 @@
     ctx.textBaseline = 'middle';
     ctx.fillText(tagText, 24, 14 + hTag * 0.5);
 
-    // Gera hash preliminar da arte sem selo e então grava o selo definitivo no arquivo final
     const rawBlob = await new Promise((r) => out.toBlob(r, 'image/jpeg', 0.94));
     const prelimHash = await SeloAutenticidade.computeSha256(rawBlob);
     const code = SeloAutenticidade.shortCode(prelimHash);
@@ -1561,7 +1648,7 @@
     if (idx >= 0) state.items[idx] = rec;
     else state.items.push(rec);
 
-    state.hashLedger.set(rec.sha256, rec);
+    SeloAutenticidade.recordEntry(rec);
     syncQueueUi();
 
     if (closeAfter) {
@@ -1576,7 +1663,7 @@
     if (!file) return;
     const hash = await SeloAutenticidade.computeSha256(file);
     const shortId = SeloAutenticidade.shortCode(hash);
-    const matched = state.hashLedger.get(hash) || state.items.find((x) => x.sha256 === hash);
+    const matched = state.ledger.get(hash) || state.items.find((x) => x.sha256 === hash);
 
     els.verifyResult.classList.remove('match', 'mismatch');
     els.verifyResult.classList.add('show');
@@ -1586,7 +1673,7 @@
       els.verifyResult.textContent = `AUTÊNTICA (EXATA): ${shortId} • ${matched.kmText} • ${matched.dtText} • SHA256 ${hash.slice(0, 16)}…`;
     } else {
       els.verifyResult.classList.add('mismatch');
-      els.verifyResult.textContent = `DIVERGÊNCIA / NÃO RECONHECIDA: Arquivo "${file.name}" não corresponde exatamente ao SHA-256 original enviado (${shortId}).`;
+      els.verifyResult.textContent = `DIVERGÊNCIA / NÃO RECONHECIDA: "${file.name}" não bate exatamente com o SHA-256 original (${shortId}).`;
     }
   }
 
@@ -1636,7 +1723,7 @@
         e.stopPropagation();
         state.items.splice(idx, 1);
         syncQueueUi();
-        if (!state.items.length) els.drawer.classList.remove('show');
+        if (!state.items.length && !state.ledger.size) els.drawer.classList.remove('show');
       });
 
       const meta = document.createElement('div');
@@ -1719,7 +1806,6 @@
   });
 
   els.btnQueue.addEventListener('click', () => {
-    if (!state.items.length && !state.hashLedger.size) return showToast('Nenhuma arte na fila');
     renderDrawer();
     els.drawer.classList.add('show');
   });
@@ -1729,6 +1815,16 @@
     const f = e.target.files?.[0];
     if (f) await verifyReceivedFile(f);
     e.target.value = '';
+  });
+
+  els.btnCopyLedger.addEventListener('click', async () => {
+    const summary = SeloAutenticidade.formatAuditSummary();
+    try {
+      await navigator.clipboard?.writeText(summary);
+      showToast('Registro SHA-256 copiado');
+    } catch (_) {
+      showToast('Sem acesso à área de transferência');
+    }
   });
 
   els.btnCloseDrawer.addEventListener('click', () => els.drawer.classList.remove('show'));
@@ -1749,6 +1845,13 @@
     els.noteInput.value = state.pendingText || '';
     els.textModal.classList.add('show');
     setTimeout(() => els.noteInput.focus(), 60);
+  });
+
+  els.quickChips.addEventListener('click', (e) => {
+    const chip = e.target.closest('.quick-chip');
+    if (!chip) return;
+    els.noteInput.value = chip.getAttribute('data-txt') || '';
+    els.noteInput.focus();
   });
 
   els.btnNoteCancel.addEventListener('click', () => {
@@ -1870,6 +1973,7 @@
     }
   });
 
+  SeloAutenticidade.loadLedger();
   renderHud();
   syncQueueUi();
   initKmDb();
