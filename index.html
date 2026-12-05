@@ -17,6 +17,7 @@
     --border: rgba(255, 255, 255, 0.14);
     --acc: #ffd600;
     --wa: #25d366;
+    --save: #38bdf8;
     --text: #ffffff;
     --muted: #b8bcc4;
     --safe-top: max(10px, env(safe-area-inset-top));
@@ -582,6 +583,24 @@
     cursor: pointer;
   }
 
+  .batch-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #btn-batch-save-gallery {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 999px;
+    background: rgba(14, 116, 144, 0.28);
+    color: #bae6fd;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
   #btn-batch-send-now, #btn-start-now {
     width: 100%;
     min-height: 46px;
@@ -589,7 +608,7 @@
     border-radius: 999px;
     background: var(--wa);
     color: #052e16;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 900;
     cursor: pointer;
   }
@@ -830,14 +849,17 @@
 <div id="batch-drawer">
   <div class="batch-box">
     <div class="batch-head">
-      <div class="batch-title">Fila WhatsApp (<span id="batch-count-title">0</span>)</div>
+      <div class="batch-title">Fila de Fotos (<span id="batch-count-title">0</span>)</div>
       <div class="batch-head-actions">
         <button id="btn-batch-clear-all" type="button">Limpar tudo</button>
         <button id="btn-close-batch" type="button">×</button>
       </div>
     </div>
     <div id="batch-grid" class="batch-grid"></div>
-    <button id="btn-batch-send-now" type="button">ENVIAR NO WHATSAPP</button>
+    <div class="batch-actions">
+      <button id="btn-batch-save-gallery" type="button">SALVAR NA GALERIA</button>
+      <button id="btn-batch-send-now" type="button">ENVIAR NO WHATSAPP</button>
+    </div>
   </div>
 </div>
 
@@ -946,6 +968,7 @@
   const batchGrid = $('batch-grid');
   const btnCloseBatch = $('btn-close-batch');
   const btnBatchClearAll = $('btn-batch-clear-all');
+  const btnBatchSaveGallery = $('btn-batch-save-gallery');
   const btnBatchSendNow = $('btn-batch-send-now');
   const btnSettingsIcon = $('btn-settings-icon');
   const settingsModal = $('settings-modal');
@@ -1012,7 +1035,8 @@
     lastHudSig: '',
     fullscreenBootDone: false,
     lastThumbUrl: '',
-    sendingQueue: false
+    sendingQueue: false,
+    savingGallery: false
   };
 
   function isFullscreenActive() {
@@ -1282,8 +1306,10 @@
   function renderBatchDrawer() {
     const n = state.photos.length;
     batchCountTitle.textContent = String(n);
+    btnBatchSaveGallery.disabled = n === 0 || state.savingGallery;
     btnBatchSendNow.disabled = n === 0 || state.sendingQueue;
-    btnBatchSendNow.textContent = n === 1 ? 'ENVIAR 1 FOTO NO WHATSAPP' : `ENVIAR ${n} FOTOS NO WHATSAPP`;
+    btnBatchSaveGallery.textContent = n === 1 ? 'SALVAR 1 FOTO' : `SALVAR ${n} FOTOS`;
+    btnBatchSendNow.textContent = n === 1 ? 'ENVIAR NO WHATSAPP' : `ENVIAR ${n} FOTOS`;
     batchGrid.innerHTML = '';
 
     state.photos.forEach((p, idx) => {
@@ -1873,6 +1899,45 @@
     return Promise.race([promise, timeoutPromise]).finally(() => clearTimeout(timer));
   }
 
+  function triggerFileDownload(file) {
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+
+  async function saveQueueToGallery() {
+    if (!state.photos.length || state.savingGallery) return;
+    state.savingGallery = true;
+    renderBatchDrawer();
+    showToast('Salvando na galeria…');
+
+    try {
+      const snapshot = [...state.photos];
+      const files = await withTimeout(
+        Promise.all(snapshot.map((p) => buildPhotoWithMap(p))),
+        3500,
+        snapshot.map((p) => p.combinedFile || p.file)
+      );
+
+      for (let i = 0; i < files.length; i++) {
+        triggerFileDownload(files[i]);
+        if (files.length > 1) {
+          await new Promise((r) => setTimeout(r, 120));
+        }
+      }
+      batchDrawer.classList.remove('show');
+      showToast(files.length === 1 ? 'Salvo para ver depois' : `${files.length} fotos salvas`);
+    } finally {
+      state.savingGallery = false;
+      renderBatchDrawer();
+    }
+  }
+
   async function shareQueue() {
     if (!state.photos.length || state.sendingQueue) return;
     state.sendingQueue = true;
@@ -2174,6 +2239,7 @@
 
   btnCloseBatch.addEventListener('click', () => batchDrawer.classList.remove('show'));
   btnBatchClearAll.addEventListener('click', clearAllPendingPhotos);
+  btnBatchSaveGallery.addEventListener('click', saveQueueToGallery);
   btnBatchSendNow.addEventListener('click', shareQueue);
 
   btnSettingsIcon.addEventListener('click', async () => {
