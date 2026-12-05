@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
-<title>KM • GPS • Defesa 3D &amp; Integridade SHA-256</title>
+<title>KM • GPS • Defesa 3D, Legendas Grandes &amp; SHA-256</title>
 <style>
   :root {
     --bg: #000000;
@@ -72,8 +72,8 @@
   #bottom-scrim {
     position: fixed;
     left: 0; right: 0; bottom: 0;
-    height: calc(var(--safe-bottom) + 215px);
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.94), rgba(0, 0, 0, 0.45) 60%, transparent);
+    height: calc(var(--safe-bottom) + 255px);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.45) 60%, transparent);
     z-index: 9;
     pointer-events: none;
   }
@@ -393,12 +393,12 @@
 
   .sliders-panel {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
     background: rgba(10, 12, 16, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.16);
     border-radius: 14px;
-    padding: 6px 10px;
+    padding: 6px 9px;
   }
 
   .slider-box { display: flex; flex-direction: column; gap: 2px; }
@@ -406,7 +406,7 @@
   .slider-label {
     display: flex;
     justify-content: space-between;
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 800;
     color: #e2e8f0;
   }
@@ -754,7 +754,11 @@
       </div>
       <div class="slider-box">
         <div class="slider-label"><span>ÂNGULO</span><span id="lbl-angle">0°</span></div>
-        <input id="rng-angle" type="range" min="-35" max="35" value="0">
+        <input id="rng-angle" type="range" min="-90" max="90" value="0">
+      </div>
+      <div class="slider-box">
+        <div class="slider-label"><span>TAMANHO</span><span id="lbl-size">120%</span></div>
+        <input id="rng-size" type="range" min="60" max="240" value="120">
       </div>
     </div>
     <div id="status-switcher" class="status-switcher">
@@ -770,7 +774,7 @@
 
 <div id="text-modal">
   <div class="text-modal-box">
-    <label for="note-input">Anotação na imagem (toque na foto para posicionar)</label>
+    <label for="note-input">Legenda / anotação na imagem (toque na foto para posicionar)</label>
     <input id="note-input" type="text" maxlength="70" placeholder="Ex.: Sondar a cada 4m • Fibra no talude">
     <div class="quick-chips" id="quick-chips">
       <button type="button" class="quick-chip" data-txt="Sondar a cada 4m">Sondar a cada 4m</button>
@@ -850,8 +854,10 @@
     btnEdClear: $('btn-ed-clear'),
     rngWidth: $('rng-width'),
     rngAngle: $('rng-angle'),
+    rngSize: $('rng-size'),
     lblWidth: $('lbl-width'),
     lblAngle: $('lbl-angle'),
+    lblSize: $('lbl-size'),
     statusSwitcher: $('status-switcher'),
     btnEdSave: $('btn-ed-save'),
     btnEdZap: $('btn-ed-zap'),
@@ -882,7 +888,7 @@
     kmDb: [],
     kmGrid: new Map(),
     items: [],
-    ledger: new Map(), // sha256 -> metadata auditável
+    ledger: new Map(),
     lastThumbUrl: '',
     toastTimer: 0,
     sending: false,
@@ -899,6 +905,7 @@
     pendingText: '',
     widthScale: 1.0,
     angleDeg: 0,
+    captionScale: 1.2,
     surveyStatus: 'survey'
   };
 
@@ -989,6 +996,7 @@
         pinCount: rec.pinCount,
         widthPct: rec.widthPct,
         angleDeg: rec.angleDeg,
+        sizePct: rec.sizePct,
         notesList: rec.notesList || []
       });
       this.persistLedger();
@@ -1006,7 +1014,7 @@
   };
 
   // =========================================================================
-  // MOTOR DE ARTE 3D COM AJUSTE DE LARGURA, ÂNGULO, SONDAGEM E TEXTO LIVRE
+  // MOTOR DE ARTE 3D COM LARGURA, ÂNGULO, TAMANHO DE LEGENDAS E SONDAGEM
   // =========================================================================
   const Arte3D = {
     depthFactor(y, box) {
@@ -1049,10 +1057,11 @@
       return out;
     },
 
-    draw3DGuardrail(ctx, strokeObj, box, refPx = 1000) {
+    draw3DGuardrail(ctx, strokeObj, box, refPx = 1000, sizeScale = 1.2) {
       const rawPts = Array.isArray(strokeObj) ? strokeObj : (strokeObj?.points || []);
       const wFactor = Array.isArray(strokeObj) ? state.widthScale : (strokeObj?.widthScale ?? state.widthScale);
       const angDeg = Array.isArray(strokeObj) ? state.angleDeg : (strokeObj?.angleDeg ?? state.angleDeg);
+      const lblScale = Array.isArray(strokeObj) ? sizeScale : (strokeObj?.sizeScale ?? sizeScale);
 
       const pts = this.resamplePath(rawPts, Math.max(5, refPx * 0.008));
       if (pts.length < 2) return;
@@ -1137,15 +1146,14 @@
       }
 
       const drawBadge = (pt, text, color) => {
-        const df = this.depthFactor(pt.y, box);
-        const fontSize = Math.max(9, Math.round(baseUnit * 0.85 * Math.min(1.25, Math.max(0.85, df))));
+        const fontSize = Math.max(10, Math.round(refPx * 0.0115 * lblScale));
         ctx.save();
         ctx.font = `800 ${fontSize}px sans-serif`;
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, Math.max(4, fontSize * 0.45), 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, Math.max(4.5, fontSize * 0.42), 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.fill();
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.6;
         ctx.strokeStyle = '#000';
         ctx.stroke();
 
@@ -1153,12 +1161,12 @@
         const bw = tw + fontSize * 0.85;
         const bh = fontSize + fontSize * 0.5;
         const bx = Math.min(ctx.canvas.width - bw - 4, Math.max(4, pt.x - bw * 0.5));
-        const by = Math.max(4, pt.y - fontSize * 1.4 - bh);
+        const by = Math.max(4, pt.y - fontSize * 1.35 - bh);
 
-        ctx.fillStyle = 'rgba(10, 12, 16, 0.9)';
+        ctx.fillStyle = 'rgba(10, 12, 16, 0.92)';
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeStyle = color;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.4;
         ctx.strokeRect(bx, by, bw, bh);
         ctx.fillStyle = color;
         ctx.textBaseline = 'middle';
@@ -1171,10 +1179,10 @@
       ctx.restore();
     },
 
-    drawPins(ctx, pins, refPx = 1000) {
+    drawPins(ctx, pins, refPx = 1000, sizeScale = 1.2) {
       if (!Array.isArray(pins) || !pins.length) return;
-      const font = Math.max(9, Math.round(refPx * 0.01));
-      const r = Math.max(5.5, font * 0.65);
+      const font = Math.max(10, Math.round(refPx * 0.0115 * sizeScale));
+      const r = Math.max(6, font * 0.55);
 
       ctx.save();
       ctx.font = `800 ${font}px sans-serif`;
@@ -1194,10 +1202,10 @@
         const bx = Math.min(ctx.canvas.width - bw - 4, Math.max(4, p.x + r + 4));
         const by = Math.min(ctx.canvas.height - bh - 4, Math.max(4, p.y - bh * 0.5));
 
-        ctx.fillStyle = 'rgba(127, 29, 29, 0.92)';
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.94)';
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeStyle = '#fca5a5';
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.4;
         ctx.strokeRect(bx, by, bw, bh);
         ctx.fillStyle = '#fff';
         ctx.textBaseline = 'middle';
@@ -1206,29 +1214,31 @@
       ctx.restore();
     },
 
-    drawCustomTexts(ctx, texts, refPx = 1000) {
+    drawCustomTexts(ctx, texts, refPx = 1000, sizeScale = 1.2) {
       if (!Array.isArray(texts) || !texts.length) return;
-      const font = Math.max(11, Math.round(refPx * 0.015));
+      const baseFont = Math.max(12, Math.round(refPx * 0.016 * sizeScale));
 
       ctx.save();
-      ctx.font = `800 ${font}px sans-serif`;
       texts.forEach((item) => {
         if (!item?.text) return;
+        const itemScale = item.sizeScale ?? sizeScale;
+        const font = Math.max(12, Math.round(refPx * 0.016 * itemScale));
+        ctx.font = `800 ${font}px sans-serif`;
         const tw = ctx.measureText(item.text).width;
-        const bw = tw + font * 0.9;
-        const bh = font + font * 0.6;
+        const bw = Math.min(ctx.canvas.width - 12, tw + font * 0.95);
+        const bh = font + font * 0.65;
         const bx = Math.min(ctx.canvas.width - bw - 6, Math.max(6, item.x - bw * 0.5));
         const by = Math.min(ctx.canvas.height - bh - 6, Math.max(6, item.y - bh * 0.5));
 
-        ctx.fillStyle = 'rgba(10, 12, 16, 0.9)';
+        ctx.fillStyle = 'rgba(10, 12, 16, 0.92)';
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeStyle = '#ffd600';
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = Math.max(1.5, font * 0.08);
         ctx.strokeRect(bx, by, bw, bh);
 
         ctx.fillStyle = '#ffffff';
         ctx.textBaseline = 'middle';
-        ctx.fillText(item.text, bx + font * 0.45, by + bh * 0.5);
+        ctx.fillText(item.text, bx + font * 0.45, by + bh * 0.5, bw - font * 0.9);
       });
       ctx.restore();
     },
@@ -1243,7 +1253,7 @@
         return [
           `${prefix}IMPLANTAÇÃO • ${r.kmText} • [${r.shortCode}]`,
           `GPS: ${r.coordText} | Data/Hora: ${r.dtText}`,
-          `Status: ${statusTxt} | Sondagens: ${r.pinCount} | Largura: ${r.widthPct}% | Ângulo: ${r.angleDeg}°`,
+          `Status: ${statusTxt} | Sondagens: ${r.pinCount} | Largura: ${r.widthPct}% | Ângulo: ${r.angleDeg}° | Legenda: ${r.sizePct}%`,
           `Integridade SHA-256: ${r.sha256}${notesLine}`
         ].join('\n');
       }).join('\n\n');
@@ -1467,6 +1477,8 @@
     els.lblWidth.textContent = `${Math.round(state.widthScale * 100)}%`;
     els.rngAngle.value = String(state.angleDeg);
     els.lblAngle.textContent = `${state.angleDeg}°`;
+    els.rngSize.value = String(Math.round(state.captionScale * 100));
+    els.lblSize.textContent = `${Math.round(state.captionScale * 100)}%`;
   }
 
   function setToolMode(mode) {
@@ -1485,6 +1497,7 @@
     state.isDrawing = false;
     state.widthScale = 1.0;
     state.angleDeg = 0;
+    state.captionScale = 1.2;
     state.pendingText = '';
     setToolMode('draw');
     syncSlidersUi();
@@ -1524,10 +1537,10 @@
     ctx.drawImage(state.baseImage, box.dx, box.dy, box.dw, box.dh);
 
     const ref = Math.min(box.dw, box.dh);
-    for (const s of state.strokes) Arte3D.draw3DGuardrail(ctx, s, box, ref);
-    if (state.activeStroke) Arte3D.draw3DGuardrail(ctx, state.activeStroke, box, ref);
-    Arte3D.drawPins(ctx, state.pins, ref);
-    Arte3D.drawCustomTexts(ctx, state.texts, ref);
+    for (const s of state.strokes) Arte3D.draw3DGuardrail(ctx, s, box, ref, state.captionScale);
+    if (state.activeStroke) Arte3D.draw3DGuardrail(ctx, state.activeStroke, box, ref, state.captionScale);
+    Arte3D.drawPins(ctx, state.pins, ref, state.captionScale);
+    Arte3D.drawCustomTexts(ctx, state.texts, ref, state.captionScale);
   }
 
   function getEditorPoint(clientX, clientY) {
@@ -1560,22 +1573,24 @@
       Arte3D.draw3DGuardrail(ctx, {
         points: mapped,
         widthScale: Array.isArray(s) ? state.widthScale : s.widthScale,
-        angleDeg: Array.isArray(s) ? state.angleDeg : s.angleDeg
-      }, fullBox, ref);
+        angleDeg: Array.isArray(s) ? state.angleDeg : s.angleDeg,
+        sizeScale: state.captionScale
+      }, fullBox, ref, state.captionScale);
     }
 
     if (state.pins.length) {
       const mappedPins = state.pins.map((p) => ({ x: (p.x - box.dx) * sx, y: (p.y - box.dy) * sy }));
-      Arte3D.drawPins(ctx, mappedPins, ref);
+      Arte3D.drawPins(ctx, mappedPins, ref, state.captionScale);
     }
 
     if (state.texts.length) {
       const mappedTexts = state.texts.map((t) => ({
         text: t.text,
         x: (t.x - box.dx) * sx,
-        y: (t.y - box.dy) * sy
+        y: (t.y - box.dy) * sy,
+        sizeScale: state.captionScale
       }));
-      Arte3D.drawCustomTexts(ctx, mappedTexts, ref);
+      Arte3D.drawCustomTexts(ctx, mappedTexts, ref, state.captionScale);
     }
 
     const tagText = state.surveyStatus === 'cleared'
@@ -1641,6 +1656,7 @@
       pinCount: state.pins.length,
       widthPct: Math.round(state.widthScale * 100),
       angleDeg: state.angleDeg,
+      sizePct: Math.round(state.captionScale * 100),
       notesList: state.texts.map((t) => t.text).filter(Boolean)
     };
 
@@ -1884,6 +1900,13 @@
     renderEditor();
   });
 
+  els.rngSize.addEventListener('input', () => {
+    const pct = Number(els.rngSize.value) || 120;
+    state.captionScale = pct / 100;
+    els.lblSize.textContent = `${pct}%`;
+    renderEditor();
+  });
+
   els.btnEdUndo.addEventListener('click', () => {
     if (state.texts.length) state.texts.pop();
     else if (state.pins.length) state.pins.pop();
@@ -1898,6 +1921,7 @@
     state.activeStroke = null;
     state.widthScale = 1.0;
     state.angleDeg = 0;
+    state.captionScale = 1.2;
     syncSlidersUi();
     renderEditor();
   });
@@ -1928,7 +1952,7 @@
     if (state.toolMode === 'text') {
       const txt = state.pendingText.trim();
       if (txt) {
-        state.texts.push({ x: pt.x, y: pt.y, text: txt });
+        state.texts.push({ x: pt.x, y: pt.y, text: txt, sizeScale: state.captionScale });
         state.pendingText = '';
         setToolMode('draw');
         renderEditor();
@@ -1941,7 +1965,8 @@
     state.activeStroke = {
       points: [pt],
       widthScale: state.widthScale,
-      angleDeg: state.angleDeg
+      angleDeg: state.angleDeg,
+      sizeScale: state.captionScale
     };
     renderEditor();
   });
